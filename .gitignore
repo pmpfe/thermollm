@@ -3,6 +3,12 @@
 build/animatic_v*.mp4
 build/audio/**/*_raw.wav
 build/audio/narration_preview.wav
+build/audio/narration_neural.wav
+build/audio/mixed_neural.wav
+build/audio/final_neural.wav
+build/audio/lines_neural/
+build/_test_crf*.mp4
+build/animatic_v05_silent.mp4
 
 # Quadros de revisão e caches
 build/review/

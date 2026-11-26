@@ -173,12 +173,12 @@
     {
       "id": "L16",
       "start": 94.0,
-      "text": "«A potência motriz do calor é independente dos meios usados».",
-      "words": 10,
-      "tts": "«A potência motriz do calor é independente dos meios usados».",
+      "text": "«A potência motriz do calor é independente dos agentes empregados para a realizar».",
+      "words": 13,
+      "tts": "«A potência motriz do calor é independente dos agentes empregados para a realizar».",
       "file": "build/audio/lines/L16.wav",
-      "duration": 5.588,
-      "end": 99.588,
+      "duration": 7.45,
+      "end": 101.45,
       "placed": 97.0
     },
     {

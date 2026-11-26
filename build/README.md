@@ -6,7 +6,7 @@
 python3 build/render.py
 ```
 
-Gera `build/animatic_v04.mp4`: 1920×1080, 25 fps, 298,0 s (4:58), H.264/AAC, áudio estéreo a −16 LUFS / −1,5 dBTP.
+Gera `build/animatic_v04.mp4`: 1920×1080, 25 fps, 298,0 s (4:58), H.264/AAC, áudio estéreo a −16 LUFS / −1,5 dBTP (variante espeak-ng). A variante v0.5 com voz neural usa os comandos abaixo.
 
 O comando chama automaticamente `build/audio.py`, que:
 1. gera as 40 frases com espeak-ng (`-v pt -s 128 -p 44 -g 1`) a partir de `script/GUIAO.md`;
@@ -21,9 +21,12 @@ O comando chama automaticamente `build/audio.py`, que:
 |---|---|
 | `timeline.py` | fonte única: 44 planos, cenas, `OFFSET = 3,0`, `TOTAL = 298,0`, `NO_SUB`, `SPEC_LINES` |
 | `render.py` | composição quadro a quadro (PIL/NumPy) + ffmpeg |
-| `audio.py` | voz, reverberação, ambiente, mistura e normalização |
+| `audio.py` | voz espeak-ng, reverberação, ambiente, mistura e normalização |
+| `voice_neural.py` | voz edge-tts opcional (variante principal v0.5) |
+| `make_conto_pdf.py` | compõe `deliver/uc/CONTO.pdf` a partir de `CONTO.md` |
 | `fonts/` | EB Garamond + Inter, com licenças OFL |
 | `contact.py` | folhas de contacto de 30 s em `build/review/` |
+| `check_congruence.py` | cruza guião, tempos, planos, assets e atribuição; 90 verificações |
 | `audio/timing.json` | ID, entrada relativa, duração, texto e colocação absoluta de cada frase |
 | `config.yaml` | **obsoleto** (animático v0); mantido apenas como registo histórico |
 | `make_audio.py` | **obsoleto**; substituído por `audio.py` |
@@ -35,7 +38,24 @@ python3 build/render.py --seconds 12 --no-audio                 # teste rápido
 python3 build/render.py --start 87 --seconds 2 --no-audio
 python3 build/render.py --stills 4.5,15,52,105,194,230,272      # fotogramas
 python3 build/contact.py --video build/animatic_v04.mp4         # folhas de 30 s
+python3 build/check_congruence.py                               # guião ↔ imagem ↔ áudio
 ```
+
+## Variante v0.5 (voz neural)
+
+```bash
+pip install edge-tts
+python3 build/voice_neural.py --voice pt-PT-RaquelNeural --force
+python3 build/render.py --no-audio --preset slow --crf 25 \
+    --out build/animatic_v05_silent.mp4
+ffmpeg -y -i build/animatic_v05_silent.mp4 -i build/audio/final_neural.wav \
+    -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest \
+    deliver/inercia/termollm_1080p25.mp4
+```
+
+A taxa de cada frase é escolhida de −42 % a −18 %, a mais lenta que caiba no
+intervalo do guião; a linha temporal e as legendas não mudam. A variante
+rule-based usa o mesmo vídeo silencioso com `build/audio/final.wav`.
 
 ## Substituições sem reeditar a imagem
 
@@ -47,7 +67,8 @@ python3 build/contact.py --video build/animatic_v04.mp4         # folhas de 30 s
 
 ## Notas de conformidade
 
-- Nenhum modelo generativo é usado em nenhuma fase do build.
+- Imagens e animações: nenhum modelo generativo é usado em nenhuma fase do build.
+- A variante principal usa edge-tts; **termos de uso e regra «sem genAI» da Mostra Wild por confirmar** (`QA.md`). Para submissão estrita, usar a variante espeak-ng.
 - Shaders programáticos: relógio 3 s, curva P–V ~4 s, partículas 6 s = 13 s (limite: 20 s).
 - A paleta é aplicada por duotonização: marfim, sépia, tinta e um único acento (`#9C3B2E`).
 - Facto vs especulação: `spec=True` desenha o losango `◇` e usa itálico.

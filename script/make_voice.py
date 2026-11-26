@@ -2,9 +2,10 @@
 """Compatibilidade: a geração de voz passou para build/audio.py (v0.4).
 
 Este ficheiro existe apenas para que comandos antigos continuem a
-funcionar. Já não gera áudio: delega em build/audio.py, que produz a
-narração, o ambiente, a mistura normalizada e build/audio/timing.json com
-o deslocamento de 3 s do cartão de título.
+funcionar. Já não gera áudio: delega em build/audio.py (variante espeak-ng),
+que produz a narração, o ambiente, a mistura normalizada e
+build/audio/timing.json com o deslocamento de 3 s do cartão de título.
+Para a variante neural v0.5, usar build/voice_neural.py.
 
 Uso:  python3 script/make_voice.py [--force] [--no-normalize]
       python3 build/audio.py       (equivalente, recomendado)

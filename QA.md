@@ -1,6 +1,6 @@
 # QA — Afirmações factuais, fontes e estado
 
-**Última actualização:** 26 nov. 2026.
+**Última actualização:** 26 nov. 2026 (v0.5).
 **Legenda:** ✅ CONFIRMADO · ⚠️ CONFIRMADO COM NUANCE · ❓ NÃO CONFIRMADO · 💭 INTERPRETAÇÃO/ESPECULAÇÃO
 
 | # | Afirmação | Onde aparece | Fonte | Estado |
@@ -74,19 +74,34 @@
 |---|---|---|
 | Categoria Inércia | Mostra Wild, sem genAI | `research/06_inercia.md` |
 | Narração | espeak-ng `pt`, formantes por regras; nenhum modelo generativo | `script/voice_samples/README.md` |
-| Vozes neurais | apenas comparação, não usadas | `script/voice_samples/` |
+| Vozes neurais | comparadas no CHECKPOINT 1; em v0.5 a Raquel (edge-tts) passa a ser a voz da variante principal, a pedido do realizador | `script/voice_samples/README.md`; `build/voice_neural.py` |
 | Licença | CC BY-SA 4.0 | `deliver/inercia/info.txt` |
 | Fig. 1 Clapeyron | tradução de 1837, declarada no ecrã | `QA.md` 14 + rodapé no vídeo |
 | Recorte Carnot | 13 palavras no ecrã (`build/timeline.py`) | rampa de fac-símile |
 | Logótipo UC | nenhum; retirado também o placeholder | `script/GUIAO.md` |
 | Cartão de título | 3 s, sem narração; desloca todas as entradas | `build/timeline.py` |
-| Voz | espeak-ng, `-s 128 -p 44 -g 1`, sem genAI | `build/audio.py` |
+| Voz (principal) | edge-tts `pt-PT-RaquelNeural`, taxa adaptada por frase; ver nota de conformidade abaixo | `build/voice_neural.py` |
+| Voz (reserva rule-based) | espeak-ng, `-s 128 -p 44 -g 1`, sem modelos generativos | `build/audio.py` |
 | Grão | fino e quase estático, para não inflacionar o bitrate | `build/render.py` |
+
+## v0.5 — congruência e voz
+
+| Item | Verificação | Estado |
+|---|---|---|
+| L02 «medir o tempo» sobre o relógio de Lepaute | S02 (0:07–0:10) mostra o relógio; contador passa a «1789» a 0:08,45 | ✅ |
+| L03 «imitar a vida» sobre a guilhotina/navios | S03 (0:10–0:13) mostra o díptico; legenda «Paris, 1792» | ✅ |
+| Citação de Carnot: narração, cartão e texto de apoio | todos dizem «independente dos agentes empregados para a realizar» (13 palavras) | ✅ |
+| Citação de Clausius | 14 palavras, texto alemão original no ecrã | ✅ |
+| Legendas desenhadas vs. duplicação | `NO_SUB` cobre todas as falas que já aparecem como cartão | ✅ |
+| 44 planos contínuos, 298,0 s, sem sobreposição de falas | verificação programática em `build/timeline.py` + `timing.json` | ✅ |
+| Voz neural — termos do serviço edge-tts / Azure | licença de uso e atribuição **não confirmadas**; a regra «sem genAI» da Mostra Wild pode excluí-la | ❓ confirmar antes de submeter |
+| Voz neural — exactidão das 40 frases | síntese com o texto do guião; única alteração: vírgula em L30 para evitar pausa longa; legenda mantém o original | ✅ |
+| Versão rule-based | `build/audio.py` regenera a narração espeak-ng com os mesmos tempos | ✅ |
 
 ## Verificações pendentes
 
 - Assinatura de Joule e de Clapeyron: não localizadas. **Não inventar.**
 - Fac-símile francês de 1834 do diagrama de Clapeyron: não localizado. **Usar a trad. de 1837, declarada.**
 - Logótipo oficial da UC/FCUL: não usar sem autorização. **Propor marca tipográfica.**
-- Voz: decidida (espeak-ng, Mostra Wild); não há mais A/B/C.
-- Revisão final do MP4 completo e das folhas de contacto de 30 s.
+- **Termos de uso da voz neural e conformidade com a Mostra Wild: confirmar. Em caso de dúvida, submeter a variante espeak-ng.**
+- Revisão final: ✅ 298,0 s, 1080p25, estéreo 48 kHz, −15,9 LUFS / −2,4 dBTP; 85 MB por ficheiro; folhas de contacto de 30 s revistas nas duas variantes (`deliver/inercia/termollm_1080p25.mp4` e `build/animatic_v05_espeak.mp4`). A única incongruência residual é a cauda da legenda de L03 («E a imitar a vida») sobre o campo profundo, entre 0:13,5 e 0:16,0; a imagem do díptico entra com a frase, como previsto no guião.

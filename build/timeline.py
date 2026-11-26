@@ -58,33 +58,35 @@ SHOTS = [
       foot="NASA / WMAP Science Team · domínio público",
       sub="light", trans="dissolve", trans_dur=0.9),
 
-    S("S02", 7.0, 10.5, "full", asset="deepfield.jpg",
-      motion=M(1.00, 1.10, 0.48, 0.52, 0.52, 0.48),
-      foot="NASA / ESA · domínio público",
-      sub="light"),
-
-    S("S03", 10.5, 13.5, "full", asset="earth.jpg",
-      motion=M(1.10, 1.00, 0.50, 0.50, 0.50, 0.50),
-      label=dict(kicker="o nosso ponto de partida", name="Terra",
-                 note="Apollo 17, 1972"),
-      label_light=True,
-      foot="NASA / Apollo 17 · domínio público",
-      sub="light", trans_dur=0.8),
-
-    S("S04", 13.5, 16.5, "clock", asset="clock.jpg", crop=(0.02, 0.01, 0.98, 0.97),
+    # O relógio entra QUANDO a narração fala de medir o tempo (L02, 8,5 s)
+    # e o díptico acompanha «E a imitar a vida» (L03, 13,0 s).
+    S("S02", 7.0, 10.5, "clock", asset="clock.jpg", crop=(0.02, 0.01, 0.98, 0.97),
       layout="plate-left", plate_h=820,
       label=dict(kicker="o tempo medido", name="Pendule Lepaute",
                  dates="Paris, séc. XVIII"),
       foot="Musée du Louvre / J.-A. Lepaute · domínio público",
       sub="dark"),
 
-    S("S05", 16.5, 19.0, "diptych",
+    S("S03", 10.5, 13.5, "diptych",
       left=dict(asset="guillotine.jpg", crop=(0.02, 0.01, 0.98, 0.96),
                 caption="Paris, 1792"),
       right=dict(asset="ship.jpg", crop=(0.01, 0.01, 0.99, 0.99),
                  caption="o mundo, em gravura"),
       foot="gravuras: Rijksmuseum · CC0 / domínio público",
       sub="dark"),
+
+    S("S04", 13.5, 16.5, "full", asset="deepfield.jpg",
+      motion=M(1.00, 1.10, 0.48, 0.52, 0.52, 0.48),
+      foot="NASA / ESA · domínio público",
+      sub="light"),
+
+    S("S05", 16.5, 19.0, "full", asset="earth.jpg",
+      motion=M(1.10, 1.00, 0.50, 0.50, 0.50, 0.50),
+      label=dict(kicker="o nosso ponto de partida", name="Terra",
+                 note="Apollo 17, 1972"),
+      label_light=True,
+      foot="NASA / Apollo 17 · domínio público",
+      sub="light", trans_dur=0.8),
 
     # ── I. AUTÓMATOS ───────────────────────────────────────────────────────
     S("S06", 19.0, 25.0, "plate", asset="vaucanson_toys.jpg",

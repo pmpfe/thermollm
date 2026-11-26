@@ -3,9 +3,9 @@
 **Título:** A Seta do Tempo — notas sobre o limite das máquinas
 **Duração:** 4:58 (limite 5:00; margem 2 s). A montagem começa com um cartão de título de 3 s; todas as entradas desta tabela são relativas ao início da narração e são deslocadas +3 s no filme.
 **Idioma:** português europeu (PT-PT)
-**Voz:** espeak-ng, voz `pt`, síntese de formantes por regras — **não generativa** (decisão B, Mostra Wild)
+**Voz:** v0.5 usa `pt-PT-RaquelNeural` (edge-tts) na variante principal, com taxa adaptada por frase; a variante rule-based mantém espeak-ng `pt` (`-s 128 -p 44 -g 1`, sem modelos generativos). Ver `QA.md` sobre os termos da voz neural e a regra da Mostra Wild.
 **Licença do vídeo:** CC BY-SA 4.0 (exigida pela fotografia CC BY-SA do Escritor de Jaquet-Droz)
-**Narração:** 314 palavras (limite 380). A duração extra até 4:54 é preenchida com pausas, respiração das imagens e som ambiente — narração deliberadamente esparsa.
+**Narração:** 317 palavras (limite 380). A duração extra até 4:58 é preenchida com pausas, respiração das imagens e som ambiente — narração deliberadamente esparsa.
 
 ## Convenções de rigor
 
@@ -57,7 +57,7 @@ O marcador `◇` é uma pequena losango cinzento, sempre no mesmo sítio (canto 
 | L13 | 1:13 | O vapor vinha à frente da teoria. | [I] | `◇`; gravura de fábrica / navio |
 | L14 | 1:19 | Watt aperfeiçoou-a; as fábricas adoptaram-na. | [F] | `watt.jpg` + assinatura `sig_watt.png` + «1736–1819» (QA 4) |
 | L15 | 1:25 | Em 1824, Sadi Carnot perguntou quanto pode render o calor. | [F] | `derived/carnot_1824_title.png` (QA 9) |
-| L16 | 1:34 | «A potência motriz do calor é independente dos meios usados». | [T] | `derived/carnot_1824_p38_quote.png`; rodapé «trad. própria · p. 38» (QA 10) |
+| L16 | 1:34 | «A potência motriz do calor é independente dos agentes empregados para a realizar». | [T] | `derived/carnot_1824_p38_quote.png`; rodapé «trad. própria · p. 38» (QA 10) |
 
 **Pausa 1:40–1:50** só com o fac-símile e o grão de papel.
 
@@ -117,9 +117,9 @@ O marcador `◇` é uma pequena losango cinzento, sempre no mesmo sítio (canto 
 
 | Bloco | Palavras | Percentagem |
 |---|---:|---:|
-| Termodinâmica e imaginário (cenas 0–5 + recap) | 289 | 92,0 % |
-| IA / informação (L36–L38) | 25 | 8,0 % |
-| **Total** | **314** | **100 %** |
+| Termodinâmica e imaginário (cenas 0–5 + recap) | 292 | 92,1 % |
+| IA / informação (L36–L38) | 25 | 7,9 % |
+| **Total** | **317** | **100 %** |
 
 ≤ 380 palavras ✅ · IA ≤ 10 % ✅ · sem detalhe técnico do ciclo ✅ · sem imagens geradas por IA ✅
 
@@ -131,14 +131,15 @@ Não se diz: «Carnot descobriu a segunda lei», «Boltzmann escreveu S = k log 
 
 | Motor | Amostra | Duração (26 palavras) | Uso |
 |---|---|---:|---|
-| espeak-ng `pt` (formantes, regras) | `voice_samples/sample_espeak.wav` | 14,7 s | **voz final** — sem modelo generativo |
+| espeak-ng `pt` (formantes, regras) | `voice_samples/sample_espeak.wav` | 14,7 s | **voz da variante rule-based** — sem modelo generativo |
 | Piper `pt_PT-tugao-medium` (VITS) | `voice_samples/sample_piper.wav` | 8,5 s | rejeitada: genAI, além de rápida (≈184 ppm) |
-| edge-tts `pt-PT-RaquelNeural` | `voice_samples/edge_raquel.mp3` | 13,0 s | rejeitada: genAI + termos de serviço não confirmados |
-| edge-tts `pt-PT-DuarteNeural` | `voice_samples/edge_duarte.mp3` | 11,5 s | rejeitada: genAI + termos de serviço não confirmados |
+| edge-tts `pt-PT-RaquelNeural` | `voice_samples/edge_raquel.mp3` | 13,0 s | comparada no CHECKPOINT 1; volta em v0.5 como **voz principal** a pedido do realizador |
+| edge-tts `pt-PT-RaquelNeural` (v0.5) | `voice_samples/sample_neural_raquel.mp3` | 14,7 s | **voz principal** — taxa adaptada por frase; termos por confirmar |
+| edge-tts `pt-PT-DuarteNeural` | `voice_samples/edge_duarte.mp3` | 11,5 s | comparada, não usada |
 
-A voz final é gerada com `espeak-ng -v pt -s 128 -p 44 -g 1` (≈174,7 s de fala em 298 s) e pausas explícitas entre frases. `build/audio.py` aplica um pequeno dicionário de **respelling apenas à entrada do espeak-ng** (p. ex. «Joule» → «Djul»); as legendas e este guião mantêm a grafia correcta. O áudio de cada frase é um ficheiro separado, colocado na linha temporal pelos tempos da tabela acima mais `OFFSET`; assim, qualquer substituição por voz humana é feita trocando os ficheiros em `build/audio/lines/`, sem alterar a montagem.
+A variante principal (v0.5) usa `build/voice_neural.py`: `edge-tts` com `pt-PT-RaquelNeural` e a taxa mais lenta que caiba em cada intervalo do guião (176,1 s de fala em 298 s). A variante rule-based usa `espeak-ng -v pt -s 128 -p 44 -g 1` (≈176,6 s) e um dicionário de **respelling apenas à entrada do espeak-ng** (p. ex. «Joule» → «Djul»); as legendas e este guião mantêm a grafia correcta. Em ambas, o áudio de cada frase é um ficheiro separado, colocado na linha temporal pelos tempos da tabela acima mais `OFFSET`; substituir por voz humana é trocar os ficheiros em `build/audio/lines/` (ou `lines_neural/`), sem alterar a montagem.
 
-**Transparência no `info.txt`:** «Voz: espeak-ng 1.x, síntese de formantes baseada em regras; nenhum modelo de aprendizagem profunda foi usado para áudio, imagem ou texto.»
+**Transparência no `info.txt`:** declara-se a voz neural da variante entregue e a variante espeak-ng; os termos do serviço e a compatibilidade com a regra «sem genAI» não estão confirmados — ver `QA.md`.
 
 ---
 

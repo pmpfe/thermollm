@@ -8,7 +8,7 @@ No século XVIII, autómatos de engrenagens imitavam gestos humanos: o pato de V
 
 ## 2. A pergunta de Sadi Carnot
 
-A prática vinha à frente da explicação. Watt aperfeiçoou a máquina a vapor e as fábricas adoptaram-na antes de alguém saber exprimir o seu limite. Em 1824, Sadi Carnot publicou as *Réflexions sur la puissance motrice du feu*. A frase da página 38 é decisiva: «La puissance motrice de la chaleur est indépendante des agens mis en œuvre…» — a potência motriz do calor não depende dos meios usados para a realizar; depende das temperaturas entre as quais o transporte de calor ocorre.
+A prática vinha à frente da explicação. Watt aperfeiçoou a máquina a vapor e as fábricas adoptaram-na antes de alguém saber exprimir o seu limite. Em 1824, Sadi Carnot publicou as *Réflexions sur la puissance motrice du feu*. A frase da página 38 é decisiva: «La puissance motrice de la chaleur est indépendante des agens mis en œuvre…» — a potência motriz do calor não depende dos agentes empregados para a realizar; depende das temperaturas entre as quais o transporte de calor ocorre.
 
 Esta é a mudança de perspectiva que o vídeo quer mostrar. Carnot deixou de perguntar como construir um bom motor e passou a perguntar que limite se aplica a **qualquer** motor. O resultado não depende do metal nem do engenho. A teoria do calórico, em que ele se apoiou, estava errada; a estrutura que descreveu, não. Clapeyron deu-lhe forma geométrica em 1834 — a figura fechada no plano pressão–volume que aqui se mostra na edição inglesa de 1837, expressamente assinalada.
 

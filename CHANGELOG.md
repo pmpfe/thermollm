@@ -1,5 +1,27 @@
 # CHANGELOG
 
+## v0.5.0 — 2026-11-26 — Voz neural, congruência e composição
+
+**Estado:** variante principal com voz neural; variante rule-based mantida como reserva. 4:58, 1080p25, 85 MB por ficheiro, −15,9 LUFS.
+
+### Adicionado
+
+- `build/voice_neural.py` — gera as 40 frases com edge-tts (`pt-PT-RaquelNeural`), escolhendo por frase a taxa mais lenta que cabe no intervalo do guião (de −42 % a −18 %); saídas em `build/audio/lines_neural/`, `final_neural.wav` e `timing_neural.json`. A voz espeak-ng continua disponível em `build/audio.py`.
+- Moldura de gravura, filetes de margem e marcas de canto em todos os planos de papel; número romano da cena em filigrana discreta nos cartões e nas chapas.
+- `build/check_congruence.py` — 90 verificações que cruzam guião, tempos, planos, assets e atribuição (todas a passar).
+
+### Corrigido
+
+- **Congruência prólogo:** o relógio de Lepaute entra aos 0:07–0:10, exactamente quando a narração fala de medir o tempo (L02); o díptico da guilhotina «Paris, 1792» / navios entra aos 0:10–0:13 com «E a imitar a vida» (L03), como previsto no guião. O campo profundo e a Terra passam a ser apenas transição silenciosa (0:13–0:19).
+- **Carnot:** a narração (L16) passa a dizer «independente dos agentes empregados para a realizar», a mesma tradução do fac-símile e do `CONTO.md`; 317 palavras no total.
+- **Composição:** chapas 10 % maiores e etiquetas centradas no lado vazio; medalhão de Clapeyron ampliado; assinatura de Lazare Carnot retirada da zona da legenda; cartões de pergunta/recapitulação/fecho com regras e mais equilíbrio vertical; grão e filetes mais leves.
+- **Codificação:** CRF 25 / preset slow mantém o filme abaixo do limite de 100 MB por ficheiro do GitHub, sem perda perceptível na textura de papel.
+
+### Decisões
+
+- A pedido do realizador, a versão principal usa uma voz neural (Azure/edge-tts) porque a síntese de formantes soava robótica. **Os termos de uso do serviço e a compatibilidade com a regra «sem genAI» da Mostra Wild não estão confirmados** — ver `QA.md`. A versão com espeak-ng (`build/audio.py`) continua pronta para submissão conforme.
+- A linha temporal e as legendas não mudaram: as frases neurais foram ajustadas aos mesmos intervalos, sem sobreposições (176,1 s de fala).
+
 ## v0.4.0 — 2026-11-26 — Fase 4: nova montagem, áudio e entrega
 
 **Estado:** versão de entrega. 4:58, 1080p25, PT-PT, áudio estéreo a −16 LUFS.

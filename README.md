@@ -6,7 +6,7 @@ Vídeo-ensaio de 4:58 em português europeu, para a **Inércia 2026** (tema: TEM
 
 ## Estado
 
-**Fase 4 concluída — versão de entrega.** Guião de 314 palavras, montagem de 44 planos, narração espeak-ng, áudio estéreo a −16 LUFS, 1080p25. O filme está em `build/animatic_v04.mp4` e a cópia de entrega em `deliver/inercia/termollm_1080p25.mp4`.
+**Fase 5 — variante principal com voz neural.** Guião de 317 palavras, montagem de 44 planos, 4:58 a 1080p25, áudio estéreo a −16 LUFS. A variante entregue em `deliver/inercia/termollm_1080p25.mp4` usa `pt-PT-RaquelNeural` (edge-tts); a variante rule-based com espeak-ng está em `build/animatic_v05_espeak.mp4`. **Os termos da voz neural e a conformidade com a regra «sem genAI» da Mostra Wild precisam de confirmação — ver `QA.md`.**
 
 ## Estrutura
 
@@ -55,6 +55,6 @@ python3 build/render.py --stills 4.5,15,52,105,194,230,272
 
 ## Nota de conformidade
 
-A Inércia 2026 não permite genAI fora da Mostra de genAI. Decisão: **Mostra Wild**, narração com espeak-ng (síntese de formantes por regras), sem modelos generativos. Vozes neurais ficaram apenas como amostras em `script/voice_samples/`. Licença do vídeo: **CC BY-SA 4.0** (por causa da fotografia CC BY-SA do Escritor de Jaquet-Droz). Ver `research/06_inercia.md`.
+A Inércia 2026 não permite genAI fora da Mostra de genAI. Decisão original (CHECKPOINT 1): **Mostra Wild**, narração com espeak-ng (síntese de formantes por regras). Em v0.5, a pedido do realizador, a variante principal passou a usar `pt-PT-RaquelNeural` (edge-tts) por soar menos robótica; a variante rule-based continua disponível. **Termos de uso e conformidade não confirmados:** ver `QA.md` antes de submeter. Licença do vídeo: **CC BY-SA 4.0** (por causa da fotografia CC BY-SA do Escritor de Jaquet-Droz). Ver `research/06_inercia.md`.
 
 O áudio é estéreo, normalizado a −16 LUFS e −1,5 dBTP; a narração é deliberadamente esparsa (174,7 s de fala em 298 s), com pausas preenchidas por um leito sintético determinístico.

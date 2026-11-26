@@ -32,10 +32,10 @@ Fonte de verdade: `build/timeline.py` (planos) + `build/audio/timing.json`
 |---|---|---|---|---|
 | S00 | 0:00–0:03 | — | Cartão de título: «A SETA DO TEMPO / notas sobre o limite das máquinas», papel texturado | — |
 | S01 | 0:03–0:07 | `cmb.jpg` | Radiação cósmica de fundo, duotone, etiqueta «~13,8 mil milhões de anos» | L01 |
-| S02 | 0:07–0:10 | `deepfield.jpg` | Campo profundo, deriva lenta | L02 |
-| S03 | 0:10–0:13 | `earth.jpg` | Terra (Apollo 17), zoom-out | L03 |
-| S04 | 0:13–0:16 | `clock.jpg` | Relógio Lepaute em chapa à esquerda; mostrador avança até 1789 | — |
-| S05 | 0:16–0:19 | `guillotine.jpg` + `ship.jpg` | Díptico: «Paris, 1792» e a navegação em gravura | — |
+| S02 | 0:07–0:10 | `clock.jpg` | Relógio Lepaute em chapa à esquerda; mostrador avança de «13,8» para «1789» durante a fala | L02 |
+| S03 | 0:10–0:13 | `guillotine.jpg` + `ship.jpg` | Díptico: «Paris, 1792» e a navegação em gravura, com a fala «E a imitar a vida» | L03 |
+| S04 | 0:13–0:16 | `deepfield.jpg` | Campo profundo em deriva lenta; respiração sem narração | — |
+| S05 | 0:16–0:19 | `earth.jpg` | Terra (Apollo 17), zoom-out; transição para os autómatos | — |
 
 ### I. O imaginário dos autómatos — 00:19–01:09
 | Plan | Tempo | Imagem | Descrição | Voz |
