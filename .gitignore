@@ -20,3 +20,4 @@ __pycache__/
 
 # Arquivo local de versões anteriores do vídeo (não versionado)
 build/video_archive/
+build/_test_*.mp4

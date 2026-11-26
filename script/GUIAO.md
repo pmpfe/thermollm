@@ -1,5 +1,7 @@
 # GUIÃO FINAL — v0.2.0 (CHECKPOINT 2)
 
+> **Nota de versão — refazimento v3 (26 nov. 2026):** o texto aprovado, as 40 falas, os tempos e a montagem não mudaram. O v3 alterou apenas assets e composição; ver `research/asset_upgrade_v3.md` e `QA.md`. Voz e créditos no ecrã foram revistos sem tocar em nenhuma frase.
+
 **Título:** A Seta do Tempo — notas sobre o limite das máquinas
 **Duração:** 4:58 (limite 5:00; margem 2 s). A montagem começa com um cartão de título de 3 s; todas as entradas desta tabela são relativas ao início da narração e são deslocadas +3 s no filme.
 **Idioma:** português europeu (PT-PT)

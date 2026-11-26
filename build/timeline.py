@@ -68,11 +68,11 @@ SHOTS = [
       sub="dark"),
 
     S("S03", 10.5, 13.5, "diptych",
-      left=dict(asset="guillotine.jpg", crop=(0.02, 0.01, 0.98, 0.96),
+      left=dict(asset="guillotine.jpg", crop=(0.00, 0.00, 1.00, 1.00),
                 caption="Paris, 1792"),
       right=dict(asset="ship.jpg", crop=(0.01, 0.01, 0.99, 0.99),
                  caption="o mundo, em gravura"),
-      foot="gravuras: Rijksmuseum · CC0 / domínio público",
+      foot="guilhotina: Musée Carnavalet / Paris Musées · CC0 · navio: Rijksmuseum · CC0",
       sub="dark"),
 
     S("S04", 13.5, 16.5, "full", asset="deepfield.jpg",
@@ -123,11 +123,11 @@ SHOTS = [
       sub="dark"),
 
     S("S10", 42.0, 48.0, "plate", asset="paley.jpg",
-      crop=(0.03, 0.02, 0.97, 0.86),
+      crop=(0.01, 0.01, 0.99, 0.99),
       layout="plate-left", plate_h=780,
       label=dict(kicker="1802", name="William Paley",
                  dates="1743–1805", note="Natural Theology"),
-      foot="gravura de Samuel Freeman · domínio público",
+      foot="pintura: George Romney · NPG 3659 · PD-Art",
       sub="dark"),
 
     S("S11", 48.0, 55.0, "collage", asset="lazare_carnot.jpg",
@@ -233,6 +233,7 @@ SHOTS = [
       sub="dark"),
 
     S("S24", 148.0, 154.0, "medallion", asset="clapeyron.png",
+      crop=(0.06, 0.02, 0.94, 0.62),
       label=dict(kicker="1799–1864", name="Émile Clapeyron",
                  note="desenhou o ciclo como uma curva"),
       foot="retrato: autor e data não confirmados · domínio público",
@@ -315,12 +316,11 @@ SHOTS = [
 
     S("S35", 233.0, 247.0, "boltzmann", asset="boltzmann4.jpg",
       crop=(0.02, 0.02, 0.98, 0.98),
-      signature="sig_boltzmann.png",
       label=dict(kicker="1844–1906", name="Ludwig Boltzmann",
                  note="a visão estatística: contar os modos"),
       formula="S = k log W",
       formula_note="notação de Planck · a lápide é posterior",
-      foot="retrato: Leopold Bude · domínio público",
+      foot="fotografia, 1902 · domínio público (Commons)",
       sub="dark", trans="paper", trans_dur=0.9),
 
     # ── VI. TEASER ─────────────────────────────────────────────────────────

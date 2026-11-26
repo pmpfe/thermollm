@@ -98,6 +98,21 @@ def main():
     check(any("Vopson" in s.get("foot", "") for s in SHOTS),
           "Vopson assinalado como hipótese")
 
+    # Créditos e composição revistos depois da substituição de assets v3.
+    check(any(s.get("kind") == "plate" and "George Romney" in s.get("foot", "")
+              and "NPG 3659" in s.get("foot", "") for s in SHOTS),
+          "Paley creditado como pintura de Romney (NPG 3659)")
+    check(any(s.get("kind") == "diptych" and "Carnavalet" in s.get("foot", "")
+              and "Rijksmuseum" in s.get("foot", "") for s in SHOTS),
+          "díptico distingue Musée Carnavalet e Rijksmuseum")
+    check(any(s.get("kind") == "boltzmann" and "1902" in s.get("foot", "")
+              and "Bude" not in s.get("foot", "") and not s.get("signature")
+              for s in SHOTS),
+          "Boltzmann: foto de 1902, sem assinatura sobreposta")
+    check(any("não uma fotografia do Big Bang" in
+              str(s.get("label", {}).get("note", "")) for s in SHOTS),
+          "CMB não é apresentado como fotografia do Big Bang")
+
     for tag, msg in notes:
         print(f"  ✓ {msg}")
     for tag, msg in errors:

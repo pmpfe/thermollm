@@ -1,5 +1,7 @@
 # STORYBOARD v0.4.0 — A Seta do Tempo
 
+> **Nota de versão — refazimento v3 (26 nov. 2026):** os 44 planos e os tempos abaixo são inalterados; mudaram os assets e a composição (ver `research/asset_upgrade_v3.md`). Créditos no ecrã revistos em S03, S10 e S35; S24 mantém «autor e data não confirmados». O vídeo v3 ainda não foi renderizado.
+
 1920×1080, 25 fps, **4:58** (298 s). A montagem abre com um cartão de título
 de 3 s; todas as entradas do guião são deslocadas por `OFFSET = 3,0 s`.
 Fonte de verdade: `build/timeline.py` (planos) + `build/audio/timing.json`
@@ -33,7 +35,7 @@ Fonte de verdade: `build/timeline.py` (planos) + `build/audio/timing.json`
 | S00 | 0:00–0:03 | — | Cartão de título: «A SETA DO TEMPO / notas sobre o limite das máquinas», papel texturado | — |
 | S01 | 0:03–0:07 | `cmb.jpg` | Radiação cósmica de fundo, duotone, etiqueta «~13,8 mil milhões de anos» | L01 |
 | S02 | 0:07–0:10 | `clock.jpg` | Relógio Lepaute em chapa à esquerda; mostrador avança de «13,8» para «1789» durante a fala | L02 |
-| S03 | 0:10–0:13 | `guillotine.jpg` + `ship.jpg` | Díptico: «Paris, 1792» e a navegação em gravura, com a fala «E a imitar a vida» | L03 |
+| S03 | 0:10–0:13 | `guillotine.jpg` + `ship.jpg` | Díptico: «Paris, 1792» (Musée Carnavalet/CC0, recorte sem a legenda gravada «13 août 1792») e a navegação em gravura (Rijksmuseum/CC0), com a fala «E a imitar a vida» | L03 |
 | S04 | 0:13–0:16 | `deepfield.jpg` | Campo profundo em deriva lenta; respiração sem narração | — |
 | S05 | 0:16–0:19 | `earth.jpg` | Terra (Apollo 17), zoom-out; transição para os autómatos | — |
 
@@ -44,7 +46,7 @@ Fonte de verdade: `build/timeline.py` (planos) + `build/audio/timing.json`
 | S07 | 0:25–0:30 | `vaucanson_duck2.jpg` | O pato digeridor; nota «o interior era um teatro de engrenagens» | L05 |
 | S08 | 0:30–0:37 | `jaquetdroz_writer.jpg` | O Escritor de Jaquet-Droz, plano cheio, etiqueta clara | L06 |
 | S09 | 0:37–0:42 | `lamettrie.jpg` | La Mettrie, mezzotinta, chapa à direita | L07 |
-| S10 | 0:42–0:48 | `paley.jpg` | Paley, gravura de S. Freeman; barra de cor inferior recortada | L08 |
+| S10 | 0:42–0:48 | `paley.jpg` | Paley, pintura de George Romney (NPG 3659, PD-Art); crop revisto para a nova proporção | L08 |
 | S11 | 0:48–0:55 | `lazare_carnot.jpg` + `lcarnot_1803_title.png` | Colagem com assinatura; nota «talvez… a mesma pergunta ao vapor», `◇` | L09 [E] |
 | S12 | 0:55–0:59 | `jaquetdroz_writer.jpg` | Escritor em desfoque e luz baixa; pergunta em cartão, sem rosto | L10 [E] |
 | S13 | 0:59–1:09 | — | Cartão: «Se uma máquina imita a vida, o que é a vida? / E quem a montou?», `◇` | L11 [E] |
@@ -85,7 +87,7 @@ Fonte de verdade: `build/timeline.py` (planos) + `build/audio/timing.json`
 | S32 | 3:31–3:41 | `deepfield.jpg` | Campo profundo, deriva lenta | L29 |
 | S33 | 3:41–3:47 | `cmb.jpg` | CMB em chapa centrada; nota «imagem observável, não fotografia do Big Bang» | L30 |
 | S34 | 3:47–3:53 | `thomson_1852_p304.png` | Título de 1852 destacado; tradução «dissipação da energia mecânica» | L31 |
-| S35 | 3:53–4:07 | `boltzmann4.jpg` + `sig_boltzmann.png` | Boltzmann; lápide `S = k log W`, nota «notação de Planck» | L32 |
+| S35 | 3:53–4:07 | `boltzmann4.jpg` | Boltzmann, fotografia de 1902 (assinatura na própria imagem; sem assinatura sobreposta); lápide `S = k log W`, nota «notação de Planck» | L32 |
 
 ### VI. Teaser — 04:07–04:58
 | Plan | Tempo | Imagem | Descrição | Voz |

@@ -37,6 +37,12 @@ STONE = (58, 45, 35)
 
 W, H, FPS = 1920, 1080, 25
 
+# A legenda assenta entre y=934 e y=1000; o rodapé começa em y=1032.
+# Tudo o que é imagem ou assinatura deve terminar acima de SUB_CLEAR.
+SUB_BASE = 1000
+SUB_CLEAR = 14
+FOOT_Y = 1032
+
 
 def rgb(t):
     return tuple(int(t[i:i + 2], 16) for i in (1, 3, 5))
@@ -121,6 +127,34 @@ def text_layer(text, size, kind="serif", color=INK, max_width=1400,
 def diamond(d, cx, cy, r, color=ACCENT):
     d.polygon(((cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)),
               fill=color)
+
+
+def paste_soft(frame, lay, x, y, alpha=1.0):
+    """Cola uma camada com opacidade animada, sem criar cópias desnecessárias."""
+    x, y = int(x), int(y)
+    if alpha >= 0.999:
+        frame.alpha_composite(lay, (x, y))
+        return
+    a = max(0.0, min(1.0, alpha))
+    lay = lay.copy()
+    lay.putalpha(lay.getchannel("A").point(lambda v: int(v * a)))
+    frame.alpha_composite(lay, (x, y))
+
+
+def figure_mark(frame, x, y, text, alpha=1.0, color=SEPIA, size=16):
+    """Numeração discreta de estampa/fac-símile, no estilo de atlas."""
+    d = ImageDraw.Draw(frame)
+    lay = text_layer(text, size, "sans", color, 240, tracking=3,
+                     uppercase=True, weight="Medium")
+    paste_soft(frame, lay, x, y, alpha)
+    a = max(0, min(1, alpha))
+    d.line((x, y + lay.height + 7, x + min(84, lay.width), y + lay.height + 7),
+           fill=color + (int(105 * a),), width=1)
+
+
+def rule(d, x0, y, x1, alpha=1.0, color=SEPIA, width=1):
+    d.line((x0, y, x1, y), fill=color + (int(70 * max(0, min(1, alpha))),),
+           width=width)
 
 
 # ── papel, grão, luz ───────────────────────────────────────────────────────
@@ -359,10 +393,10 @@ def paste_footer(frame, text, mode="dark", max_width=1500):
         a = halo.getchannel("A").point(lambda v: int(v * 0.55))
         halo.putalpha(a)
         halo = halo.filter(ImageFilter.GaussianBlur(5))
-        frame.alpha_composite(halo, (108, 1032))
+        frame.alpha_composite(halo, (108, FOOT_Y))
     a = layer.getchannel("A").point(lambda v: int(v * alpha / 255))
     layer.putalpha(a)
-    frame.alpha_composite(layer, (108, 1032))
+    frame.alpha_composite(layer, (108, FOOT_Y))
 
 
 def paste_running_head(frame, t, mode="dark"):
@@ -401,30 +435,41 @@ def scene_of(t):
     return cur
 
 
-def engrave_page(frame, t=0.0, side=None, watermark=False):
+def engrave_page(frame, t=0.0, side=None, watermark=False, reveal=1.0):
     """Moldura de gravura e regras de margem: enche o espaço vazio com
-    estrutura tipográfica, sem acrescentar informação nova."""
+    estrutura tipográfica, sem acrescentar informação nova.
+
+    `reveal` desenha os filetes a partir do canto superior esquerdo, em
+    sensos horário; é usado para que a moldura se instale suavemente no
+    início de cada plano, em vez de aparecer de repente.
+    """
+    e = eased(reveal)
+    if e <= 0:
+        return frame
     d = ImageDraw.Draw(frame)
     x0, y0, x1, y1 = 92, 92, W - 92, H - 92
-    d.rectangle((x0, y0, x1, y1), outline=SEPIA + (30,), width=1)
+    dw, dh = x1 - x0, y1 - y0
+    d.line((x0, y0, x0 + dw * e, y0), fill=SEPIA + (int(30 * e),), width=1)
+    d.line((x1, y0, x1, y0 + dh * e), fill=SEPIA + (int(30 * e),), width=1)
+    d.line((x1, y1, x1 - dw * e, y1), fill=SEPIA + (int(30 * e),), width=1)
+    d.line((x0, y1, x0, y1 - dh * e), fill=SEPIA + (int(30 * e),), width=1)
     for x, y, sx, sy in ((x0, y0, 1, 1), (x1, y0, -1, 1),
                          (x0, y1, 1, -1), (x1, y1, -1, -1)):
-        d.line((x, y, x + 38 * sx, y), fill=SEPIA + (68,), width=2)
-        d.line((x, y, x, y + 38 * sy), fill=SEPIA + (68,), width=2)
+        d.line((x, y, x + 38 * sx * e, y), fill=SEPIA + (int(68 * e),), width=2)
+        d.line((x, y, x, y + 38 * sy * e), fill=SEPIA + (int(68 * e),), width=2)
     if side in ("left", "right"):
         x = 158 if side == "left" else W - 158
-        d.line((x, 180, x, 890), fill=SEPIA + (24,), width=1)
-        diamond(d, x, 180, 5, SEPIA + (70,))
-        diamond(d, x, 890, 5, SEPIA + (70,))
+        d.line((x, 180, x, 180 + 710 * e), fill=SEPIA + (int(24 * e),), width=1)
+        diamond(d, x, 180, 5, SEPIA + (int(70 * e),))
+        if e > 0.97:
+            diamond(d, x, 890, 5, SEPIA + (int(70 * e),))
     if watermark:
         _, numeral, _ = scene_of(t)
         if numeral:
             lay = text_layer(numeral, 240, "serif", SEPIA, 460,
                              align="center", weight="Light")
-            lay = lay.copy()
-            lay.putalpha(lay.getchannel("A").point(lambda v: int(v * 0.035)))
-            frame.alpha_composite(lay, (150, 640) if side == "left"
-                                  else (W - 620, 640))
+            paste_soft(frame, lay, (150 if side == "left" else W - 620), 640,
+                       0.035 * e)
     return frame
 
 
@@ -662,6 +707,7 @@ class Renderer:
         self.end_cache = {}
         self.lines = {}
         self.tomb = {}
+        self._safe = {}
         tj = ROOT / "build/audio/timing.json"
         if tj.exists():
             data = json.loads(tj.read_text(encoding="utf-8"))
@@ -715,6 +761,25 @@ class Renderer:
             return local - (self.lines[lid]["start"] - shot["start"]) + lead
         return local
 
+    def safe_bottom(self, shot):
+        """Limite inferior para imagens e assinaturas, acima da legenda.
+
+        Considera a legenda mais alta que possa ocorrer no plano (incluindo
+        o desfeixo de 0,45 s), para que nenhuma placa pise o texto.
+        """
+        sid = shot["id"]
+        if sid in self._safe:
+            return self._safe[sid]
+        safe = SUB_BASE - SUB_CLEAR
+        if shot.get("sub") in ("light", "dark"):
+            for lid, r in self.lines.items():
+                if lid in NO_SUB or r["end"] <= shot["start"] or r["start"] >= shot["end"]:
+                    continue
+                lay = self.sub(r["text"], shot["sub"], lid in SPEC_LINES)
+                safe = min(safe, SUB_BASE - lay.height - SUB_CLEAR)
+        self._safe[sid] = safe
+        return safe
+
     def _precompute(self):
         pass
 
@@ -740,6 +805,12 @@ class Renderer:
         u = local / max(0.001, dur)
         frame = self.paper_frame(t)
         spec = shot.get("spec", False)
+        safe = self.safe_bottom(shot)
+        # Os filetes e as etiquetas instalam-se em ~0,8 s. Nos planos de
+        # corte seco não há transição anterior: a moldura já está assente.
+        rev = 1.0 if shot["trans"] == "cut" else eased(min(1.0, local / 0.85))
+        lab_a = 1.0 if shot["trans"] == "cut" else eased(min(1.0, local / 0.7))
+        n_fig = int(shot["id"][1:])
 
         if kind == "full":
             cov = self.cover(shot["asset"], shot.get("crop"), shot.get("cool", False))
@@ -768,103 +839,123 @@ class Renderer:
             if shot.get("label"):
                 lb = self.label(shot["label"], 620, 44,
                                 "light" if shot.get("label_light") else "dark")
-                frame.alpha_composite(lb, (108, 96))
+                paste_soft(frame, lb, 108 + 5 * math.sin(t * 0.29),
+                           96 + 3 * math.sin(t * 0.23 + 1), lab_a)
             paste_footer(frame, shot.get("foot"), "light")
             paste_running_head(frame, t, "light")
 
         elif kind == "plate":
             lay = shot["layout"]
-            ph = min(900, int(shot.get("plate_h", 780) * 1.10))
+            # A placa nunca desce à faixa da legenda; o limite depende da
+            # fala que calha neste plano (duas linhas -> mais espaço).
+            ph = min(900, int(shot.get("plate_h", 780) * 1.10),
+                     max(360, safe - 150))
             pl = self.plate(shot["asset"], shot.get("crop"),
                             height=ph, cool=shot.get("cool", False))
             empty = ("left" if lay == "plate-right" else
                      "right" if lay == "plate-left" else None)
-            engrave_page(frame, t, side=empty, watermark=bool(empty))
+            engrave_page(frame, t, side=empty, watermark=bool(empty), reveal=rev)
             if lay == "plate-right":
-                px, py = 1080, max(70, (H - pl.height) // 2 - 20)
+                px, py = 1080, max(80, (H - pl.height) // 2 - 10)
                 lb = self.label(shot["label"], 760, 48)
-                lx, ly = 130, (H - lb.height) // 2 - 40
+                lx, ly = 130, py + (pl.height - lb.height) // 2
             elif lay == "plate-left":
-                px, py = 220, max(70, (H - pl.height) // 2 - 20)
+                px, py = 220, max(80, (H - pl.height) // 2 - 10)
                 lb = self.label(shot["label"], 700, 48)
-                lx, ly = px + pl.width + 100, (H - lb.height) // 2 - 40
+                lx, ly = px + pl.width + 100, py + (pl.height - lb.height) // 2
             else:  # center
-                px, py = (W - pl.width) // 2, max(90, (H - pl.height) // 2 - 90)
+                px, py = (W - pl.width) // 2, max(100, (H - pl.height) // 2 - 100)
                 lb = self.label(shot["label"], 1100, 44)
-                lx, ly = (W - lb.width) // 2, py + pl.height + 34
-            # deriva mínima da placa
-            dx = int(4 * math.sin(t * 0.33))
-            dy = int(2 * math.sin(t * 0.27 + 1))
+                lx, ly = (W - lb.width) // 2, min(safe - lb.height - 8,
+                                                  py + pl.height + 30)
+            # deriva suave da placa e da etiqueta (movimento de atlas)
+            dx = int(6 * math.sin(t * 0.31))
+            dy = int(3 * math.sin(t * 0.24 + 1))
             paste_plate(frame, pl, px + dx, py + dy)
-            frame.alpha_composite(lb, (lx, ly))
+            paste_soft(frame, lb, lx + 4 * math.sin(t * 0.21 + 0.6),
+                       ly + 3 * math.sin(t * 0.19), lab_a)
+            figure_mark(frame, px + dx, max(112, py + dy - 34),
+                        f"EST. {n_fig:02d}", lab_a)
             if shot.get("signature"):
                 sig = self.signature(shot["signature"], 250)
-                frame.alpha_composite(sig, (lx + lb.width - sig.width,
-                                            min(H - 160, ly + lb.height + 8)))
+                paste_soft(frame, sig, lx + lb.width - sig.width,
+                           min(safe - sig.height - 6, ly + lb.height + 10), lab_a)
             paste_footer(frame, shot.get("foot"), "dark")
             paste_running_head(frame, t, "dark")
 
         elif kind == "clock":
-            engrave_page(frame, t, side="right")
-            pl = self.plate(shot["asset"], shot.get("crop"),
-                            height=shot.get("plate_h"))
-            px, py = 150, (H - pl.height) // 2
+            engrave_page(frame, t, side="right", reveal=rev)
+            ph = min(shot.get("plate_h", 820), max(360, safe - 160))
+            pl = self.plate(shot["asset"], shot.get("crop"), height=ph)
+            px, py = 150, max(90, (H - pl.height) // 2 - 20)
             paste_plate(frame, pl, px, py)
+            figure_mark(frame, px, max(112, py - 34), f"EST. {n_fig:02d}", lab_a)
             lb = self.label(shot["label"], 620, 44)
-            frame.alpha_composite(lb, (1130, 680))
-            # contador
-            big, small, col = year_counter(local, dur)
-            bl = text_layer(big, 168, "sans", col, 700, align="center",
+            paste_soft(frame, lb, 1130 + 4 * math.sin(t * 0.23),
+                       640 + 3 * math.sin(t * 0.19 + 0.7), lab_a)
+            # contador: a passagem do tempo cosmológico para 1789 é um
+            # desvanecimento curto, não um corte.
+
+            big_b, small_b, col_b = year_counter(local, dur)
+            bl = text_layer(big_b, 168, "sans", col_b, 700, align="center",
                             weight="Light")
-            frame.alpha_composite(bl, (1130, 330))
-            sl = text_layer(small, 20, "sans", SEPIA, 600, tracking=4,
+            paste_soft(frame, bl, 1130, 300, lab_a)
+            sl = text_layer(small_b, 20, "sans", SEPIA, 600, tracking=4,
                             uppercase=True, weight="Medium")
-            frame.alpha_composite(sl, (1130 + (bl.width - sl.width) // 2, 520))
+            paste_soft(frame, sl, 1130 + (bl.width - sl.width) // 2, 490, lab_a)
             d = ImageDraw.Draw(frame)
-            d.line((1130, 600, 1130 + max(bl.width, 380), 600),
-                   fill=SEPIA + (120,), width=1)
+            rule(d, 1130, 570, 1130 + max(bl.width, 380), lab_a)
             paste_footer(frame, shot.get("foot"), "dark")
             paste_running_head(frame, t, "dark")
 
         elif kind == "diptych":
-            engrave_page(frame, t)
+            engrave_page(frame, t, reveal=rev)
             left = shot["left"]
             right = shot["right"]
             pl = self.plate(left["asset"], left.get("crop"), width=800)
             pr = self.plate(right["asset"], right.get("crop"), width=800)
-            y = 160
+            y = 168 + int(4 * math.sin(t * 0.27))
             paste_plate(frame, pl, 130, y)
             paste_plate(frame, pr, 990, y)
+            figure_mark(frame, 130, 118, f"EST. {n_fig:02d}a", lab_a)
+            figure_mark(frame, 990, 118, f"EST. {n_fig:02d}b", lab_a)
             cl = caption_layer(left["caption"], 23, SEPIA, 2, True)
             cr = caption_layer(right["caption"], 23, SEPIA, 2, True)
-            frame.alpha_composite(cl, (130, y + pl.height + 18))
-            frame.alpha_composite(cr, (990, y + pr.height + 18))
+            paste_soft(frame, cl, 130, y + pl.height + 18, lab_a)
+            paste_soft(frame, cr, 990, y + pr.height + 18, lab_a)
             d = ImageDraw.Draw(frame)
-            d.line((960, 160, 960, 930), fill=SEPIA + (70,), width=1)
+            d.line((960, 160, 960, min(920, y + max(pl.height, pr.height) + 40)),
+                   fill=SEPIA + (int(70 * rev),), width=1)
             paste_footer(frame, shot.get("foot"), "dark")
             paste_running_head(frame, t, "dark")
 
         elif kind == "collage":
-            engrave_page(frame, t)
-            pl = self.plate(shot["asset"], shot.get("crop"), height=880)
+            engrave_page(frame, t, reveal=rev)
+            ph = min(880, max(400, safe - 180))
+            pl = self.plate(shot["asset"], shot.get("crop"), height=ph)
             px, py = 1090, 100
             paste_plate(frame, pl, px, py)
+            figure_mark(frame, px - 140, 118, f"EST. {n_fig:02d}", lab_a)
             ins = shot["inset"]
-            pi = self.plate(ins["asset"], ins.get("crop"), height=400)
-            paste_plate(frame, pi, 160, 100)
+            pi = self.plate(ins["asset"], ins.get("crop"), height=360)
+            iy = 130 + int(5 * math.sin(t * 0.26))
+            paste_plate(frame, pi, 160, iy)
+            figure_mark(frame, 430, 104, f"EST. {n_fig:02d}b", lab_a)
             cap = caption_layer("1803", 18, SEPIA, 3)
-            frame.alpha_composite(cap, (160, 520))
+            paste_soft(frame, cap, 160, iy + pi.height + 14, lab_a)
             lb = self.label(shot["label"], 760, 48)
-            frame.alpha_composite(lb, (160, 590))
+            paste_soft(frame, lb, 160 + 4 * math.sin(t * 0.2 + 0.4),
+                       iy + pi.height + 48, lab_a)
             sig = self.signature(shot["signature"], 230)
-            frame.alpha_composite(sig, (px + pl.width - sig.width, 830))
+            paste_soft(frame, sig, px + pl.width - sig.width,
+                       min(py + pl.height - sig.height - 12, 830), lab_a)
             paste_footer(frame, shot.get("foot"), "dark")
             paste_running_head(frame, t, "dark")
 
         elif kind == "medallion":
-            engrave_page(frame, t)
-            im = duotone(shot["asset"])
-            h = shot.get("medallion_h", 560)
+            engrave_page(frame, t, reveal=rev)
+            im = duotone(shot["asset"], shot.get("crop"))
+            h = min(shot.get("medallion_h", 560), max(320, safe - 320))
             im = im.resize((int(im.width * h / im.height), h),
                            Image.Resampling.LANCZOS)
             mask = Image.new("L", im.size, 0)
@@ -874,16 +965,19 @@ class Renderer:
             ring = Image.new("RGBA", (im.width + 8, im.height + 8), (0, 0, 0, 0))
             rd = ImageDraw.Draw(ring)
             rd.ellipse((2, 2, ring.width - 3, ring.height - 3),
-                       outline=SEPIA + (255,), width=3)
+                       outline=SEPIA + (int(255 * rev),), width=3)
             ring.alpha_composite(im, (4, 4))
-            frame.alpha_composite(ring, (1060, 240))
+            mx, my = 1060 + int(5 * math.sin(t * 0.25)), 240 + int(3 * math.sin(t * 0.2))
+            paste_soft(frame, ring, mx, my, lab_a)
+            figure_mark(frame, mx, max(112, my - 36), f"FIG. {n_fig:02d}", lab_a)
             lb = self.label(shot["label"], 820, 48)
-            frame.alpha_composite(lb, (150, 300))
+            paste_soft(frame, lb, 150 + 4 * math.sin(t * 0.18 + 0.5),
+                       300 + 3 * math.sin(t * 0.22), lab_a)
             paste_footer(frame, shot.get("foot"), "dark")
             paste_running_head(frame, t, "dark")
 
         elif kind == "quote":
-            engrave_page(frame, t)
+            engrave_page(frame, t, reveal=rev)
             im = duotone(shot["asset"], shot.get("crop"))
             if shot["asset"].startswith("carnot"):
                 width = 1500
@@ -894,7 +988,9 @@ class Renderer:
             im = im.resize((width, int(im.height * width / im.width)),
                            Image.Resampling.LANCZOS)
             im = texture_multiply(im)
-            # janela de luz
+            # janela de luz: o realce instala-se devagar, sem saltos
+            hx0 = hy0 = hx1 = hy1 = None
+            hi_a = eased(min(1.0, local / 1.3))
             if shot.get("highlight"):
                 hx0, hy0, hx1, hy1 = shot["highlight"]
                 mask = Image.new("L", im.size, 255)
@@ -904,20 +1000,31 @@ class Renderer:
                              fill=0)
                 mask = mask.filter(ImageFilter.GaussianBlur(16))
                 dim = Image.new("RGBA", im.size, SEPIA + (0,))
-                dim.putalpha(Image.eval(mask, lambda v: int(v * 104 / 255)))
+                dim.putalpha(Image.eval(
+                    mask, lambda v: int(v * (58 + 46 * hi_a) / 255)))
                 im = im.convert("RGBA")
                 im.alpha_composite(dim)
             else:
                 im = im.convert("RGBA")
             px, py = (W - im.width) // 2, shot.get("plate_y", 90)
             paste_plate(frame, im, px, py)
+            if hx0 is not None:
+                d = ImageDraw.Draw(frame)
+                d.rectangle((px + int(hx0 * im.width), py + int(hy0 * im.height),
+                             px + int(hx1 * im.width), py + int(hy1 * im.height)),
+                            outline=ACCENT + (int((50 + 12 * math.sin(t * 0.8)) * hi_a),),
+                            width=1)
+            mx = px + im.width + 14 if W - (px + im.width) >= 140 else px + 12
+            figure_mark(frame, mx, 118, f"FACS. {n_fig:02d}", lab_a,
+                        color=SEPIA)
             if shot.get("caption"):
                 cap = caption_layer(shot["caption"], 20, SEPIA, 1)
-                frame.alpha_composite(cap, (px, py + im.height + 18))
+                paste_soft(frame, cap, px, py + im.height + 18, lab_a)
             q = text_layer(shot["quote"], 40, "italic", INK, 1450,
                            align="center", line_height=1.3)
-            qy = py + im.height + (90 if shot.get("caption") else 40)
-            frame.alpha_composite(q, ((W - q.width) // 2, qy))
+            qy = min(safe - q.height - 8,
+                     py + im.height + (90 if shot.get("caption") else 40))
+            paste_soft(frame, q, (W - q.width) // 2, qy, lab_a)
             paste_footer(frame, shot.get("foot"), "dark")
             paste_running_head(frame, t, "dark")
 
@@ -936,58 +1043,66 @@ class Renderer:
             paste_running_head(frame, t, "dark")
 
         elif kind == "bars":
-            engrave_page(frame, t)
+            engrave_page(frame, t, reveal=rev)
+            figure_mark(frame, 250, 148, f"FIG. {n_fig:02d}", lab_a)
             draw_bars(frame, t, local, dur)
             paste_footer(frame, shot.get("foot"), "dark")
             paste_running_head(frame, t, "dark")
 
         elif kind == "curve":
-            engrave_page(frame, t)
+            engrave_page(frame, t, reveal=rev)
+            figure_mark(frame, 250, 148, f"FIG. {n_fig:02d}", lab_a)
             draw_curve(frame, local, dur)
             paste_footer(frame, shot.get("foot"), "dark")
             paste_running_head(frame, t, "dark")
 
         elif kind == "particles":
-            engrave_page(frame, t)
+            engrave_page(frame, t, reveal=rev)
+            figure_mark(frame, 250, 148, f"FIG. {n_fig:02d}", lab_a)
             draw_particles(frame, local, dur, None)
             paste_footer(frame, shot.get("foot"), "dark")
             paste_running_head(frame, t, "dark")
 
         elif kind == "arrow":
-            engrave_page(frame, t)
+            engrave_page(frame, t, reveal=rev)
+            figure_mark(frame, 300, 148, f"FIG. {n_fig:02d}", lab_a)
             draw_arrow(frame, local, dur)
             paste_footer(frame, shot.get("foot"), "dark")
             paste_running_head(frame, t, "dark")
 
         elif kind == "boltzmann":
-            engrave_page(frame, t)
-            pl = self.plate(shot["asset"], shot.get("crop"), height=880)
-            paste_plate(frame, pl, 1100, 100)
+            engrave_page(frame, t, reveal=rev)
+            ph = min(880, max(420, safe - 180))
+            pl = self.plate(shot["asset"], shot.get("crop"), height=ph)
+            px, py = 1100, 100
+            paste_plate(frame, pl, px, py)
+            figure_mark(frame, px - 140, 118, f"EST. {n_fig:02d}", lab_a)
             lb = self.label(shot["label"], 760, 48)
-            frame.alpha_composite(lb, (150, 150))
-            sig = self.signature(shot["signature"], 260)
-            frame.alpha_composite(sig, (150, 560))
+            paste_soft(frame, lb, 150 + 4 * math.sin(t * 0.2),
+                       150 + 3 * math.sin(t * 0.24 + 0.5), lab_a)
+            # A fotografia de 1902 já traz a assinatura na chapa: não se
+            # sobrepõe uma segunda assinatura renderizada.
             tkey = (shot["formula"], shot["formula_note"])
             if tkey not in self.tomb:
                 self.tomb[tkey] = tombstone(*tkey)
-            frame.alpha_composite(self.tomb[tkey], (170, 700))
+            paste_soft(frame, self.tomb[tkey], 170, min(safe - 250, 660), lab_a)
             paste_footer(frame, shot.get("foot"), "dark")
             paste_running_head(frame, t, "dark")
 
         elif kind == "title":
-            frame = self.title_card(shot, t, local, dur)
+            frame = self.title_card(shot, t, local, dur, rev)
 
         elif kind == "recap":
-            frame = self.recap_card(shot, t, local, dur)
+            frame = self.recap_card(shot, t, local, dur, rev, n_fig)
 
         elif kind == "question":
-            frame = self.question_card(shot, t, local, dur)
+            frame = self.question_card(shot, t, local, dur, rev, n_fig)
 
         elif kind == "statement":
-            frame = self.statement_card(shot, t, local, dur)
+            frame = self.statement_card(shot, t, local, dur, rev, n_fig)
 
         elif kind == "closing":
-            frame = self.closing_card(shot, t, local, dur)
+            frame = self.closing_card(shot, t, local, dur, rev)
 
         return frame.convert("RGB")
 
@@ -1005,9 +1120,9 @@ class Renderer:
             self.plates[key] = im
         return self.plates[key]
 
-    def title_card(self, shot, t, local, dur):
+    def title_card(self, shot, t, local, dur, rev=1.0):
         frame = self.paper_frame(t)
-        engrave_page(frame, t, side="right", watermark=True)
+        engrave_page(frame, t, side="right", watermark=True, reveal=rev)
         if shot.get("ghost"):
             g = duotone(shot["ghost"])
             g = g.resize((W, H), Image.Resampling.LANCZOS)
@@ -1016,7 +1131,8 @@ class Renderer:
             g.putalpha(ga)
             frame.alpha_composite(g)
         d = ImageDraw.Draw(frame)
-        d.line((150, 140, W - 150, 140), fill=SEPIA + (80,), width=1)
+        d.line((150, 140, 150 + (W - 300) * rev, 140),
+               fill=SEPIA + (int(80 * rev),), width=1)
         tsize = shot.get("title_size", 112)
         title = text_layer(shot["title"], tsize, "serif", INK, 1600,
                            tracking=3, weight="Medium")
@@ -1050,100 +1166,115 @@ class Renderer:
                 diamond(d, 140, 650, 9)
         return frame
 
-    def recap_card(self, shot, t, local, dur):
+    def recap_card(self, shot, t, local, dur, rev=1.0, n_fig=36):
         frame = self.paper_frame(t)
-        engrave_page(frame, t, side="right", watermark=True)
+        engrave_page(frame, t, side="right", watermark=True, reveal=rev)
         d = ImageDraw.Draw(frame)
         kick = text_layer("RECAPITULAÇÃO", 18, "sans", ACCENT, 800, tracking=5,
                           uppercase=True, weight="Medium")
-        frame.alpha_composite(kick, (170, 210))
+        paste_soft(frame, kick, 170, 206, rev)
+        figure_mark(frame, 1548, 206, f"FIG. {n_fig:02d}", rev)
+        rule(d, 170, 260, 1660, rev)
+        d.line((174, 310, 174, 800), fill=SEPIA + (int(34 * rev),), width=1)
         lines = [
             "Nenhuma máquina real devolve tudo.",
             "O limite não escolhe material nem engenho.",
             "Nasceu de olhar máquinas, não de adivinhar o calor.",
         ]
-        y = 330
+        y = 306
         for i, text in enumerate(lines):
-            num = text_layer(f"{i+1}.", 20, "sans", ACCENT, 60, weight="Medium")
-            frame.alpha_composite(num, (170, y + 14))
-            lay = text_layer(text, 60, "serif", INK, 1450, line_height=1.2)
-            a = 0.12
+            num = text_layer(f"{i+1:02d}", 20, "sans", ACCENT, 70,
+                             weight="Medium")
+            paste_soft(frame, num, 186, y + 6, max(0.55, rev))
+            diamond(d, 174, y + 46, 6,
+                    ACCENT + (int(190 * max(rev, 0.45)),))
+            lay = text_layer(text, 56, "serif", INK, 1440, line_height=1.2)
+            a = 0.16
             if i + 1 < shot["line"]:
-                a = 0.32
+                a = 0.34
             elif i + 1 == shot["line"]:
                 ll = self.line_local(shot, local, lead=0.0)
-                a = min(1.0, max(0.0, ll / 0.7))
-            la = lay.getchannel("A").point(lambda v: int(v * a))
-            lay = lay.copy()
-            lay.putalpha(la)
-            frame.alpha_composite(lay, (240, y))
-            if i < 2:
-                d.line((240, y + 118, 1660, y + 118), fill=SEPIA + (38,), width=1)
+                a = max(0.16, min(1.0, ll / 0.7))
+            paste_soft(frame, lay, 240, y, a)
+            rule(d, 240, y + 122, 1660, rev)
             y += 158
+        diamond(d, 960, 818, 6, ACCENT + (int(170 * rev),))
         paste_running_head(frame, t, "dark")
         return frame
 
-    def question_card(self, shot, t, local, dur):
+    def question_card(self, shot, t, local, dur, rev=1.0, n_fig=39):
         frame = self.paper_frame(t)
-        engrave_page(frame, t, side="right", watermark=True)
+        engrave_page(frame, t, side="right", watermark=True, reveal=rev)
         d = ImageDraw.Draw(frame)
         kick = text_layer("EM ABERTO", 18, "sans", ACCENT, 800, tracking=5,
                           uppercase=True, weight="Medium")
-        frame.alpha_composite(kick, (170, 210))
+        paste_soft(frame, kick, 170, 206, rev)
+        figure_mark(frame, 1548, 206, f"Q. {n_fig-38:02d} / 03", rev)
+        rule(d, 170, 260, 1660, rev)
+        rule(d, 240, 336, 1680, rev)
+        rule(d, 240, 632, 1680, rev)
+        for cx, cy in ((240, 336), (1680, 336), (240, 632), (1680, 632)):
+            d.line((cx, cy - 8, cx, cy + 8), fill=SEPIA + (int(80 * rev),), width=1)
         ll = self.line_local(shot, local, lead=0.0)
         a = min(1.0, max(0.0, ll / 0.8))
-        lay = text_layer(shot["text"], 64, "sans_italic", INK, 1400,
+        lay = text_layer(shot["text"], 68, "sans_italic", INK, 1400,
                          align="center", line_height=1.25, weight="Light Italic")
-        la = lay.getchannel("A").point(lambda v: int(v * a))
-        lay = lay.copy()
-        lay.putalpha(la)
-        frame.alpha_composite(lay, ((W - lay.width) // 2, 400))
-        if a > 0:
-            tw = block_width(shot["text"], 64, "sans_italic", "Light Italic")
-            diamond(d, (W - tw) // 2 - 34, 440, 10)
-            d.line((420, 620, 1500, 620), fill=SEPIA + (38,), width=1)
-            d.line((900, 612, 1020, 612), fill=ACCENT + (int(180 * a),), width=2)
+        paste_soft(frame, lay, (W - lay.width) // 2, 392, a)
+        diamond(d, 960, 356, 7, ACCENT + (int(190 * a),))
+        d.line((900, 632, 1020, 632), fill=ACCENT + (int(180 * a),), width=2)
+        for cx in (240, 1680):
+            d.line((cx, 624, cx, 640), fill=ACCENT + (int(130 * a),), width=2)
         if shot.get("foot"):
             fl = text_layer(shot["foot"], 18, "sans", SEPIA, 1300,
                             align="center", line_height=1.4)
-            frame.alpha_composite(fl, ((W - fl.width) // 2, 850))
-            d.line((W // 2 - 100, 820, W // 2 + 100, 820),
-                   fill=ACCENT + (120,), width=1)
+            paste_soft(frame, fl, (W - fl.width) // 2, 850, rev)
+            d.line((W // 2 - 100, 820, W // 2 - 24, 820),
+                   fill=ACCENT + (int(120 * rev),), width=1)
+            diamond(d, W // 2, 820, 5, ACCENT + (int(150 * rev),))
+            d.line((W // 2 + 24, 820, W // 2 + 100, 820),
+                   fill=ACCENT + (int(120 * rev),), width=1)
         paste_running_head(frame, t, "dark")
         return frame
 
-    def statement_card(self, shot, t, local, dur):
+    def statement_card(self, shot, t, local, dur, rev=1.0, n_fig=42):
         frame = self.paper_frame(t)
-        engrave_page(frame, t, side="right", watermark=True)
+        engrave_page(frame, t, side="right", watermark=True, reveal=rev)
+        d = ImageDraw.Draw(frame)
+        figure_mark(frame, 1548, 206, f"FIG. {n_fig:02d}", rev)
+        rule(d, 170, 260, 1660, rev)
+        rule(d, 250, 344, 1670, rev)
+        rule(d, 250, 638, 1670, rev)
+        for cx, cy in ((250, 344), (1670, 344), (250, 638), (1670, 638)):
+            d.line((cx, cy - 8, cx, cy + 8), fill=SEPIA + (int(80 * rev),), width=1)
         ll = self.line_local(shot, local, lead=0.0)
         a = min(1.0, max(0.0, ll / 0.9))
-        lay = text_layer(shot["text"], 62, "italic", INK, 1400,
+        lay = text_layer(shot["text"], 68, "italic", INK, 1400,
                          align="center", line_height=1.3)
-        la = lay.getchannel("A").point(lambda v: int(v * a))
-        lay = lay.copy()
-        lay.putalpha(la)
-        frame.alpha_composite(lay, ((W - lay.width) // 2, 420))
-        if a > 0:
-            tw = block_width(shot["text"], 62, "italic")
-            dd = ImageDraw.Draw(frame)
-            diamond(dd, (W - tw) // 2 - 36, 460, 10)
-            dd.line((420, 625, 1500, 625), fill=SEPIA + (38,), width=1)
+        paste_soft(frame, lay, (W - lay.width) // 2, 400, a)
+        diamond(d, 960, 364, 8, ACCENT + (int(200 * max(a, 0.35)),))
+        d.line((900, 638, 1020, 638), fill=ACCENT + (int(160 * max(a, 0.3)),), width=2)
         paste_running_head(frame, t, "dark")
         return frame
 
-    def closing_card(self, shot, t, local, dur):
+    def closing_card(self, shot, t, local, dur, rev=1.0):
         frame = self.paper_frame(t)
-        engrave_page(frame, t)
+        # Sem marca nem logótipo: apenas a estrutura de uma página de atlas.
+        engrave_page(frame, t, side="right", watermark=True, reveal=rev)
         d = ImageDraw.Draw(frame)
+        rule(d, 240, 300, 1680, rev)
+        rule(d, 240, 748, 1680, rev)
+        for cx, cy in ((240, 300), (1680, 300), (240, 748), (1680, 748)):
+            d.line((cx, cy - 8, cx, cy + 8), fill=SEPIA + (int(70 * rev),), width=1)
         ll = self.line_local(shot, local, lead=0.0)
         a = min(1.0, max(0.0, ll / 1.0))
         lay = text_layer(shot["text"], 86, "serif", INK, 1500,
                          align="center", line_height=1.18, weight="Medium")
-        la = lay.getchannel("A").point(lambda v: int(v * a))
-        lay = lay.copy()
-        lay.putalpha(la)
-        frame.alpha_composite(lay, ((W - lay.width) // 2, 430))
-        d.line((W // 2 - 90, 680, W // 2 + 90, 680),
+        paste_soft(frame, lay, (W - lay.width) // 2, 424, a)
+        diamond(d, W // 2, 348, 7, ACCENT + (int(200 * a),))
+        d.line((W // 2 - 90, 680, W // 2 - 20, 680),
+               fill=ACCENT + (int(220 * a),), width=2)
+        diamond(d, W // 2, 680, 6, ACCENT + (int(220 * a),))
+        d.line((W // 2 + 20, 680, W // 2 + 90, 680),
                fill=ACCENT + (int(220 * a),), width=2)
         # escurece no fim
         fade = min(1.0, max(0.0, (dur - local) / 1.4))
@@ -1191,6 +1322,8 @@ def main():
     ap.add_argument("--out", type=str, default="build/animatic_v04.mp4")
     ap.add_argument("--crf", type=int, default=18)
     ap.add_argument("--preset", type=str, default="medium")
+    ap.add_argument("--hw", action="store_true",
+                    help="codificar H.264 por hardware (VAAPI, /dev/dri/renderD128)")
     ap.add_argument("--review", action="store_true")
     args = ap.parse_args()
 
@@ -1250,8 +1383,16 @@ def main():
     ]
     if not args.no_audio:
         cmd += ["-i", str(ROOT / "build/audio/final.wav")]
-    cmd += ["-c:v", "libx264", "-preset", args.preset, "-crf", str(args.crf),
-            "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
+    if args.hw:
+        # VAAPI: o valor de --crf é usado como QP (equivalente aproximado).
+        cmd += ["-vaapi_device", "/dev/dri/renderD128",
+                "-vf", "format=nv12,hwupload",
+                "-c:v", "h264_vaapi", "-qp", str(args.crf),
+                "-movflags", "+faststart"]
+    else:
+        cmd += ["-c:v", "libx264", "-preset", args.preset,
+                "-crf", str(args.crf), "-pix_fmt", "yuv420p",
+                "-movflags", "+faststart"]
     if not args.no_audio:
         cmd += ["-c:a", "aac", "-b:a", "192k", "-shortest"]
     cmd += [str(out)]

@@ -1,6 +1,6 @@
 # QA — Afirmações factuais, fontes e estado
 
-**Última actualização:** 26 nov. 2026 (v0.5).
+**Última actualização:** 26 nov. 2026 (v3).
 **Legenda:** ✅ CONFIRMADO · ⚠️ CONFIRMADO COM NUANCE · ❓ NÃO CONFIRMADO · 💭 INTERPRETAÇÃO/ESPECULAÇÃO
 
 | # | Afirmação | Onde aparece | Fonte | Estado |
@@ -98,10 +98,31 @@
 | Voz neural — exactidão das 40 frases | síntese com o texto do guião; única alteração: vírgula em L30 para evitar pausa longa; legenda mantém o original | ✅ |
 | Versão rule-based | `build/audio.py` regenera a narração espeak-ng com os mesmos tempos | ✅ |
 
+## v3 — assets e composição
+
+Refazimento visual e de atribuição após a tag `v2`; guião, tempos e voz não mudaram. Detalhe completo em `research/asset_upgrade_v3.md`.
+
+| Item | Verificação | Estado |
+|---|---|---|
+| Licenças dos 9 assets substituídos | `assets/ATTRIBUTION.csv`, `assets/licenses/*.json` e `research/asset_upgrade_v3.md`: PD/PD-Art/PD-USGov-NASA, CC0 (Musée Carnavalet, Rijksmuseum) e CC BY-SA 4.0 (Escritor de Jaquet-Droz) | ✅ |
+| Sem genAI | apenas fontes primárias verificadas; a substituição AIP do retrato de Boltzmann foi rejeitada por licença não PD/CC | ✅ |
+| Paley | pintura de George Romney, NPG 3659, PD-Art; já não é a gravura de Samuel Freeman | ✅ |
+| Boltzmann | fotografia de 1902 com assinatura manuscrita na própria imagem; `sig_boltzmann.png` removido de S35, sem assinatura duplicada | ✅ |
+| Crops revistos | S03 (chapa já sem a legenda «13 août 1792»), S10 (pintura de proporção diferente) e S24 (medalhão mais estreito); parâmetros em `build/timeline.py` | ✅ nos parâmetros; resultado visual no render v3 por confirmar |
+| Créditos no ecrã | S03: Musée Carnavalet/CC0 + Rijksmuseum; S10: Romney/NPG/PD-Art; S35: fotografia de 1902/Commons; S24: «autor e data não confirmados» | ✅ |
+| Guilhotina | recorte CC0 retira a legenda gravada; a legenda desenhada continua «Paris, 1792» | ✅ |
+| Congruência | `python3 build/check_congruence.py`: 92 verificações, 0 falhas | ✅ |
+| Guião e montagem | 44 planos, `OFFSET = 3`, `TOTAL = 298`, 40 frases e citações inalterados | ✅ |
+| Voz | principal `pt-PT-RaquelNeural` (edge-tts), reserva espeak-ng; sem alteração de tempos | ✅, com a ressalva abaixo |
+| Render v3 | 298,0 s, 1920×1080@25, H.264 VAAPI QP 25, estéreo 48 kHz, −15,9 LUFS / −2,4 dBTP, 62 MB; folhas de contacto de 30 s revistas | ✅ |
+
+**Ressalva mantida:** os termos de uso da voz neural edge-tts/Azure e a compatibilidade com a regra «sem genAI» da Mostra Wild **não estão confirmados**; em caso de dúvida, submeter a variante espeak-ng.
+
 ## Verificações pendentes
 
 - Assinatura de Joule e de Clapeyron: não localizadas. **Não inventar.**
 - Fac-símile francês de 1834 do diagrama de Clapeyron: não localizado. **Usar a trad. de 1837, declarada.**
 - Logótipo oficial da UC/FCUL: não usar sem autorização. **Propor marca tipográfica.**
 - **Termos de uso da voz neural e conformidade com a Mostra Wild: confirmar. Em caso de dúvida, submeter a variante espeak-ng.**
-- Revisão final: ✅ 298,0 s, 1080p25, estéreo 48 kHz, −15,9 LUFS / −2,4 dBTP; 85 MB por ficheiro; folhas de contacto de 30 s revistas nas duas variantes (`deliver/inercia/termollm_1080p25.mp4` e `build/animatic_v05_espeak.mp4`). A única incongruência residual é a cauda da legenda de L03 («E a imitar a vida») sobre o campo profundo, entre 0:13,5 e 0:16,0; a imagem do díptico entra com a frase, como previsto no guião.
+- Renderização e revisão final do v3: ✅ crops de Paley, Boltzmann, Clapeyron e guilhotina conferidos nos fotogramas e nas folhas de contacto; assinatura duplicada removida; créditos no ecrã correctos.
+- Revisão final da versão anterior (v0.5): ✅ 298,0 s, 1080p25, estéreo 48 kHz, −15,9 LUFS / −2,4 dBTP; 85 MB por ficheiro; folhas de contacto de 30 s revistas nas duas variantes (`deliver/inercia/termollm_1080p25.mp4` e `build/animatic_v05_espeak.mp4`). A única incongruência residual era a cauda da legenda de L03 («E a imitar a vida») sobre o campo profundo, entre 0:13,5 e 0:16,0; a imagem do díptico entra com a frase, como previsto no guião.

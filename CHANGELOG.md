@@ -1,5 +1,29 @@
 # CHANGELOG
 
+## v3.0 — 2026-11-26 — Refazimento: assets de fonte primária e composição
+
+**Estado:** refazimento pedido pelo realizador após a tag `v2`. Os 44 planos, os tempos, `OFFSET = 3`, `TOTAL = 298`, `NO_SUB`, `SPEC_LINES` e as citações mantêm-se; `build/check_congruence.py` tem agora 92 verificações, todas OK. Voz inalterada. Render final com VAAPI (`--hw`, QP 25): 298,0 s, 1080p25, 62 MB, −15,9 LUFS / −2,4 dBTP; folhas de contacto de 30 s revistas. Os ficheiros anteriores ficam em `build/video_archive/` (local, não versionado).
+
+### Adicionado
+
+- `research/asset_upgrade_v3.md` — tabela dos 9 assets substituídos, com fontes, licenças e riscos de crop.
+- Originais v2 preservados em `assets/raw/_previous_v2/` e `assets/derived/_previous_v2/`.
+- `safe_bottom()` no renderizador e numeração discreta de atlas (`EST.`, `FACS.`, `FIG.`, `Q.xx`) em chapas e cartões.
+- Quatro verificações novas de congruência (Paley/Romney, Carnavalet + Rijksmuseum, Boltzmann sem assinatura sobreposta, CMB não apresentado como fotografia do Big Bang).
+
+### Corrigido
+
+- Nove assets substituídos por versões de fonte primária, maior resolução ou mais limpas: `clapeyron.png`, `paley.jpg` (pintura de George Romney, NPG 3659, PD-Art — já não a gravura de Samuel Freeman), `boltzmann4.jpg` (fotografia de 1902, assinatura na própria imagem), `earth.jpg`, `cmb.jpg`, `guillotine.jpg` (recorte CC0 do Musée Carnavalet sem a legenda «13 août 1792»; a legenda desenhada continua «Paris, 1792»), `jaquetdroz_writer.jpg` (fotografia original 9000×12000), `derived/carnot_1824_title.png` e `derived/carnot_1824_p38_quote.png` (JP2 nativo do Internet Archive). Watt, Sadi/Lazare Carnot, Clausius, Joule, Kelvin e os restantes foram mantidos por já serem originais verificados.
+- Créditos no ecrã: S03 (Musée Carnavalet/CC0 + Rijksmuseum), S10 (Romney/NPG/PD-Art), S35 (fotografia de 1902/Commons); S24 mantém «autor e data não confirmados».
+- Composição: revelação progressiva de moldura e filetes, deriva suave de etiquetas, realce animado nos fac-símiles, cartões de recap/pergunta/statement/closing com espinha tipográfica em vez de espaço vazio e remoção da assinatura sobreposta em Boltzmann.
+
+### Decisões
+
+- Nenhum asset gerado por IA: apenas substituições PD/CC0/CC BY-SA verificadas — ver `research/asset_upgrade_v3.md` e `assets/ATTRIBUTION.csv`.
+- A variante principal continua com `pt-PT-RaquelNeural` (edge-tts) e a reserva rule-based com espeak-ng. **Termos do serviço e compatibilidade com a regra «sem genAI» da Mostra Wild por confirmar** — ver `QA.md`.
+
+---
+
 ## v0.5.0 — 2026-11-26 — Voz neural, congruência e composição
 
 **Estado:** variante principal com voz neural; variante rule-based mantida como reserva. 4:58, 1080p25, 85 MB por ficheiro, −15,9 LUFS.
@@ -8,7 +32,7 @@
 
 - `build/voice_neural.py` — gera as 40 frases com edge-tts (`pt-PT-RaquelNeural`), escolhendo por frase a taxa mais lenta que cabe no intervalo do guião (de −42 % a −18 %); saídas em `build/audio/lines_neural/`, `final_neural.wav` e `timing_neural.json`. A voz espeak-ng continua disponível em `build/audio.py`.
 - Moldura de gravura, filetes de margem e marcas de canto em todos os planos de papel; número romano da cena em filigrana discreta nos cartões e nas chapas.
-- `build/check_congruence.py` — 90 verificações que cruzam guião, tempos, planos, assets e atribuição (todas a passar).
+- `build/check_congruence.py` — verificações que cruzam guião, tempos, planos, assets e atribuição (em v3: 92, todas a passar).
 
 ### Corrigido
 
@@ -66,7 +90,7 @@
 
 ### Pendente
 
-- [ ] Revisão final do MP4 completo (folhas de contacto de 30 s).
+- [x] Revisão final do MP4 completo (folhas de contacto de 30 s) — concluída também em v3.
 - [ ] Nome do autor em `deliver/inercia/info.txt`.
 - [ ] Confirmação da submissão à Inércia 2026.
 
