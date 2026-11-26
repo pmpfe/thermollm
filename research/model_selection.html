@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selecção de modelos — vídeo-ensaio Termodinâmica/IA</title>
+<style>
+  :root{
+    --paper:#f7f2e8; --card:#fffdf7; --ink:#2b2620; --muted:#6b6257;
+    --line:#d8cdb8; --accent:#8a5a2b; --accent-soft:#efe2cd;
+    --good:#3f6b4a; --warn:#a8522f;
+    --openai:#2f6f5e; --anthropic:#a15a2c; --google:#3b5ea8;
+    --deepseek:#6a4ca8; --zai:#2f7d8c; --moonshot:#8c4a72; --meta:#4a6fa8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+       font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
+  h1{font-size:25px;margin:0 0 4px;letter-spacing:-.02em}
+  h2{font-size:16px;margin:26px 0 10px;letter-spacing:.01em}
+  .sub{color:var(--muted);margin:0 0 20px;max-width:900px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+        padding:16px;box-shadow:0 1px 2px rgba(60,40,20,.05)}
+  .filters{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:10px}
+  .filters label{display:inline-flex;gap:7px;align-items:center;cursor:pointer;white-space:nowrap}
+  input[type=search],select{font:inherit;padding:6px 9px;border:1px solid var(--line);
+       border-radius:6px;background:#fff;color:var(--ink)}
+  input[type=search]{min-width:210px}
+  button{font:inherit;padding:6px 11px;border:1px solid var(--line);border-radius:6px;
+         background:var(--accent-soft);color:var(--ink);cursor:pointer}
+  button:hover{background:#e6d4b8}
+  .stat{color:var(--muted);font-size:13px;margin-top:8px}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+  table{border-collapse:collapse;width:100%;min-width:1000px;font-variant-numeric:tabular-nums}
+  th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{position:sticky;top:0;background:#f0e8d8;cursor:pointer;user-select:none;
+     font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em;z-index:1}
+  th:hover{background:#e8dcc4}
+  th.sorted{background:var(--accent-soft);color:var(--accent)}
+  th .arrow{font-size:10px;margin-left:4px;opacity:.75}
+  td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+  tbody tr:hover{background:#faf4e8}
+  tbody tr.free{background:#f2f7f0}
+  tbody tr.free:hover{background:#e8f2e4}
+  .miss{color:#b3a894}
+  .pill{display:inline-block;padding:1px 7px;border-radius:99px;font-size:11px;
+        background:#dcebd8;color:var(--good);font-weight:600}
+  .ratio{font-weight:700;color:var(--accent)}
+  .model{font-weight:600}
+  .id{display:block;font-size:11px;color:var(--muted);font-weight:400}
+  .chartcard{margin-top:8px}
+  svg{width:100%;height:auto;display:block}
+  .grid{stroke:var(--line);stroke-width:1;stroke-dasharray:3 3}
+  .axis{stroke:#9b8f7d;stroke-width:1}
+  .tick{fill:var(--muted);font-size:11px}
+  .lbl{fill:var(--ink);font-size:10px}
+  .dot{stroke:#fffdf7;stroke-width:1.4;cursor:pointer;opacity:.9}
+  .dot:hover{stroke:var(--ink);stroke-width:2.2;opacity:1}
+  .zone{fill:#e5efe1;opacity:.75}
+  .zonelbl{fill:var(--good);font-size:11px;font-style:italic}
+  .bar{cursor:pointer}
+  .bar:hover{filter:brightness(1.12)}
+  #tooltip{position:fixed;pointer-events:none;z-index:10;display:none;max-width:290px;
+    background:#2b2620;color:#f7f2e8;padding:9px 11px;border-radius:7px;font-size:12px;
+    box-shadow:0 6px 18px rgba(0,0,0,.22);line-height:1.45}
+  #tooltip b{color:#f0c98f}
+  #tooltip .row{display:flex;justify-content:space-between;gap:14px}
+  .notes{color:var(--muted);font-size:12.5px;margin-top:8px}
+  .notes a{color:var(--accent)}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:12px;color:var(--muted)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+  @media print{button,select,input{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Selecção de modelos — vídeo-ensaio Termodinâmica / IA</h1>
+  <p class="sub">Comparação dos modelos disponíveis neste opencode (gratuitos e pagos) para executar o projecto em
+  <code>initial_prompt.md</code>. Ordenação por <strong>rácio = resultado global ÷ custo</strong>. Dados: catálogo vivo do
+  opencode (26 Nov 2026), Terminal-Bench 4.1, GPQA-D, BrowseComp e Artificial Analysis Intelligence Index v5.</p>
+
+  <div class="card">
+    <div class="filters">
+      <input id="q" type="search" placeholder="Procurar modelo…" aria-label="Procurar modelo">
+      <label><input id="freeOnly" type="checkbox"> Só grátis</label>
+      <label><input id="capable" type="checkbox"> Capacidade mínima <span class="miss">(Global ≥ 50 e TB ≥ 55)</span></label>
+      <label><input id="complete" type="checkbox"> Com os 3 benchmarks</label>
+      <label>Provider <select id="provider"><option value="all">Todos</option></select></label>
+      <label>Chart <select id="chartType">
+        <option value="scatter">Dispersão custo ↔ global</option>
+        <option value="bars">Barras do rácio</option>
+      </select></label>
+      <button id="reset">Limpar filtros</button>
+      <button id="csv">Exportar CSV</button>
+    </div>
+    <div class="stat" id="stat"></div>
+  </div>
+
+  <h2>Tabela comparativa <span class="miss">(clica no cabeçalho para ordenar)</span></h2>
+  <div class="tablewrap">
+    <table id="tbl">
+      <thead><tr id="head"></tr></thead>
+      <tbody id="body"></tbody>
+    </table>
+  </div>
+
+  <h2>Chart</h2>
+  <div class="card chartcard"><svg id="chart" viewBox="0 0 920 500" role="img" aria-label="Gráfico comparativo"></svg>
+    <div class="legend" id="legend"></div>
+    <div class="notes" id="chartNote"></div>
+  </div>
+
+  <div class="notes">
+    <p><strong>Avisos.</strong> (1) O rácio simples favorece modelos baratos — usa o filtro «Capacidade mínima» para o
+    projecto real. (2) «Rácio-tarefa» = Global ÷ custo de uma corrida completa no Terminal-Bench (kUSD), quando publicado.
+    (3) «—» = sem dado publicado, não zero. (4) Preço do <code>deepseek-v4.1-flash-free</code> é 0; para o rácio usei o
+    gémeo pago como referência. (5) GPQA assinalados com †† são auto-reportados pelo fabricante.</p>
+    <p><strong>Fontes:</strong> catálogo <code>tools.opencode.models</code> ·
+      <a href="https://www.tbench.ai/">tbench.ai</a> ·
+      <a href="https://benchlm.ai/benchmarks/gpqa-diamond">GPQA-D</a> ·
+      <a href="https://leaderboard.steel.dev/leaderboards/browsecomp/">BrowseComp</a> ·
+      <a href="https://benchlm.ai/benchmarks/artificialanalysis">AA Index v5</a> ·
+      <a href="https://whizi.io/resources/lmarena-leaderboard/">LMArena</a> ·
+      <a href="https://artificialanalysis.ai/models/multilingual/portuguese">PT-PT</a>.</p>
+  </div>
+</div>
+<div id="tooltip"></div>
+
+<script>
+const RAW = [
+ // nome, id, provider, grátis, TB4.1, GPQA, BrowseComp, AA global, $in, $out, custo TB (kUSD), nota
+ ["Claude Fable 5.2","openrouter/anthropic/claude-fable-5.2","Anthropic",0,65.8,null,null,64.6,8,40,16.5,""],
+ ["GPT-6.2 Astra","openrouter/openai/gpt-6.2-astra","OpenAI",0,62.1,97.0,null,62.1,8,40,1.4,"††"],
+ ["Gemini 4 Neon","openrouter/google/gemini-4-neon","Google",0,61.2,null,null,61.4,3,15,1.9,""],
+ ["Gemini 4 Carbon","google/gemini-4-carbon","Google",0,64.5,null,null,60.0,2,10,1.4,""],
+ ["GPT-6.2 Sol","openrouter/openai/gpt-6.2-sol","OpenAI",0,61.5,96.0,null,57.3,2,10,0.3,"††"],
+ ["Claude Opus 5.5","openrouter/anthropic/claude-opus-5.5","Anthropic",0,65.8,null,null,59.1,4,20,4.7,""],
+ ["GPT-6.1 Sol","openrouter/openai/gpt-6.1-sol","OpenAI",0,60.9,null,null,54.6,2,10,0.6,""],
+ ["Claude Sonnet 5.5","openrouter/anthropic/claude-sonnet-5.5","Anthropic",0,63.9,null,null,54.5,2,10,7.3,""],
+ ["GPT-6 Astra","openrouter/openai/gpt-6-astra","OpenAI",0,60.3,96.1,91.5,56.9,10,50,3.3,""],
+ ["Gemini 4 Hydrogen","google/gemini-4-hydrogen","Google",0,56.4,96.8,null,53.9,1.5,7.5,0.8,"††"],
+ ["GPT-5.6 Sol","openrouter/openai/gpt-5.6-sol","OpenAI",0,38.5,94.1,90.4,58.9,4,20,2.5,""],
+ ["Gemini 4 Argon","google/gemini-4-argon","Google",0,55.5,null,null,50.4,2,10,1.1,""],
+ ["Claude Opus 5","openrouter/anthropic/claude-opus-5","Anthropic",0,53.3,93.2,90.8,50.8,5,25,6.1,""],
+ ["GPT-5.5","openrouter/openai/gpt-5.5","OpenAI",0,null,93.5,84.4,38.4,5,30,null,""],
+ ["Kimi K3.1 Pro","openrouter/moonshotai/kimi-k3.1-pro","Moonshot AI",0,59.7,93.5,null,46.5,0.2403,8.4023,1.1,"‡ preço anómalo"],
+ ["GLM-5.3","openrouter/z-ai/glm-5.3","Z.AI",0,41.2,91.7,75.9,31.6,1.4,4.4,2.7,""],
+ ["Claude Haiku 5.5","openrouter/anthropic/claude-haiku-5.5","Anthropic",0,40.0,null,null,36.5,0.1,0.5,1.0,""],
+ ["GPT-5.6 Luna","openrouter/openai/gpt-5.6-luna","OpenAI",0,17.6,91.1,null,51.2,0.2,1.2,0.3,""],
+ ["DeepSeek V4.1 Flash","opencode/deepseek-v4.1-flash-free","DeepSeek",1,38.5,90.8,73.2,39.5,0.15,0.6,0.2,"† preço ref."],
+ ["GLM-5.3 Flash","openrouter/z-ai/glm-5.3-flash","Z.AI",0,37.0,null,null,31.6,0.37,1.25,0.4,""]
+];
+
+const DATA = RAW.map(r=>{
+  const [name,id,provider,free,tb,gq,bc,aa,cin,cout,tbcost,note]=r;
+  const blend=0.7*cin+0.3*cout;
+  return {name,id,provider,free,tb,gq,bc,aa,blend,ratio:aa/blend,
+          ratioTask:tbcost?aa/tbcost:null,note};
+});
+
+const COLS=[
+  {k:"name", t:"Modelo"},
+  {k:"free", t:"Grátis"},
+  {k:"tb",   t:"TB 4.1"},
+  {k:"gq",   t:"GPQA-D"},
+  {k:"bc",   t:"BrowseComp"},
+  {k:"aa",   t:"Global"},
+  {k:"blend",t:"Custo US$/M"},
+  {k:"ratio",t:"Rácio"},
+  {k:"ratioTask",t:"Rácio-tarefa"}
+];
+
+const state={sort:"ratio",dir:-1,q:"",free:false,capable:false,complete:false,provider:"all",chart:"scatter"};
+const $ = s=>document.querySelector(s);
+const fmt=(v,d=1)=> v==null?'<span class="miss">—</span>':Number(v).toFixed(d);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- filtros ---------- */
+function filtered(){
+  const q=state.q.trim().toLowerCase();
+  return DATA.filter(d=>{
+    if(q && !(d.name.toLowerCase().includes(q)||d.id.toLowerCase().includes(q))) return false;
+    if(state.free && !d.free) return false;
+    if(state.capable && !(d.aa>=50 && d.tb!=null && d.tb>=55)) return false;
+    if(state.complete && !(d.tb!=null&&d.gq!=null&&d.bc!=null)) return false;
+    if(state.provider!=="all" && d.provider!==state.provider) return false;
+    return true;
+  });
+}
+function sorted(rows){
+  const k=state.sort, dir=state.dir;
+  return rows.slice().sort((a,b)=>{
+    const av=a[k], bv=b[k];
+    if(av==null && bv==null) return 0;
+    if(av==null) return 1;              // "—" sempre no fim
+    if(bv==null) return -1;
+    if(typeof av==="string") return av.localeCompare(bv,"pt")*dir;
+    return (av-bv)*dir;
+  });
+}
+
+/* ---------- tabela ---------- */
+function buildHead(){
+  $("#head").innerHTML=COLS.map(c=>`<th data-k="${c.k}">${c.t}<span class="arrow"></span></th>`).join("");
+  $("#head").querySelectorAll("th").forEach(th=>th.addEventListener("click",()=>{
+    const k=th.dataset.k;
+    if(state.sort===k) state.dir*=-1;
+    else {state.sort=k; state.dir=(k==="name"||k==="free")?1:-1;}
+    render();
+  }));
+}
+function renderTable(rows){
+  $("#head").querySelectorAll("th").forEach(th=>{
+    const on=th.dataset.k===state.sort;
+    th.classList.toggle("sorted",on);
+    th.querySelector(".arrow").textContent=on?(state.dir===1?"▲":"▼"):"";
+  });
+  $("#body").innerHTML=rows.map((d,i)=>`<tr class="${d.free?'free':''}">
+    <td class="model">${esc(d.name)}<span class="id">${esc(d.id)}</span></td>
+    <td>${d.free?'<span class="pill">grátis</span>':'<span class="miss">—</span>'}</td>
+    <td>${fmt(d.tb)}</td><td>${fmt(d.gq)}${d.note.includes('††')&&d.gq!=null?'<sup>††</sup>':''}</td>
+    <td>${fmt(d.bc)}</td><td>${fmt(d.aa)}</td>
+    <td>${d.blend.toFixed(3)}</td>
+    <td class="ratio">${d.ratio.toFixed(1)}</td>
+    <td>${fmt(d.ratioTask)}</td>
+  </tr>`).join("")||`<tr><td colspan="9" class="miss">Nenhum modelo com estes filtros.</td></tr>`;
+}
+
+/* ---------- chart ---------- */
+const COLORS={"OpenAI":"#2f6f5e","Anthropic":"#a15a2c","Google":"#3b5ea8",
+ "DeepSeek":"#6a4ca8","Z.AI":"#2f7d8c","Moonshot AI":"#8c4a72"};
+const W=920,H=500,M={t:26,r:26,b:56,l:64};
+let tipHandler=null;
+
+function tooltipHTML(d){
+  return `<b>${esc(d.name)}</b><br><span style="opacity:.7">${esc(d.id)}</span><br>
+   <span class="row"><span>Global (AA)</span><span>${d.aa.toFixed(1)}</span></span>
+   <span class="row"><span>TB 4.1</span><span>${d.tb==null?'—':d.tb.toFixed(1)}</span></span>
+   <span class="row"><span>GPQA-D</span><span>${d.gq==null?'—':d.gq.toFixed(1)}</span></span>
+   <span class="row"><span>BrowseComp</span><span>${d.bc==null?'—':d.bc.toFixed(1)}</span></span>
+   <span class="row"><span>Custo</span><span>$${d.blend.toFixed(2)}/M</span></span>
+   <span class="row"><span>Rácio</span><span>${d.ratio.toFixed(1)}</span></span>`;
+}
+function attachTip(){
+  const tip=$("#tooltip");
+  document.querySelectorAll("[data-i]").forEach(el=>{
+    el.addEventListener("mousemove",e=>{
+      tip.innerHTML=tooltipHTML(DATA[+el.dataset.i]);
+      tip.style.display="block";
+      tip.style.left=Math.min(e.clientX+16,innerWidth-300)+"px";
+      tip.style.top=Math.min(e.clientY+16,innerHeight-180)+"px";
+    });
+    el.addEventListener("mouseleave",()=>tip.style.display="none");
+  });
+}
+function renderScatter(rows){
+  const lo=Math.log10(0.1), hi=Math.log10(30);
+  const X=v=>M.l+(Math.log10(Math.max(v,.1))-lo)/(hi-lo)*(W-M.l-M.r);
+  const Y=v=>H-M.b-(v/70)*(H-M.t-M.b);
+  let s=`<rect x="${X(.1)}" y="${Y(70)}" width="${X(4.4)-X(.1)}" height="${Y(50)-Y(70)}" class="zone"/>`;
+  s+=`<text x="${X(.25)}" y="${Y(68)}" class="zonelbl">zona recomendada: ≤ $4,4/M e Global ≥ 50</text>`;
+  for(let v=0;v<=70;v+=10) s+=`<line class="grid" x1="${M.l}" y1="${Y(v)}" x2="${W-M.r}" y2="${Y(v)}"/>
+    <text class="tick" x="${M.l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  for(const v of [.1,.2,.5,1,2,5,10,20,30]) s+=`<line class="grid" x1="${X(v)}" y1="${M.t}" x2="${X(v)}" y2="${H-M.b}"/>
+    <text class="tick" x="${X(v)}" y="${H-M.b+18}" text-anchor="middle">$${v}</text>`;
+  s+=`<line class="axis" x1="${M.l}" y1="${H-M.b}" x2="${W-M.r}" y2="${H-M.b}"/>
+      <line class="axis" x1="${M.l}" y1="${M.t}" x2="${M.l}" y2="${H-M.b}"/>
+      <text class="tick" x="${M.l+(W-M.l-M.r)/2}" y="${H-8}" text-anchor="middle">Custo misto US$/M (escala logarítmica)</text>
+      <text class="tick" x="16" y="${M.t+(H-M.t-M.b)/2}" transform="rotate(-90 16 ${M.t+(H-M.t-M.b)/2})" text-anchor="middle">Global — AA Index</text>`;
+  const placed=[];
+  rows.slice().sort((a,b)=>b.ratio-a.ratio).forEach(d=>{
+    const i=DATA.indexOf(d), r=6+(d.tb||20)/9;
+    s+=`<circle class="dot" data-i="${i}" cx="${X(d.blend)}" cy="${Y(d.aa)}" r="${r}"
+        fill="${COLORS[d.provider]||'#777'}"><title>${esc(d.name)}</title></circle>`;
+    // etiquetas com detecção de colisão: prioridade pelo rácio, tooltip cobre o resto
+    const label=esc(d.name.replace(' Gemini ','G'));
+    const w=label.length*5.3+5, h=13, cx=X(d.blend), cy=Y(d.aa);
+    const opts=[
+      {x:cx+r+4, y:cy+3,    a:"start"},
+      {x:cx-r-4, y:cy+3,    a:"end"},
+      {x:cx+r+4, y:cy-r-6,  a:"start"},
+      {x:cx-r-4, y:cy-r-6,  a:"end"}
+    ];
+    const box=o=>({x:o.a==="start"?o.x:o.x-w, y:o.y-10, w, h});
+    const hit=b=>placed.some(p=>!(b.x+b.w<p.x||p.x+p.w<b.x||b.y+b.h<p.y||p.y+p.h<b.y));
+    const chosen=opts.find(o=>!hit(box(o)));
+    if(chosen){placed.push(box(chosen));
+      s+=`<text class="lbl" x="${chosen.x}" y="${chosen.y}" text-anchor="${chosen.a}">${label}</text>`;}
+  });
+  return s;
+}
+function renderBars(rows){
+  const list=sorted(rows).slice().reverse();           // maior rácio no topo
+  const n=Math.max(list.length,1), rh=Math.min(24,(H-M.t-M.b)/n);
+  const lo=Math.log10(2), hi=Math.log10(200), BL=155;   // margem própria para os nomes
+  const X=v=>BL+(Math.log10(Math.max(v,2))-lo)/(hi-lo)*(W-BL-M.r-45);
+  let s=`<text class="tick" x="${BL}" y="${H-M.b+20}">2</text>
+         <text class="tick" x="${X(20)}" y="${H-M.b+20}" text-anchor="middle">20</text>
+         <text class="tick" x="${X(200)}" y="${H-M.b+20}" text-anchor="middle">200</text>
+         <text class="tick" x="${BL+(W-BL-M.r)/2}" y="${H-8}" text-anchor="middle">Rácio Global / custo (escala logarítmica)</text>`;
+  list.forEach((d,j)=>{
+    const y=M.t+j*rh+1, w=Math.max(2,X(d.ratio)-BL), i=DATA.indexOf(d);
+    s+=`<text class="tick" x="${BL-8}" y="${y+rh*.68}" text-anchor="end">${esc(d.name)}</text>
+        <rect class="bar" data-i="${i}" x="${BL}" y="${y}" width="${w}" height="${rh-3}" rx="3"
+        fill="${COLORS[d.provider]||'#777'}" opacity="${d.free?'.65':'.9'}"><title>${esc(d.name)}</title></rect>
+        <text class="tick" x="${BL+w+7}" y="${y+rh*.68}">${d.ratio.toFixed(1)}</text>`;
+  });
+  return s;
+}
+function renderChart(rows){
+  $("#chart").innerHTML = rows.length ? (state.chart==="scatter"?renderScatter(rows):renderBars(rows))
+    : `<text class="tick" x="${W/2}" y="${H/2}" text-anchor="middle">Sem dados para os filtros actuais.</text>`;
+  $("#legend").innerHTML=Object.entries(COLORS).map(([k,v])=>`<span><i style="background:${v}"></i>${k}</span>`).join("");
+  $("#chartNote").innerHTML=state.chart==="scatter"
+    ? "Cada bolha = um modelo; diâmetro ∝ resultado no Terminal-Bench 4.1; cor = provider."
+    : "Comprimento da barra ∝ rácio; ordem igual à tabela quando se ordena pelo rácio.";
+  attachTip();
+}
+
+/* ---------- render geral ---------- */
+function render(){
+  const rows=sorted(filtered());
+  const shown=filtered();
+  const free=shown.filter(d=>d.free).length;
+  const capable=shown.filter(d=>d.aa>=50&&d.tb!=null&&d.tb>=55).length;
+  $("#stat").textContent=`${shown.length} de ${DATA.length} modelos · ${free} grátis · ${capable} acima do limiar de capacidade · ordenado por ${COLS.find(c=>c.k===state.sort).t} ${state.dir===1?'↑':'↓'}`;
+  renderTable(rows); renderChart(rows);
+}
+
+/* ---------- controlos ---------- */
+function init(){
+  const sel=$("#provider");
+  [...new Set(DATA.map(d=>d.provider))].sort().forEach(p=>
+    sel.insertAdjacentHTML("beforeend",`<option value="${p}">${p}</option>`));
+  buildHead();
+  $("#q").addEventListener("input",e=>{state.q=e.target.value;render();});
+  $("#freeOnly").addEventListener("change",e=>{state.free=e.target.checked;render();});
+  $("#capable").addEventListener("change",e=>{state.capable=e.target.checked;render();});
+  $("#complete").addEventListener("change",e=>{state.complete=e.target.checked;render();});
+  $("#provider").addEventListener("change",e=>{state.provider=e.target.value;render();});
+  $("#chartType").addEventListener("change",e=>{state.chart=e.target.value;render();});
+  $("#reset").addEventListener("click",()=>{
+    Object.assign(state,{q:"",free:false,capable:false,complete:false,provider:"all"});
+    $("#q").value="";["#freeOnly","#capable","#complete"].forEach(s=>$(s).checked=false);
+    $("#provider").value="all";render();
+  });
+  $("#csv").addEventListener("click",()=>{
+    const cols=["name","id","provider","free","tb","gq","bc","aa","blend","ratio","ratioTask"];
+    const lines=[cols.join(","),...sorted(filtered()).map(d=>
+      cols.map(c=>{const v=d[c];return v==null?"":(typeof v==="number"?v.toFixed(3):`"${String(v).replace(/"/g,'""')}"`);}).join(","))];
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv;charset=utf-8"}));
+    a.download="model_selection.csv";a.click();URL.revokeObjectURL(a.href);
+  });
+  render();
+}
+init();
+</script>
+</body>
+</html>

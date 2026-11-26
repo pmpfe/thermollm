@@ -41,6 +41,9 @@
 | 34 | A Mostra Wild aceita vídeos até 5 minutos | produção | https://2026.inercia.pt/pt/participate/ | ✅ |
 | 35 | A Inércia 2026 não permite genAI fora da Mostra de genAI | produção | idem | ✅ (conflito com TTS — ver 06) |
 | 36 | O tema da Inércia 2026 é TEMPO | produção | https://2026.inercia.pt/pt/ | ✅ |
+| 37 | A gravura da guilhotina representa a Place du Carrousel, 13 de agosto de 1792 | abertura / S05 | Rijksmuseum, G.22984(2); inscrição na própria gravura | ✅ (corrigido: não é 1789) |
+| 38 | O contador do relógio marca 1789 como «a revolução» | abertura / S04 | conhecimento histórico básico; não se aplica à guilhotina | ✅ (não confundir com 37) |
+| 39 | A montagem tem 4:58, com 3 s de cartão de título e as entradas do guião deslocadas +3 s | produção | `build/timeline.py` (`OFFSET`, `TOTAL`) | ✅ |
 
 ## Afirmações que NÃO devem ser usadas
 
@@ -74,12 +77,16 @@
 | Vozes neurais | apenas comparação, não usadas | `script/voice_samples/` |
 | Licença | CC BY-SA 4.0 | `deliver/inercia/info.txt` |
 | Fig. 1 Clapeyron | tradução de 1837, declarada no ecrã | `QA.md` 14 + rodapé no vídeo |
-| Recorte Carnot | 13 palavras no ecrã (`crop` em `config.yaml`) | rampa de fac-símile |
+| Recorte Carnot | 13 palavras no ecrã (`build/timeline.py`) | rampa de fac-símile |
 | Logótipo UC | nenhum; retirado também o placeholder | `script/GUIAO.md` |
+| Cartão de título | 3 s, sem narração; desloca todas as entradas | `build/timeline.py` |
+| Voz | espeak-ng, `-s 128 -p 44 -g 1`, sem genAI | `build/audio.py` |
+| Grão | fino e quase estático, para não inflacionar o bitrate | `build/render.py` |
 
 ## Verificações pendentes
 
 - Assinatura de Joule e de Clapeyron: não localizadas. **Não inventar.**
 - Fac-símile francês de 1834 do diagrama de Clapeyron: não localizado. **Usar a trad. de 1837, declarada.**
 - Logótipo oficial da UC/FCUL: não usar sem autorização. **Propor marca tipográfica.**
-- Voz: decidir A/B/C (ver `research/06_inercia.md`).
+- Voz: decidida (espeak-ng, Mostra Wild); não há mais A/B/C.
+- Revisão final do MP4 completo e das folhas de contacto de 30 s.

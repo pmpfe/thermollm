@@ -1,5 +1,55 @@
 # CHANGELOG
 
+## v0.4.0 — 2026-11-26 — Fase 4: nova montagem, áudio e entrega
+
+**Estado:** versão de entrega. 4:58, 1080p25, PT-PT, áudio estéreo a −16 LUFS.
+
+### Adicionado
+
+- `build/timeline.py` — fonte única da montagem: 44 planos, cenas, `OFFSET = 3,0`, `TOTAL = 298,0`, linhas sem legenda (`NO_SUB`) e linhas de especulação (`SPEC_LINES`).
+- `build/render.py` v0.4 — sistema visual «atlas científico»: papel texturado, duotonização sépia, EB Garamond + Inter, cabeças correntes, etiquetas de placa, losangos de especulação, ken burns lento, luz e grão, transições. Camadas de texto, sombras, grão e lápides em cache; grão quase estático para não destruir a compressão H.264.
+- `build/audio.py` — narração espeak-ng (`-v pt -s 128 -p 44 -g 1`), EQ e compressão suave, reverberação por convolução com resposta sintética, leito estéreo aditivo, mistura e normalização a −16 LUFS / −1,5 dBTP; `timing.json` com `offset` e durações reais.
+- `build/review/stills/` — 60+ fotogramas de revisão; folhas de contacto em `build/review/`.
+- `deliver/uc/CONTO.pdf` — texto de apoio composto a partir de `CONTO.md`.
+- `deliver/inercia/termollm_1080p25.mp4` — novo filme, substitui o animático v0.
+
+### Corrigido
+
+- **Guilhotina:** a legenda passa a «Paris, 1792» (a gravura representa 13 de agosto de 1792; não 1789). O contador do relógio continua a marcar 1789, que é a Revolução, não a guilhotina.
+- **Carnot:** tradução corrigida para «independente dos agentes empregados para a realizar»; o fac-símile e a tradução voltam a coincidir.
+- **S29 Clausius:** recorte mais alto, com o parágrafo de contexto e as duas linhas finais realçadas; o realce já não corta a citação.
+- **S34 Thomson:** recorte termina numa linha completa, sem meia-linha cortada; legenda redundante suprimida.
+- **S17 Carnot:** folha de rosto sem corte lateral de «PUISSANCE» / «PROPRES».
+- **S23 Clapeyron:** etiqueta e legenda deixam de colidir; figura completa, sem corte de texto.
+- **S33 CMB:** etiqueta e legenda separadas; legenda escura sobre papel.
+- **S04 relógio:** etiqueta fora do rodapé; placa mais baixa para não colidir com a legenda.
+- **S11 collage:** assinatura de Lazare deixa de tocar no rodapé.
+- **S24 Clapeyron:** medalhão a ≤300 px, como previsto no QA, e composição reequilibrada.
+- **Legendas de especulação:** itálico + losango; losangos alinhados com o texto real, não com a caixa de largura fixa.
+- **Recap:** linhas futuras em fantasma e filetes mais discretos, em vez de uma fórmula vazia.
+- Removidas legendas redundantes dos esquemas de barras e da curva.
+
+### Decisões
+
+- Cartão de título de 3 s no início; todas as entradas do guião deslocadas por `OFFSET`. O guião aprovado mantém os 40 versos e os tempos relativos.
+- Voz: mantém-se espeak-ng, sem genAI. A nova afinação (`-s 128 -p 44 -g 1`) é mais lenta e mais grave; a prosódia é melhorada por EQ, compressão e uma pequena sala sintética.
+- Grão: reduzido e quase estático; a textura do papel já fornece o detalhe. Isto baixa o bitrate sem perder o aspecto de impressão.
+- Nenhuma imagem gerada por IA; todas as placas são duotonizadas a partir de assets de domínio público / CC.
+
+### Porquê
+
+- O animático v0 era uma sucessão de slides com caixas de legenda bege e recortes errados. A nova montagem trata cada plano como uma página de atlas: objecto, etiqueta, nota e respiração.
+- A compressão H.264 de grão animado em todos os pixéis era proibitiva; o grão estático e mais fino mantém o filme abaixo de ~250 MB sem perder textura.
+- O áudio antigo tinha uma voz seca e um drone sem espaço. A convolução sintética dá distância e unifica as 40 frases.
+
+### Pendente
+
+- [ ] Revisão final do MP4 completo (folhas de contacto de 30 s).
+- [ ] Nome do autor em `deliver/inercia/info.txt`.
+- [ ] Confirmação da submissão à Inércia 2026.
+
+---
+
 ## v0.3.0 — 2026-11-26 — Fase 3: animático v0 (CHECKPOINT 3)
 
 **Estado:** CHECKPOINT 3. Vídeo entregável de 4:54, 1080p25, com áudio normalizado.

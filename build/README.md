@@ -3,45 +3,52 @@
 ## Comando único
 
 ```bash
-python3 build/render.py --config build/config.yaml
+python3 build/render.py
 ```
 
-Gera `build/animatic_v0.mp4`: 1920×1080, 25 fps, 294,0 s (4:54), H.264/AAC, áudio ≈ −14,5 LUFS.
+Gera `build/animatic_v04.mp4`: 1920×1080, 25 fps, 298,0 s (4:58), H.264/AAC, áudio estéreo a −16 LUFS / −1,5 dBTP.
 
-O comando chama automaticamente `build/make_audio.py`, que:
-1. lê `build/audio/narration_preview.wav` (40 frases espeak-ng, geradas por `script/make_voice.py`);
-2. soma um drone de síntese aditiva determinística (`ambient.wav`);
-3. escreve `mixed.wav` e `final.wav` (48 kHz, normalizado).
+O comando chama automaticamente `build/audio.py`, que:
+1. gera as 40 frases com espeak-ng (`-v pt -s 128 -p 44 -g 1`) a partir de `script/GUIAO.md`;
+2. aplica EQ, compressão suave e uma pequena reverberação por convolução;
+3. coloca cada frase em `start + OFFSET` (3 s de cartão de título);
+4. soma um leito estéreo de síntese aditiva determinística;
+5. escreve `narration.wav`, `ambient.wav`, `mixed.wav` e `final.wav`.
 
 ## Ficheiros
 
 | Ficheiro | Função |
 |---|---|
-| `config.yaml` | planos, tempos, assets, paleta, tipografia, parâmetros de vídeo |
+| `timeline.py` | fonte única: 44 planos, cenas, `OFFSET = 3,0`, `TOTAL = 298,0`, `NO_SUB`, `SPEC_LINES` |
 | `render.py` | composição quadro a quadro (PIL/NumPy) + ffmpeg |
-| `make_audio.py` | som ambiente, mistura e normalização |
-| `make_voice.py` (em `script/`) | narração frase a frase a partir de `script/GUIAO.md` |
+| `audio.py` | voz, reverberação, ambiente, mistura e normalização |
+| `fonts/` | EB Garamond + Inter, com licenças OFL |
 | `contact.py` | folhas de contacto de 30 s em `build/review/` |
-| `audio/timing.json` | ID, entrada, duração e texto de cada frase |
+| `audio/timing.json` | ID, entrada relativa, duração, texto e colocação absoluta de cada frase |
+| `config.yaml` | **obsoleto** (animático v0); mantido apenas como registo histórico |
+| `make_audio.py` | **obsoleto**; substituído por `audio.py` |
 
 ## Testes e revisão
 
 ```bash
-python3 build/render.py --config build/config.yaml --seconds 12 --no-audio   # teste rápido
-python3 build/render.py --config build/config.yaml --start 87 --seconds 2 --no-audio
-python3 build/contact.py --video build/animatic_v0.mp4                        # 10 folhas de 30 s
+python3 build/render.py --seconds 12 --no-audio                 # teste rápido
+python3 build/render.py --start 87 --seconds 2 --no-audio
+python3 build/render.py --stills 4.5,15,52,105,194,230,272      # fotogramas
+python3 build/contact.py --video build/animatic_v04.mp4         # folhas de 30 s
 ```
 
 ## Substituições sem reeditar a imagem
 
-- **Voz humana:** gravar `build/audio/lines/L01.wav` … `L40.wav` com os tempos de `build/audio/timing.json`; voltar a correr `make_voice.py` **sem** `--force` não apaga os ficheiros existentes; depois `render.py`.
-- **Logótipo da UC:** nenhum é usado. Se for acrescentado, é um único plano (`S44` no config) e não altera tempos.
+- **Voz humana:** gravar `build/audio/lines/L01.wav` … `L40.wav` com os tempos de `build/audio/timing.json`; correr `build/audio.py` sem `--force` não apaga os ficheiros existentes; depois `render.py`.
+- **Logótipo da UC:** nenhum é usado. Se for acrescentado, é um único plano em `timeline.py` e não altera tempos.
 - **Imagens:** trocar o ficheiro em `assets/raw/` mantendo o nome; a duotonização sépia é aplicada automaticamente.
-- **Recortes de fac-símiles:** o campo `crop: [x0,y0,x1,y1]` em `config.yaml` usa fracções 0–1 e não destrói o original.
+- **Recortes de fac-símiles:** o campo `crop` em `timeline.py` usa fracções 0–1 e não destrói o original.
+- **Tempos:** editar `timeline.py`; as entradas da narração vêm do guião e são deslocadas por `OFFSET`.
 
 ## Notas de conformidade
 
 - Nenhum modelo generativo é usado em nenhuma fase do build.
-- Shaders programáticos: relógio 3 s, curva P–V 4 s, partículas 6 s = 13 s (limite: 20 s).
+- Shaders programáticos: relógio 3 s, curva P–V ~4 s, partículas 6 s = 13 s (limite: 20 s).
 - A paleta é aplicada por duotonização: marfim, sépia, tinta e um único acento (`#9C3B2E`).
-- Facto vs especulação: `spec: true` no config desenha o losango `◇` e usa itálico.
+- Facto vs especulação: `spec=True` desenha o losango `◇` e usa itálico.
+- Grão fino e quase estático; a textura do papel já fornece o detalhe e o bitrate mantém-se controlado.

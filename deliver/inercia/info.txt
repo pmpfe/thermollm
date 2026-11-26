@@ -1,14 +1,16 @@
 TÍTULO: A Seta do Tempo — notas sobre o limite das máquinas
 AUTOR: [A PREENCHER PELO REALIZADOR]
 CATEGORIA: Mostra Wild — vídeo (máx. 5 minutos)
-DURAÇÃO: 4:54 (1080p, 25 fps)
+DURAÇÃO: 4:58 (1080p, 25 fps)
 TEMA: TEMPO
 LICENÇA: CC BY-SA 4.0 (indicada aqui, como permite o regulamento)
 
 FERRAMENTAS E IA
 - Imagem e animação: Python 3, Pillow, NumPy, ffmpeg; desenho programático, sem modelos generativos.
-- Narração: espeak-ng 1.x, voz pt, síntese de formantes baseada em regras. NÃO foi usado nenhum modelo de aprendizagem profunda para áudio, imagem ou texto.
+- Narração: espeak-ng 1.52, voz pt, síntese de formantes baseada em regras (`-s 128 -p 44 -g 1`). NÃO foi usado nenhum modelo de aprendizagem profunda para áudio, imagem ou texto.
+- Tratamento de voz: EQ, compressão suave e reverberação por convolução com uma resposta ao impulso sintética; nenhum modelo generativo.
 - Som ambiente: síntese aditiva (somas de senos e ruído determinístico), gerada por código.
+- Mistura: estéreo, 48 kHz, −16 LUFS, pico verdadeiro ≤ −1,5 dBTP.
 - Nenhuma imagem foi gerada por IA. As vozes neurais testadas (Piper, edge-tts) serviram apenas de comparação e NÃO entram no vídeo.
 
 ORIGINALIDADE

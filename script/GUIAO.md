@@ -1,7 +1,7 @@
 # GUIÃO FINAL — v0.2.0 (CHECKPOINT 2)
 
 **Título:** A Seta do Tempo — notas sobre o limite das máquinas
-**Duração:** 4:54 (limite 5:00; margem 6 s)
+**Duração:** 4:58 (limite 5:00; margem 2 s). A montagem começa com um cartão de título de 3 s; todas as entradas desta tabela são relativas ao início da narração e são deslocadas +3 s no filme.
 **Idioma:** português europeu (PT-PT)
 **Voz:** espeak-ng, voz `pt`, síntese de formantes por regras — **não generativa** (decisão B, Mostra Wild)
 **Licença do vídeo:** CC BY-SA 4.0 (exigida pela fotografia CC BY-SA do Escritor de Jaquet-Droz)
@@ -136,7 +136,7 @@ Não se diz: «Carnot descobriu a segunda lei», «Boltzmann escreveu S = k log 
 | edge-tts `pt-PT-RaquelNeural` | `voice_samples/edge_raquel.mp3` | 13,0 s | rejeitada: genAI + termos de serviço não confirmados |
 | edge-tts `pt-PT-DuarteNeural` | `voice_samples/edge_duarte.mp3` | 11,5 s | rejeitada: genAI + termos de serviço não confirmados |
 
-A voz final é gerada com `espeak-ng -v pt -s 130` (≈117 ppm; ≈160 s de fala em 294 s) e pausas explícitas entre frases. `script/make_voice.py` aplica um pequeno dicionário de **respelling apenas à entrada do espeak-ng** (p. ex. «Joule» → «Djul»); as legendas e este guião mantêm a grafia correcta. O áudio de cada frase é um ficheiro separado, colocado na linha temporal pelos tempos da tabela acima; assim, qualquer substituição por voz humana é feita trocando os ficheiros em `build/audio/lines/`, sem alterar a montagem.
+A voz final é gerada com `espeak-ng -v pt -s 128 -p 44 -g 1` (≈174,7 s de fala em 298 s) e pausas explícitas entre frases. `build/audio.py` aplica um pequeno dicionário de **respelling apenas à entrada do espeak-ng** (p. ex. «Joule» → «Djul»); as legendas e este guião mantêm a grafia correcta. O áudio de cada frase é um ficheiro separado, colocado na linha temporal pelos tempos da tabela acima mais `OFFSET`; assim, qualquer substituição por voz humana é feita trocando os ficheiros em `build/audio/lines/`, sem alterar a montagem.
 
 **Transparência no `info.txt`:** «Voz: espeak-ng 1.x, síntese de formantes baseada em regras; nenhum modelo de aprendizagem profunda foi usado para áudio, imagem ou texto.»
 

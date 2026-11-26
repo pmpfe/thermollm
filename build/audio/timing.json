@@ -1,7 +1,9 @@
 {
-  "total": 294.0,
+  "total": 298.0,
+  "offset": 3.0,
   "voice": "pt",
-  "speed": 130,
+  "speed": 128,
+  "pitch": 44,
   "lines": [
     {
       "id": "L01",
@@ -10,8 +12,9 @@
       "words": 6,
       "tts": "Havia o tempo antes das máquinas.",
       "file": "build/audio/lines/L01.wav",
-      "end": 3.924,
-      "duration": 2.924
+      "duration": 3.194,
+      "end": 4.194,
+      "placed": 4.0
     },
     {
       "id": "L02",
@@ -20,8 +23,9 @@
       "words": 6,
       "tts": "Depois, as máquinas aprenderam a medi-lo.",
       "file": "build/audio/lines/L02.wav",
-      "end": 9.116,
-      "duration": 3.616
+      "duration": 3.923,
+      "end": 9.423,
+      "placed": 8.5
     },
     {
       "id": "L03",
@@ -30,8 +34,9 @@
       "words": 5,
       "tts": "E a imitar a vida.",
       "file": "build/audio/lines/L03.wav",
-      "end": 11.792,
-      "duration": 1.792
+      "duration": 1.995,
+      "end": 11.995,
+      "placed": 13.0
     },
     {
       "id": "L04",
@@ -40,8 +45,9 @@
       "words": 7,
       "tts": "No século dezoito, construíam-se pessoas de engrenagens.",
       "file": "build/audio/lines/L04.wav",
-      "end": 20.85,
-      "duration": 4.85
+      "duration": 5.123,
+      "end": 21.123,
+      "placed": 19.0
     },
     {
       "id": "L05",
@@ -50,8 +56,9 @@
       "words": 6,
       "tts": "O pato de Vaucanson parecia digerir;",
       "file": "build/audio/lines/L05.wav",
-      "end": 25.241,
-      "duration": 3.241
+      "duration": 3.427,
+      "end": 25.427,
+      "placed": 25.0
     },
     {
       "id": "L06",
@@ -60,8 +67,9 @@
       "words": 8,
       "tts": "o Escritor de Jaket Dró traçava letras com cames.",
       "file": "build/audio/lines/L06.wav",
-      "end": 31.272,
-      "duration": 4.272
+      "duration": 4.657,
+      "end": 31.657,
+      "placed": 30.0
     },
     {
       "id": "L07",
@@ -70,8 +78,9 @@
       "words": 7,
       "tts": "La Metrí via o homem como máquina.",
       "file": "build/audio/lines/L07.wav",
-      "end": 36.776,
-      "duration": 2.776
+      "duration": 3.065,
+      "end": 37.065,
+      "placed": 37.0
     },
     {
       "id": "L08",
@@ -80,8 +89,9 @@
       "words": 5,
       "tts": "Paley via nela um relojoeiro.",
       "file": "build/audio/lines/L08.wav",
-      "end": 41.656,
-      "duration": 2.656
+      "duration": 2.905,
+      "end": 41.905,
+      "placed": 42.0
     },
     {
       "id": "L09",
@@ -90,8 +100,9 @@
       "words": 10,
       "tts": "Lazár Karnó talvez tenha feito a mesma pergunta ao vapor.",
       "file": "build/audio/lines/L09.wav",
-      "end": 49.883,
-      "duration": 4.883
+      "duration": 5.369,
+      "end": 50.369,
+      "placed": 48.0
     },
     {
       "id": "L10",
@@ -100,8 +111,9 @@
       "words": 11,
       "tts": "Se uma máquina imita a vida, o que é a vida?",
       "file": "build/audio/lines/L10.wav",
-      "end": 56.752,
-      "duration": 3.752
+      "duration": 4.173,
+      "end": 57.173,
+      "placed": 56.0
     },
     {
       "id": "L11",
@@ -110,8 +122,9 @@
       "words": 4,
       "tts": "E quem a montou?",
       "file": "build/audio/lines/L11.wav",
-      "end": 60.631,
-      "duration": 1.631
+      "duration": 1.894,
+      "end": 60.894,
+      "placed": 62.0
     },
     {
       "id": "L12",
@@ -120,8 +133,9 @@
       "words": 9,
       "tts": "Enquanto isso, uma máquina sem elegância mudava o mundo.",
       "file": "build/audio/lines/L12.wav",
-      "end": 71.095,
-      "duration": 5.095
+      "duration": 5.58,
+      "end": 71.58,
+      "placed": 69.0
     },
     {
       "id": "L13",
@@ -130,8 +144,9 @@
       "words": 7,
       "tts": "O vapor vinha à frente da teoria.",
       "file": "build/audio/lines/L13.wav",
-      "end": 75.927,
-      "duration": 2.927
+      "duration": 3.246,
+      "end": 76.246,
+      "placed": 76.0
     },
     {
       "id": "L14",
@@ -140,8 +155,9 @@
       "words": 5,
       "tts": "Watt aperfeiçoou-a; as fábricas adoptaram-na.",
       "file": "build/audio/lines/L14.wav",
-      "end": 83.458,
-      "duration": 4.458
+      "duration": 4.716,
+      "end": 83.716,
+      "placed": 82.0
     },
     {
       "id": "L15",
@@ -150,8 +166,9 @@
       "words": 10,
       "tts": "Em 1824, Sádi Karnó perguntou quanto pode render o calor.",
       "file": "build/audio/lines/L15.wav",
-      "end": 92.318,
-      "duration": 7.318
+      "duration": 7.881,
+      "end": 92.881,
+      "placed": 88.0
     },
     {
       "id": "L16",
@@ -160,8 +177,9 @@
       "words": 10,
       "tts": "«A potência motriz do calor é independente dos meios usados».",
       "file": "build/audio/lines/L16.wav",
-      "end": 99.136,
-      "duration": 5.136
+      "duration": 5.588,
+      "end": 99.588,
+      "placed": 97.0
     },
     {
       "id": "L17",
@@ -170,8 +188,9 @@
       "words": 10,
       "tts": "Carnot deixou de perguntar como se faz um bom motor.",
       "file": "build/audio/lines/L17.wav",
-      "end": 115.385,
-      "duration": 4.385
+      "duration": 4.829,
+      "end": 115.829,
+      "placed": 114.0
     },
     {
       "id": "L18",
@@ -180,8 +199,9 @@
       "words": 8,
       "tts": "Perguntou qual é o limite de qualquer motor.",
       "file": "build/audio/lines/L18.wav",
-      "end": 121.718,
-      "duration": 3.718
+      "duration": 4.041,
+      "end": 122.041,
+      "placed": 121.0
     },
     {
       "id": "L19",
@@ -190,8 +210,9 @@
       "words": 9,
       "tts": "A resposta não dependia do metal, nem do engenho.",
       "file": "build/audio/lines/L19.wav",
-      "end": 128.52,
-      "duration": 4.52
+      "duration": 4.886,
+      "end": 128.886,
+      "placed": 127.0
     },
     {
       "id": "L20",
@@ -200,8 +221,9 @@
       "words": 9,
       "tts": "Dependia da diferença entre o quente e o frio.",
       "file": "build/audio/lines/L20.wav",
-      "end": 134.769,
-      "duration": 3.769
+      "duration": 4.053,
+      "end": 135.053,
+      "placed": 134.0
     },
     {
       "id": "L21",
@@ -210,8 +232,9 @@
       "words": 8,
       "tts": "Klaperón desenhou esse limite como uma curva fechada.",
       "file": "build/audio/lines/L21.wav",
-      "end": 142.724,
-      "duration": 4.724
+      "duration": 5.107,
+      "end": 143.107,
+      "placed": 141.0
     },
     {
       "id": "L22",
@@ -220,8 +243,9 @@
       "words": 7,
       "tts": "O calórico estava errado; o resultado, não.",
       "file": "build/audio/lines/L22.wav",
-      "end": 149.382,
-      "duration": 4.382
+      "duration": 4.599,
+      "end": 149.599,
+      "placed": 148.0
     },
     {
       "id": "L23",
@@ -230,8 +254,9 @@
       "words": 6,
       "tts": "Descrevia a forma, não o mecanismo.",
       "file": "build/audio/lines/L23.wav",
-      "end": 154.332,
-      "duration": 3.332
+      "duration": 3.617,
+      "end": 154.617,
+      "placed": 154.0
     },
     {
       "id": "L24",
@@ -240,8 +265,9 @@
       "words": 8,
       "tts": "Djul mostrou que calor e trabalho se trocam.",
       "file": "build/audio/lines/L24.wav",
-      "end": 169.54,
-      "duration": 3.54
+      "duration": 3.898,
+      "end": 169.898,
+      "placed": 169.0
     },
     {
       "id": "L25",
@@ -250,8 +276,9 @@
       "words": 6,
       "tts": "Tomsen viu a energia a dissipar-se.",
       "file": "build/audio/lines/L25.wav",
-      "end": 175.164,
-      "duration": 3.164
+      "duration": 3.447,
+      "end": 175.447,
+      "placed": 175.0
     },
     {
       "id": "L26",
@@ -260,8 +287,9 @@
       "words": 7,
       "tts": "Klaózius deu-lhe um nome, em 1865: entropia.",
       "file": "build/audio/lines/L26.wav",
-      "end": 184.785,
-      "duration": 6.785
+      "duration": 7.351,
+      "end": 185.351,
+      "placed": 181.0
     },
     {
       "id": "L27",
@@ -270,8 +298,9 @@
       "words": 14,
       "tts": "«A energia do mundo é constante. A entropia do mundo tende para um máximo».",
       "file": "build/audio/lines/L27.wav",
-      "end": 193.454,
-      "duration": 6.454
+      "duration": 7.046,
+      "end": 194.046,
+      "placed": 190.0
     },
     {
       "id": "L28",
@@ -280,8 +309,9 @@
       "words": 8,
       "tts": "Uma lei com um sentido: o do tempo.",
       "file": "build/audio/lines/L28.wav",
-      "end": 199.335,
-      "duration": 3.335
+      "duration": 3.771,
+      "end": 199.771,
+      "placed": 199.0
     },
     {
       "id": "L29",
@@ -290,8 +320,9 @@
       "words": 11,
       "tts": "Se vale para um motor, vale para tudo o que muda.",
       "file": "build/audio/lines/L29.wav",
-      "end": 215.097,
-      "duration": 4.097
+      "duration": 4.55,
+      "end": 215.55,
+      "placed": 214.0
     },
     {
       "id": "L30",
@@ -300,8 +331,9 @@
       "words": 8,
       "tts": "Vale para as estrelas. Vale para o universo.",
       "file": "build/audio/lines/L30.wav",
-      "end": 222.185,
-      "duration": 4.185
+      "duration": 4.525,
+      "end": 222.525,
+      "placed": 221.0
     },
     {
       "id": "L31",
@@ -310,8 +342,9 @@
       "words": 8,
       "tts": "Tomsen escreveu que a energia mecânica se dissipa.",
       "file": "build/audio/lines/L31.wav",
-      "end": 228.205,
-      "duration": 4.205
+      "duration": 4.588,
+      "end": 228.588,
+      "placed": 227.0
     },
     {
       "id": "L32",
@@ -320,8 +353,9 @@
       "words": 9,
       "tts": "Bóltsmann contou os modos como a energia se distribui.",
       "file": "build/audio/lines/L32.wav",
-      "end": 234.69,
-      "duration": 4.69
+      "duration": 5.121,
+      "end": 235.121,
+      "placed": 233.0
     },
     {
       "id": "L33",
@@ -330,8 +364,9 @@
       "words": 5,
       "tts": "Nenhuma máquina real devolve tudo.",
       "file": "build/audio/lines/L33.wav",
-      "end": 251.061,
-      "duration": 3.061
+      "duration": 3.267,
+      "end": 251.267,
+      "placed": 251.0
     },
     {
       "id": "L34",
@@ -340,8 +375,9 @@
       "words": 7,
       "tts": "O limite não escolhe material nem engenho.",
       "file": "build/audio/lines/L34.wav",
-      "end": 256.663,
-      "duration": 3.663
+      "duration": 4.083,
+      "end": 257.083,
+      "placed": 256.0
     },
     {
       "id": "L35",
@@ -350,8 +386,9 @@
       "words": 9,
       "tts": "Nasceu de olhar máquinas, não de adivinhar o calor.",
       "file": "build/audio/lines/L35.wav",
-      "end": 263.235,
-      "duration": 4.235
+      "duration": 4.582,
+      "end": 263.582,
+      "placed": 262.0
     },
     {
       "id": "L36",
@@ -360,8 +397,9 @@
       "words": 7,
       "tts": "Que perdas tem uma máquina que pensa?",
       "file": "build/audio/lines/L36.wav",
-      "end": 269.087,
-      "duration": 3.087
+      "duration": 3.443,
+      "end": 269.443,
+      "placed": 269.0
     },
     {
       "id": "L37",
@@ -370,8 +408,9 @@
       "words": 10,
       "tts": "Há um limite para o silício e para o neurónio?",
       "file": "build/audio/lines/L37.wav",
-      "end": 275.665,
-      "duration": 3.665
+      "duration": 4.141,
+      "end": 276.141,
+      "placed": 275.0
     },
     {
       "id": "L38",
@@ -380,8 +419,9 @@
       "words": 8,
       "tts": "E se informação e física fossem o mesmo?",
       "file": "build/audio/lines/L38.wav",
-      "end": 281.544,
-      "duration": 3.544
+      "duration": 3.936,
+      "end": 281.936,
+      "placed": 281.0
     },
     {
       "id": "L39",
@@ -390,8 +430,9 @@
       "words": 11,
       "tts": "Talvez o universo, ao construir-se, seja o modo de se conhecer.",
       "file": "build/audio/lines/L39.wav",
-      "end": 289.685,
-      "duration": 5.685
+      "duration": 6.197,
+      "end": 290.197,
+      "placed": 287.0
     },
     {
       "id": "L40",
@@ -400,8 +441,9 @@
       "words": 5,
       "tts": "Falta o Carnot desta máquina.",
       "file": "build/audio/lines/L40.wav",
-      "end": 293.707,
-      "duration": 2.707
+      "duration": 2.907,
+      "end": 293.907,
+      "placed": 294.0
     }
   ]
 }

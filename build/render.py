@@ -1,302 +1,1241 @@
 #!/usr/bin/env python3
-"""Animático v0 — A Seta do Tempo.
+"""A Seta do Tempo — renderizador 0.4.
 
 Um comando:
-    python3 build/render.py --config build/config.yaml
+    python3 build/render.py
 
-Gera 1080p25, 4:54, com a narração espeak-ng e som ambiente já normalizados.
-Tudo é desenhado por código (PIL/NumPy); nenhuma imagem gerada por IA.
+Saída: build/animatic_v04.mp4 (1920×1080, 25 fps, ~4:58) e, com áudio,
+build/audio/final.wav.  Tudo é desenhado por código (PIL/NumPy) a partir
+de assets de domínio público / CC; nenhuma imagem gerada por IA.
 """
 
 import argparse
+import json
 import math
 import subprocess
+import sys
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 import yaml
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "build"))
+from timeline import (OFFSET, TOTAL, SHOTS, SCENES, NO_SUB,  # noqa: E402
+                      SPEC_LINES)
+
+# ── paleta ─────────────────────────────────────────────────────────────────
+PAPER = (237, 227, 207)
+IVORY = (247, 240, 226)
+SEPIA = (107, 74, 47)
+INK = (36, 28, 20)
+ACCENT = (156, 59, 46)
+COOL = (92, 84, 78)
+STONE = (58, 45, 35)
+
+W, H, FPS = 1920, 1080, 25
 
 
-def rgb(value):
-    value = value.lstrip("#")
-    return tuple(int(value[i : i + 2], 16) for i in (0, 2, 4))
+def rgb(t):
+    return tuple(int(t[i:i + 2], 16) for i in (1, 3, 5))
 
 
-def load_config(path):
-    cfg = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
-    v = cfg["video"]
-    cfg["width"], cfg["height"] = v["width"], v["height"]
-    cfg["fps"], cfg["duration"] = v["fps"], float(v["duration"])
-    cfg["palette"] = {k: rgb(v2) for k, v2 in cfg["palette"].items()}
-    return cfg
+# ── fontes ─────────────────────────────────────────────────────────────────
+FONTS = {
+    "serif": ROOT / "build/fonts/EBGaramond.ttf",
+    "italic": ROOT / "build/fonts/EBGaramond-Italic.ttf",
+    "sans": ROOT / "build/fonts/Inter.ttf",
+    "sans_italic": ROOT / "build/fonts/Inter-Italic.ttf",
+}
+_font_cache = {}
 
 
-class Cache:
-    def __init__(self, cfg):
-        self.cfg = cfg
-        self.p = cfg["palette"]
-        self.w, self.h = cfg["width"], cfg["height"]
-        self.over = 1.10
-        self.images = {}
-        self.texts = {}
-        self.fonts = {}
-        self.paper = self._paper()
-        self.vignette = self._vignette()
-        self.curve = self._curve()
-        self.particles = self._particles()
+def font(size, kind="serif", weight=None):
+    key = (size, kind, weight)
+    if key not in _font_cache:
+        f = ImageFont.truetype(str(FONTS[kind]), size)
+        if weight:
+            try:
+                names = [n.decode() if isinstance(n, bytes) else n
+                         for n in f.get_variation_names()]
+                if weight in names:
+                    f.set_variation_by_name(weight)
+            except Exception:
+                pass
+        _font_cache[key] = f
+    return _font_cache[key]
 
-    def font(self, size, kind="serif"):
-        key = (size, kind)
-        if key not in self.fonts:
-            self.fonts[key] = ImageFont.truetype(self.cfg["fonts"][kind], size)
-        return self.fonts[key]
 
-    def _paper(self):
-        rng = np.random.default_rng(7)
-        base = np.array(self.p["paper"], dtype=np.float32)
-        arr = np.empty((self.h, self.w, 3), dtype=np.float32)
-        arr[:] = base
-        arr += rng.normal(0, 2.6, (self.h, self.w, 1)).astype(np.float32)
-        yy, xx = np.mgrid[0 : self.h, 0 : self.w]
-        r = np.sqrt(((xx - self.w / 2) / (self.w / 2)) ** 2 + ((yy - self.h / 2) / (self.h / 2)) ** 2)
-        shade = np.clip(1 - 0.13 * np.maximum(0, r - 0.35), 0.85, 1)[..., None]
-        arr = np.clip(arr * shade, 0, 255).astype(np.uint8)
-        return Image.fromarray(arr, "RGB")
+def measure(text, f, tracking=0):
+    if not text:
+        return 0.0
+    return sum(f.getlength(ch) for ch in text) + tracking * (len(text) - 1)
 
-    def _vignette(self):
-        yy, xx = np.mgrid[0 : self.h, 0 : self.w]
-        r = np.sqrt(((xx - self.w / 2) / (self.w / 2)) ** 2 + ((yy - self.h / 2) / (self.h / 2)) ** 2)
-        a = np.clip((r - 0.55) * 115, 0, 55).astype(np.uint8)
-        rgba = np.zeros((self.h, self.w, 4), dtype=np.uint8)
-        rgba[:, :, :3] = np.array(self.p["sepia"], dtype=np.uint8)
-        rgba[:, :, 3] = a
-        return Image.fromarray(rgba, "RGBA")
 
-    def _curve(self):
-        pts = []
-        for i in range(241):
-            u = 2 * math.pi * i / 240
-            x = 960 + 560 * (math.cos(u) + 0.28 * math.cos(2 * u)) / 1.28
-            y = 570 - 300 * (math.sin(u) + 0.18 * math.sin(2 * u)) / 1.18
-            pts.append((x, y))
-        return pts
+def block_width(text, size, kind="serif", weight=None):
+    f = font(size, kind, weight)
+    return max(measure(line, f) for line in text.split("\n"))
 
-    def _particles(self):
-        rng = np.random.default_rng(11)
-        n = 130
-        x0 = np.where(np.arange(n) < n // 2, rng.uniform(220, 800, n), rng.uniform(1120, 1700, n))
-        y0 = rng.uniform(260, 800, n)
-        x1 = rng.uniform(220, 1700, n)
-        y1 = rng.uniform(260, 800, n)
-        colors = np.where(np.arange(n) < n // 2, 0, 1)
-        return x0, y0, x1, y1, colors
 
-    def asset(self, filename):
-        if filename in self.images:
-            return self.images[filename]
-        root = ROOT / self.cfg["assets"]["raw"]
-        path = root / filename
-        if not path.exists():
-            path = ROOT / self.cfg["assets"]["derived"] / filename
-        if path.name.startswith("sig_"):
-            # Assinaturas mantêm a transparência; não são colorizadas.
-            im = Image.open(path).convert("RGBA")
-        else:
-            # Paleta restrita: tudo passa a duotone sépia/marfim.
-            gray = ImageOps.grayscale(Image.open(path).convert("RGB"))
-            im = ImageOps.colorize(gray, black=(36, 28, 20), white=self.p["paper"], mid=self.p["sepia"])
-        s = max(self.w * self.over / im.width, self.h * self.over / im.height)
-        im = im.resize((max(self.w, int(im.width * s)), max(self.h, int(im.height * s))), Image.Resampling.LANCZOS)
-        self.images[filename] = im
-        return im
+def draw_tracked(d, xy, text, f, color, tracking=0):
+    x, y = xy
+    fill = color + (255,) if len(color) == 3 else color
+    for ch in text:
+        d.text((x, y), ch, font=f, fill=fill)
+        x += f.getlength(ch) + tracking
 
-    def text(self, content, size, kind, color, max_width, italic=False):
-        key = (content, size, kind, color, max_width, italic)
-        if key in self.texts:
-            return self.texts[key]
-        font = self.font(size, "italic" if italic else kind)
-        lines, cur = [], ""
-        for block in content.split("\n"):
-            for word in block.split(" "):
-                token = word if not cur else cur + " " + word
-                if font.getlength(token) <= max_width or not cur:
-                    cur = token
-                else:
-                    lines.append(cur)
-                    cur = word
-            if cur:
+
+@lru_cache(maxsize=768)
+def text_layer(text, size, kind="serif", color=INK, max_width=1400,
+               align="left", line_height=1.22, tracking=0,
+               uppercase=False, weight=None):
+    f = font(size, kind, weight)
+    if uppercase:
+        text = text.upper()
+    lines = []
+    for block in text.split("\n"):
+        cur = ""
+        for word in block.split(" "):
+            token = (cur + " " + word) if cur else word
+            if measure(token, f, tracking) <= max_width or not cur:
+                cur = token
+            else:
                 lines.append(cur)
-                cur = ""
-        lh = int(size * 1.32)
-        layer = Image.new("RGBA", (max_width, lh * len(lines) + 8), (0, 0, 0, 0))
+                cur = word
+        if cur:
+            lines.append(cur)
+    widths = [measure(l, f, tracking) for l in lines]
+    lw = int(max(widths)) + 4 if align == "left" else int(max_width)
+    lh = int(size * line_height)
+    layer = Image.new("RGBA", (max(4, lw), lh * len(lines) + int(size * 0.35)),
+                      (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    for i, line in enumerate(lines):
+        x = 0 if align == "left" else (lw - widths[i]) / 2
+        draw_tracked(d, (x, i * lh), line, f, color, tracking)
+    return layer
+
+
+def diamond(d, cx, cy, r, color=ACCENT):
+    d.polygon(((cx, cy - r), (cx + r, cy), (cx, cy + r), (cx - r, cy)),
+              fill=color)
+
+
+# ── papel, grão, luz ───────────────────────────────────────────────────────
+def make_paper(w, h, seed=7):
+    rng = np.random.default_rng(seed)
+    small = rng.normal(0, 1, (max(2, h // 7), max(2, w // 7))).astype(np.float32)
+    small = (small - small.min()) / (np.ptp(small) + 1e-6)
+    mot = np.array(Image.fromarray((small * 255).astype(np.uint8))
+                   .resize((w, h), Image.BICUBIC), dtype=np.float32) / 255 - 0.5
+    fine = rng.normal(0, 1, (h, w)).astype(np.float32)
+    arr = np.array(PAPER, dtype=np.float32)[None, None, :] + (mot * 9 + fine * 2.1)[..., None]
+    yy, xx = np.mgrid[0:h, 0:w]
+    light = 1.0 + 0.030 * (1 - (xx / w * 0.65 + yy / h * 0.35))
+    arr *= light[..., None]
+    r = np.sqrt(((xx - w / 2) / (w / 2)) ** 2 + ((yy - h / 2) / (h / 2)) ** 2)
+    arr *= np.clip(1 - 0.11 * np.maximum(0, r - 0.45), 0.84, 1)[..., None]
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB")
+
+
+def make_vignette(w, h, strength=42):
+    yy, xx = np.mgrid[0:h, 0:w]
+    r = np.sqrt(((xx - w / 2) / (w / 2)) ** 2 + ((yy - h / 2) / (h / 2)) ** 2)
+    a = np.clip((r - 0.52) * (strength * 2.4), 0, strength).astype(np.uint8)
+    rgba = np.zeros((h, w, 4), dtype=np.uint8)
+    rgba[..., :3] = INK
+    rgba[..., 3] = a
+    return Image.fromarray(rgba, "RGBA")
+
+
+def make_grain(size=512, seed=3):
+    rng = np.random.default_rng(seed)
+    v = rng.integers(0, 2, (size, size))
+    a = rng.integers(0, 9, (size, size))
+    rgba = np.zeros((size, size, 4), dtype=np.uint8)
+    rgba[..., 0] = np.where(v, 255, 0)
+    rgba[..., 1] = rgba[..., 0]
+    rgba[..., 2] = rgba[..., 0]
+    rgba[..., 3] = a
+    return Image.fromarray(rgba, "RGBA")
+
+
+def make_light(w, h):
+    g = np.linspace(0, 1, w * 2, dtype=np.float32)
+    band = np.exp(-((g - 0.5) / 0.16) ** 2)
+    arr = np.tile(band[None, :], (h, 1))
+    rgba = np.zeros((h, w * 2, 4), dtype=np.uint8)
+    rgba[..., 0] = 255
+    rgba[..., 1] = 248
+    rgba[..., 2] = 232
+    rgba[..., 3] = (arr * 20).astype(np.uint8)
+    return Image.fromarray(rgba, "RGBA")
+
+
+# ── imagem ─────────────────────────────────────────────────────────────────
+def load_asset(name):
+    p = ROOT / "assets" / "raw" / name
+    if not p.exists():
+        p = ROOT / "assets" / "derived" / name
+    return Image.open(p)
+
+
+def duotone(name, crop=None, contrast=1.0, cool=False):
+    im = load_asset(name).convert("RGB")
+    if crop:
+        x0, y0, x1, y1 = crop
+        im = im.crop((int(x0 * im.width), int(y0 * im.height),
+                      int(x1 * im.width), int(y1 * im.height)))
+    g = ImageOps.grayscale(im)
+    g = ImageOps.autocontrast(g, cutoff=0.4)
+    g = ImageEnhance.Contrast(g).enhance(contrast)
+    if cool:
+        return ImageOps.colorize(g, black=(24, 28, 32), white=(236, 239, 240),
+                                 mid=(78, 92, 104))
+    return ImageOps.colorize(g, black=INK, white=IVORY, mid=SEPIA)
+
+
+def texture_multiply(im, strength=0.22, seed=11):
+    rng = np.random.default_rng(seed)
+    n = rng.normal(0, 5.0, (im.height, im.width)).astype(np.float32) + 247
+    tex = Image.fromarray(np.clip(n, 0, 255).astype(np.uint8), "L").convert("RGB")
+    return Image.blend(im, ImageChops.multiply(im, tex), strength)
+
+
+class Cover:
+    def __init__(self, im, w, h, max_zoom=1.22):
+        self.w, self.h, self.mz = w, h, max_zoom
+        self.big = im.resize((int(w * max_zoom), int(h * max_zoom)),
+                             Image.Resampling.LANCZOS)
+
+    def frame(self, z, fx, fy):
+        z = max(1.0, min(self.mz, z))
+        cw = int(self.big.width / z)
+        ch = int(self.big.height / z)
+        cx = int(fx * self.big.width)
+        cy = int(fy * self.big.height)
+        x0 = min(max(0, cx - cw // 2), self.big.width - cw)
+        y0 = min(max(0, cy - ch // 2), self.big.height - ch)
+        return self.big.crop((x0, y0, x0 + cw, y0 + ch)).resize(
+            (self.w, self.h), Image.Resampling.BILINEAR)
+
+
+def eased(u):
+    u = max(0.0, min(1.0, u))
+    return u * u * (3 - 2 * u)
+
+
+def smooth(u):
+    u = max(0.0, min(1.0, u))
+    return 0.5 - 0.5 * math.cos(math.pi * u)
+
+
+def motion_at(m, u):
+    e = eased(u)
+    z = m["z0"] + (m["z1"] - m["z0"]) * e
+    fx = m["fx0"] + (m["fx1"] - m["fx0"]) * e
+    fy = m["fy0"] + (m["fy1"] - m["fy0"]) * e
+    return z, fx, fy
+
+
+# ── placas, etiquetas ──────────────────────────────────────────────────────
+def plate_image(name, crop=None, height=None, width=None, border=2,
+                contrast=1.0, cool=False):
+    im = duotone(name, crop, contrast, cool)
+    if height:
+        s = height / im.height
+        im = im.resize((max(1, int(im.width * s)), height), Image.Resampling.LANCZOS)
+    elif width:
+        s = width / im.width
+        im = im.resize((width, max(1, int(im.height * s))), Image.Resampling.LANCZOS)
+    im = texture_multiply(im)
+    if border:
+        b = Image.new("RGB", (im.width + 2 * border, im.height + 2 * border), SEPIA)
+        b.paste(im, (border, border))
+        im = b
+    return im
+
+
+_shadow_cache = {}
+
+
+def plate_shadow(w, h, blur=16, alpha=92, dx=8, dy=12):
+    key = (w, h, blur, alpha, dx, dy)
+    if key not in _shadow_cache:
+        pad = blur * 3
+        layer = Image.new("RGBA", (w + 2 * pad, h + 2 * pad), (0, 0, 0, 0))
         d = ImageDraw.Draw(layer)
-        for i, line in enumerate(lines):
-            d.text((0, i * lh), line, font=font, fill=color + (255,))
-        used = max(font.getlength(line) for line in lines)
-        layer = layer.crop((0, 0, int(used) + 4, layer.height))
-        self.texts[key] = layer
+        d.rectangle((pad + dx, pad + dy, pad + dx + w, pad + dy + h),
+                    fill=(20, 14, 10, alpha))
+        _shadow_cache[key] = (layer.filter(ImageFilter.GaussianBlur(blur)), pad)
+    return _shadow_cache[key]
+
+
+def paste_plate(frame, plate, x, y, shadow=True):
+    if shadow:
+        sh, pad = plate_shadow(plate.width, plate.height)
+        frame.alpha_composite(sh, (x - pad, y - pad))
+    frame.alpha_composite(plate.convert("RGBA"), (x, y))
+
+
+def label_block(label, max_width=720, name_size=48, mode="dark"):
+    light = mode == "light"
+    c_kick = IVORY if light else SEPIA
+    c_name = IVORY if light else INK
+    c_dates = (226, 214, 194) if light else SEPIA
+    c_note = (244, 236, 220) if light else INK
+    c_rule = (238, 220, 192) if light else ACCENT
+    kicker = label.get("kicker", "")
+    name = label.get("name", "")
+    dates = label.get("dates", "")
+    note = label.get("note", "")
+    spec = label.get("spec", False)
+    parts = []
+    if kicker:
+        parts.append(("kicker", text_layer(kicker, 18, "sans", c_kick,
+                                           max_width, tracking=4, uppercase=True,
+                                           weight="Medium")))
+    if name:
+        size = name_size
+        while size > 32 and measure(name, font(size, "serif", "Medium")) > max_width:
+            size -= 2
+        parts.append(("name", text_layer(name, size, "serif", c_name,
+                                         max_width, weight="Medium")))
+    if dates:
+        parts.append(("dates", text_layer(dates, 22, "sans", c_dates,
+                                          max_width, tracking=1)))
+    if note:
+        parts.append(("note", text_layer(note, 27, "italic",
+                                         c_note if spec else
+                                         ((230, 219, 200) if light else SEPIA),
+                                         max_width, line_height=1.28)))
+    gap = 10
+    total_h = sum(p[1].height for p in parts) + gap * (len(parts) + 1)
+    width = max(p[1].width for p in parts) if parts else 10
+    layer = Image.new("RGBA", (int(width) + 40, total_h + 20), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    y = 4
+    d.line((0, y, 44, y), fill=c_rule + (255,), width=2)
+    y += 12
+    for kind, part in parts:
+        if kind == "note" and spec:
+            diamond(d, 7, y + part.height // 2 - 4, 7,
+                    color=c_rule)
+            layer.alpha_composite(part, (24, y))
+        else:
+            layer.alpha_composite(part, (0, y))
+        y += part.height + gap
+    if not light:
         return layer
+    # Sombra suave: as etiquetas de planos cheios ficam sobre fotografia.
+    pad = 14
+    out = Image.new("RGBA", (layer.width + 2 * pad, layer.height + 2 * pad),
+                    (0, 0, 0, 0))
+    a = layer.getchannel("A").point(lambda v: int(v * 0.80))
+    shadow = Image.new("RGBA", layer.size, INK + (0,))
+    shadow.putalpha(a)
+    shadow = shadow.filter(ImageFilter.GaussianBlur(12))
+    out.alpha_composite(shadow, (pad + 2, pad + 3))
+    out.alpha_composite(layer, (pad, pad))
+    return out
 
 
-def shot_at(shots, t):
-    for s in shots:
+def caption_layer(text, size=21, color=SEPIA, tracking=1, italic=False):
+    return text_layer(text, size, "italic" if italic else "sans", color,
+                      1200, tracking=tracking)
+
+
+def paste_footer(frame, text, mode="dark", max_width=1500):
+    if not text:
+        return
+    color = IVORY if mode == "light" else SEPIA
+    alpha = 190 if mode == "light" else 165
+    layer = text_layer(text, 16, "sans", color, max_width, tracking=1.5).copy()
+    if mode == "light":
+        # halo suave para ler sobre imagens
+        halo = layer.copy()
+        a = halo.getchannel("A").point(lambda v: int(v * 0.55))
+        halo.putalpha(a)
+        halo = halo.filter(ImageFilter.GaussianBlur(5))
+        frame.alpha_composite(halo, (108, 1032))
+    a = layer.getchannel("A").point(lambda v: int(v * alpha / 255))
+    layer.putalpha(a)
+    frame.alpha_composite(layer, (108, 1032))
+
+
+def paste_running_head(frame, t, mode="dark"):
+    scene = SCENES[0]
+    for s in SCENES:
+        if t >= s[0]:
+            scene = s
+    start, numeral, name = scene
+    color = IVORY if mode == "light" else SEPIA
+    base_alpha = 0.34 if mode == "light" else 0.42
+    age = t - start
+    a = base_alpha + (0.5 * max(0.0, 1 - age / 2.8))
+    a = min(0.8, a)
+    left = text_layer("A SETA DO TEMPO", 13, "sans", color, 500,
+                      tracking=5, uppercase=True, weight="Medium")
+    right_text = (numeral + " · " + name) if numeral else name
+    right = text_layer(right_text, 13, "sans", color, 700,
+                       tracking=4, uppercase=True, weight="Medium")
+    for lay, x in ((left, 108), (right, W - 108 - right.width)):
+        la = lay.getchannel("A").point(lambda v: int(v * a))
+        lay = lay.copy()
+        lay.putalpha(la)
+        if mode == "light":
+            sh = Image.new("RGBA", lay.size, INK + (0,))
+            sh.putalpha(la.point(lambda v: int(v * 0.75)))
+            sh = sh.filter(ImageFilter.GaussianBlur(5))
+            frame.alpha_composite(sh, (x, 54))
+        frame.alpha_composite(lay, (x, 54))
+
+
+# ── legendas ───────────────────────────────────────────────────────────────
+def subtitle_layer(text, mode, spec=False):
+    color = IVORY if mode == "light" else INK
+    halo = INK if mode == "light" else IVORY
+    f = font(37, "italic" if spec else "serif")
+    maxw = 1240
+    lines = []
+    cur = ""
+    for word in text.split(" "):
+        token = (cur + " " + word) if cur else word
+        if f.getlength(token) <= maxw or not cur:
+            cur = token
+        else:
+            lines.append(cur)
+            cur = word
+    if cur:
+        lines.append(cur)
+    lh = int(37 * 1.24)
+    left = 30 if spec else 0
+    lw = int(max(f.getlength(l) for l in lines)) + 40 + left
+    lh_total = lh * len(lines) + 20
+    txt = Image.new("RGBA", (lw, lh_total), (0, 0, 0, 0))
+    d = ImageDraw.Draw(txt)
+    for i, line in enumerate(lines):
+        x = left + (lw - left - f.getlength(line)) / 2
+        d.text((x, 10 + i * lh), line, font=f, fill=color + (255,))
+    if spec:
+        diamond(d, 10, 10 + lh // 2 - 4, 6)
+    halo_l = Image.new("RGBA", (lw, lh_total), (0, 0, 0, 0))
+    dh = ImageDraw.Draw(halo_l)
+    for i, line in enumerate(lines):
+        x = left + (lw - left - f.getlength(line)) / 2
+        dh.text((x, 10 + i * lh), line, font=f, fill=halo + (255,))
+    halo_l = halo_l.filter(ImageFilter.GaussianBlur(7))
+    out = Image.new("RGBA", (lw, lh_total), (0, 0, 0, 0))
+    out.alpha_composite(halo_l)
+    out.alpha_composite(txt)
+    return out
+
+
+# ── elementos programáticos ────────────────────────────────────────────────
+def draw_bars(frame, t, local, dur):
+    d = ImageDraw.Draw(frame)
+    x0, x1 = 250, 1670
+    # quente
+    d.rectangle((x0, 300, x1, 470), fill=ACCENT + (255,))
+    # frio
+    d.rectangle((x0, 620, x1, 790), fill=SEPIA + (255,))
+    for y, lab, col in ((300, "QUENTE", IVORY), (620, "FRIO", IVORY)):
+        lay = text_layer(lab, 22, "sans", col, 400, tracking=5, uppercase=True,
+                         weight="Medium")
+        frame.alpha_composite(lay, (x0 + 34, y + 24))
+    # seta: quente → frio, com ramo para o trabalho
+    u = eased(min(1.0, local / 2.2))
+    ax = 960
+    y_start, y_mid, y_end = 470, 545, 620
+    d.line((ax, y_start, ax, y_start + (y_end - y_start) * u),
+           fill=INK + (255,), width=3)
+    if u > 0.98:
+        d.polygon(((ax - 9, y_end - 14), (ax + 9, y_end - 14), (ax, y_end)),
+                  fill=INK + (255,))
+    # ramo
+    if u > 0.7:
+        v = (u - 0.7) / 0.3
+        bx = ax + int(330 * eased(v))
+        d.line((ax, y_mid, bx, y_mid), fill=ACCENT + (255,), width=4)
+        if v > 0.98:
+            d.polygon(((bx - 4, y_mid - 10), (bx - 4, y_mid + 10),
+                       (bx + 12, y_mid)), fill=ACCENT + (255,))
+            lay = text_layer("TRABALHO", 20, "sans", ACCENT, 400, tracking=5,
+                             uppercase=True, weight="Medium")
+            frame.alpha_composite(lay, (bx + 26, y_mid - 12))
+
+
+def curve_points():
+    pts = [(0.20, 0.24), (0.34, 0.15), (0.64, 0.20), (0.83, 0.42),
+           (0.81, 0.70), (0.64, 0.85), (0.36, 0.81), (0.18, 0.55)]
+    out = []
+    n = len(pts)
+    for i in range(n):
+        p0 = pts[(i - 1) % n]
+        p1 = pts[i]
+        p2 = pts[(i + 1) % n]
+        p3 = pts[(i + 2) % n]
+        for j in range(50):
+            u = j / 50
+            u2, u3 = u * u, u * u * u
+            x = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * u +
+                       (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * u2 +
+                       (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * u3)
+            y = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * u +
+                       (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 +
+                       (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3)
+            out.append((x, y))
+    return out
+
+
+CURVE = curve_points()
+
+
+def draw_curve(frame, local, dur):
+    d = ImageDraw.Draw(frame)
+    ox, oy, sx, sy = 250, 180, 1420, 720
+    def P(p):
+        return (ox + p[0] * sx, oy + p[1] * sy)
+    # eixos
+    d.line((ox, oy + sy, ox + sx, oy + sy), fill=SEPIA + (255,), width=2)
+    d.line((ox, oy, ox, oy + sy), fill=SEPIA + (255,), width=2)
+    for lab, pos in (("V", (ox + sx + 18, oy + sy - 18)),
+                     ("P", (ox - 4, oy - 38))):
+        lay = text_layer(lab, 26, "italic", SEPIA, 100)
+        frame.alpha_composite(lay, pos)
+    pts = [P(p) for p in CURVE]
+    # área
+    fill = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(fill).polygon(pts, fill=ACCENT + (16,))
+    frame.alpha_composite(fill)
+    # percurso completo, ténue
+    d.line(pts + [pts[0]], fill=SEPIA + (90,), width=2)
+    # percurso animado
+    u = eased(min(1.0, local / 3.6))
+    n = max(2, int(len(pts) * u))
+    d.line(pts[:n], fill=ACCENT + (255,), width=6, joint="curve")
+    if u < 1.0:
+        x, y = pts[n - 1]
+    else:
+        # O ciclo continua a percorrer-se devagar enquanto a voz cala.
+        phase = ((local - 3.6) / 7.5) % 1.0
+        idx = int(phase * len(pts)) % len(pts)
+        x, y = pts[idx]
+    d.ellipse((x - 9, y - 9, x + 9, y + 9), fill=ACCENT + (255,))
+
+
+def draw_particles(frame, local, dur, rng):
+    d = ImageDraw.Draw(frame)
+    n = 520
+    # posições iniciais e finais determinísticas
+    if not hasattr(draw_particles, "cache"):
+        r = np.random.default_rng(41)
+        half = n // 2
+        x0 = np.concatenate([r.uniform(180, 880, half), r.uniform(1040, 1740, n - half)])
+        y0 = r.uniform(220, 860, n)
+        x1 = r.uniform(220, 1700, n)
+        y1 = r.uniform(220, 860, n)
+        rad = r.uniform(2.6, 5.4, n)
+        ph = r.uniform(0, 2 * np.pi, n)
+        col = np.where(np.arange(n) < half, 0, 1)
+        draw_particles.cache = (x0, y0, x1, y1, rad, ph, col)
+    x0, y0, x1, y1, rad, ph, col = draw_particles.cache
+    u = eased(min(1.0, local / (dur * 0.72)))
+    t = local
+    xs = x0 + (x1 - x0) * u + 11 * np.sin(t * 1.7 + ph)
+    ys = y0 + (y1 - y0) * u + 11 * np.cos(t * 1.3 + ph * 1.7)
+    for i in range(n):
+        c = ACCENT if col[i] == 0 else SEPIA
+        r = rad[i]
+        d.ellipse((xs[i] - r, ys[i] - r, xs[i] + r, ys[i] + r),
+                  fill=c + (235,))
+    # membrana
+    a = max(0.0, 1 - local / 1.8)
+    if a > 0:
+        d.line((960, 220, 960, 860), fill=SEPIA + (int(150 * a),), width=3)
+    # legenda
+    if local > dur * 0.55:
+        al = min(1.0, (local - dur * 0.55) / 1.0)
+        lay = text_layer("a mistura não se desfaz", 32, "italic", INK, 1200)
+        la = lay.getchannel("A").point(lambda v: int(v * al))
+        lay = lay.copy()
+        lay.putalpha(la)
+        frame.alpha_composite(lay, (250, 930))
+
+
+def draw_arrow(frame, local, dur):
+    # fac-símile de Clausius em fundo, esbatido
+    bg = duotone("clausius_quote.png", crop=(0.525, 0.872, 0.965, 0.958))
+    s = 1600 / bg.width
+    bg = bg.resize((1600, int(bg.height * s)), Image.Resampling.LANCZOS)
+    bg = ImageEnhance.Brightness(bg).enhance(0.55)
+    frame.alpha_composite(bg.convert("RGBA"), ((W - bg.width) // 2, 190))
+    d = ImageDraw.Draw(frame)
+    u = eased(min(1.0, local / 2.6))
+    x0, x1, y = 300, 300 + int(1320 * u), 610
+    d.line((x0, y, x1, y), fill=ACCENT + (255,), width=4)
+    if u > 0.97:
+        d.polygon(((x1 - 18, y - 12), (x1 - 18, y + 12), (x1, y)),
+                  fill=ACCENT + (255,))
+    lay = text_layer("o sentido do tempo", 40, "italic", INK, 1200)
+    frame.alpha_composite(lay, ((W - lay.width) // 2, 720))
+    diamond(d, (W - lay.width) // 2 - 32, 744, 8)
+
+
+def tombstone(formula, note):
+    w, h = 560, 250
+    rng = np.random.default_rng(9)
+    tex = rng.normal(0, 7, (h, w)).astype(np.float32) + 52
+    arr = np.zeros((h, w, 3), dtype=np.float32)
+    arr[..., 0] = tex * 0.95
+    arr[..., 1] = tex * 0.78
+    arr[..., 2] = tex * 0.62
+    base = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+    d = ImageDraw.Draw(base)
+    d.rounded_rectangle((2, 2, w - 3, h - 3), radius=8,
+                        outline=(150, 128, 105, 210), width=2)
+    f = font(70, "italic", "Medium")
+    tw = f.getlength(formula)
+    d.text(((w - tw) / 2, 52), formula, font=f, fill=IVORY + (255,))
+    n = text_layer(note, 15, "sans", (208, 190, 168), w - 60,
+                   align="center", tracking=1)
+    base.alpha_composite(n, ((w - n.width) // 2, 160))
+    return base
+
+
+def year_counter(local, dur):
+    # Um salto: do tempo cosmológico para o tempo da revolução.
+    if local < 1.45:
+        return "13,8", "mil milhões de anos", INK
+    return "1789", "a revolução", ACCENT
+
+
+# ── composição ─────────────────────────────────────────────────────────────
+class Renderer:
+    def __init__(self):
+        self.paper = make_paper(W, H)
+        self.paper_rgba = self.paper.convert("RGBA")
+        self.vignette = make_vignette(W, H)
+        self.grain_tiles = [make_grain(512, seed=i) for i in range(8)]
+        self.light = make_light(W, H)
+        self.covers = {}
+        self.plates = {}
+        self.labels = {}
+        self.subs = {}
+        self.end_cache = {}
+        self.lines = {}
+        self.tomb = {}
+        tj = ROOT / "build/audio/timing.json"
+        if tj.exists():
+            data = json.loads(tj.read_text(encoding="utf-8"))
+            for r in data["lines"]:
+                r = dict(r)
+                # O timing.json guarda os tempos do guião (sem cartão de
+                # título); a montagem desloca tudo por OFFSET.
+                r["start"] += OFFSET
+                r["end"] += OFFSET
+                self.lines[r["id"]] = r
+        self.grain_big = self._tile_grain(self.grain_tiles[0])
+        self._precompute()
+
+    def _tile_grain(self, tile):
+        out = Image.new("RGBA", (W + 512, H + 512))
+        for y in range(0, out.height, 512):
+            for x in range(0, out.width, 512):
+                out.paste(tile, (x, y))
+        return out
+
+    def cover(self, name, crop=None, cool=False, contrast=1.0):
+        key = (name, crop, cool, contrast)
+        if key not in self.covers:
+            self.covers[key] = Cover(duotone(name, crop, contrast, cool), W, H)
+        return self.covers[key]
+
+    def plate(self, name, crop=None, height=None, width=None, cool=False,
+              contrast=1.0, key=None):
+        key = key or (name, crop, height, width, cool, contrast)
+        if key not in self.plates:
+            self.plates[key] = plate_image(name, crop, height, width,
+                                           cool=cool, contrast=contrast)
+        return self.plates[key]
+
+    def label(self, label, max_width=720, name_size=48, mode="dark", key=None):
+        key = key or (tuple(sorted(label.items())), max_width, name_size, mode)
+        if key not in self.labels:
+            self.labels[key] = label_block(label, max_width, name_size, mode)
+        return self.labels[key]
+
+    def sub(self, text, mode, spec=False):
+        key = (text, mode, spec)
+        if key not in self.subs:
+            self.subs[key] = subtitle_layer(text, mode, spec)
+        return self.subs[key]
+
+    def line_local(self, shot, local, lead=0.15):
+        """Instante local em que a fala indicada por line_id começa."""
+        lid = shot.get("line_id")
+        if lid and lid in self.lines:
+            return local - (self.lines[lid]["start"] - shot["start"]) + lead
+        return local
+
+    def _precompute(self):
+        pass
+
+    def paper_frame(self, t):
+        f = self.paper_rgba.copy()
+        # luz muito lenta
+        off = int((self.light.width - W) * (0.5 + 0.5 * math.sin(t * 0.11)))
+        f.alpha_composite(self.light, (-off, 0))
+        return f
+
+    def add_grain(self, frame, t):
+        # A camada de grão já está em mosaico e tem 512 px de folga em cada
+        # eixo; basta recortar uma janela deslocada por frame.
+        ox = int((t * 2.0) % 512)
+        oy = int((t * 1.3) % 512)
+        layer = self.grain_big.crop((ox, oy, ox + W, oy + H))
+        return Image.alpha_composite(frame, layer)
+
+    def compose(self, shot, t):
+        kind = shot["kind"]
+        local = t - shot["start"]
+        dur = shot["end"] - shot["start"]
+        u = local / max(0.001, dur)
+        frame = self.paper_frame(t)
+        spec = shot.get("spec", False)
+
+        if kind == "full":
+            cov = self.cover(shot["asset"], shot.get("crop"), shot.get("cool", False))
+            z, fx, fy = motion_at(shot["motion"], u)
+            im = cov.frame(z, fx, fy)
+            if shot.get("darken"):
+                im = ImageEnhance.Brightness(im).enhance(1 - shot["darken"])
+            if shot.get("blur"):
+                im = im.filter(ImageFilter.GaussianBlur(shot["blur"]))
+            frame = im.convert("RGBA")
+            frame.alpha_composite(self.vignette)
+            if shot.get("title"):
+                talign = shot.get("title_align", "center")
+                lay = text_layer(shot["title"], 58, "italic", IVORY, 1500,
+                                 align=talign, line_height=1.3)
+                ty = 700 - lay.height // 2
+                tx = 150 if talign == "left" else (W - lay.width) // 2
+                # halo
+                halo = lay.copy().filter(ImageFilter.GaussianBlur(8))
+                frame.alpha_composite(halo, (tx, ty))
+                frame.alpha_composite(lay, (tx, ty))
+                if spec:
+                    diamond(ImageDraw.Draw(frame),
+                            tx - 34 if talign == "left" else tx - 34,
+                            ty + 28, 9)
+            if shot.get("label"):
+                lb = self.label(shot["label"], 620, 44,
+                                "light" if shot.get("label_light") else "dark")
+                frame.alpha_composite(lb, (108, 96))
+            paste_footer(frame, shot.get("foot"), "light")
+            paste_running_head(frame, t, "light")
+
+        elif kind == "plate":
+            lay = shot["layout"]
+            pl = self.plate(shot["asset"], shot.get("crop"),
+                            height=shot.get("plate_h"), cool=shot.get("cool", False))
+            if lay == "plate-right":
+                px, py = 1120, max(80, (H - pl.height) // 2 - 30)
+                lb = self.label(shot["label"], 760, 48)
+                lx, ly = 130, py + 70
+            elif lay == "plate-left":
+                px, py = 250, max(80, (H - pl.height) // 2 - 30)
+                lb = self.label(shot["label"], 700, 48)
+                lx, ly = px + pl.width + 90, py + 70
+            else:  # center
+                px, py = (W - pl.width) // 2, max(90, (H - pl.height) // 2 - 90)
+                lb = self.label(shot["label"], 1100, 44)
+                lx, ly = (W - lb.width) // 2, py + pl.height + 34
+            # deriva mínima da placa
+            dx = int(4 * math.sin(t * 0.33))
+            dy = int(2 * math.sin(t * 0.27 + 1))
+            paste_plate(frame, pl, px + dx, py + dy)
+            frame.alpha_composite(lb, (lx, ly))
+            if shot.get("signature"):
+                sig = self.signature(shot["signature"], 250)
+                frame.alpha_composite(sig, (lx + lb.width - sig.width,
+                                            min(H - 160, ly + lb.height + 8)))
+            paste_footer(frame, shot.get("foot"), "dark")
+            paste_running_head(frame, t, "dark")
+
+        elif kind == "clock":
+            pl = self.plate(shot["asset"], shot.get("crop"),
+                            height=shot.get("plate_h"))
+            px, py = 150, (H - pl.height) // 2
+            paste_plate(frame, pl, px, py)
+            lb = self.label(shot["label"], 620, 44)
+            frame.alpha_composite(lb, (1130, 680))
+            # contador
+            big, small, col = year_counter(local, dur)
+            bl = text_layer(big, 168, "sans", col, 700, align="center",
+                            weight="Light")
+            frame.alpha_composite(bl, (1130, 330))
+            sl = text_layer(small, 20, "sans", SEPIA, 600, tracking=4,
+                            uppercase=True, weight="Medium")
+            frame.alpha_composite(sl, (1130 + (bl.width - sl.width) // 2, 520))
+            d = ImageDraw.Draw(frame)
+            d.line((1130, 600, 1130 + max(bl.width, 380), 600),
+                   fill=SEPIA + (120,), width=1)
+            paste_footer(frame, shot.get("foot"), "dark")
+            paste_running_head(frame, t, "dark")
+
+        elif kind == "diptych":
+            left = shot["left"]
+            right = shot["right"]
+            pl = self.plate(left["asset"], left.get("crop"), width=800)
+            pr = self.plate(right["asset"], right.get("crop"), width=800)
+            y = 160
+            paste_plate(frame, pl, 130, y)
+            paste_plate(frame, pr, 990, y)
+            cl = caption_layer(left["caption"], 23, SEPIA, 2, True)
+            cr = caption_layer(right["caption"], 23, SEPIA, 2, True)
+            frame.alpha_composite(cl, (130, y + pl.height + 18))
+            frame.alpha_composite(cr, (990, y + pr.height + 18))
+            d = ImageDraw.Draw(frame)
+            d.line((960, 160, 960, 930), fill=SEPIA + (70,), width=1)
+            paste_footer(frame, shot.get("foot"), "dark")
+            paste_running_head(frame, t, "dark")
+
+        elif kind == "collage":
+            pl = self.plate(shot["asset"], shot.get("crop"), height=800)
+            px, py = 1090, 100
+            paste_plate(frame, pl, px, py)
+            ins = shot["inset"]
+            pi = self.plate(ins["asset"], ins.get("crop"), height=400)
+            paste_plate(frame, pi, 160, 100)
+            cap = caption_layer("1803", 18, SEPIA, 3)
+            frame.alpha_composite(cap, (160, 520))
+            lb = self.label(shot["label"], 760, 48)
+            frame.alpha_composite(lb, (160, 590))
+            sig = self.signature(shot["signature"], 230)
+            frame.alpha_composite(sig, (px + pl.width - sig.width, 905))
+            paste_footer(frame, shot.get("foot"), "dark")
+            paste_running_head(frame, t, "dark")
+
+        elif kind == "medallion":
+            im = duotone(shot["asset"])
+            h = shot.get("medallion_h", 300)
+            im = im.resize((int(im.width * h / im.height), h),
+                           Image.Resampling.LANCZOS)
+            mask = Image.new("L", im.size, 0)
+            ImageDraw.Draw(mask).ellipse((0, 0, im.width, im.height), fill=255)
+            im = im.convert("RGBA")
+            im.putalpha(mask)
+            ring = Image.new("RGBA", (im.width + 8, im.height + 8), (0, 0, 0, 0))
+            rd = ImageDraw.Draw(ring)
+            rd.ellipse((2, 2, ring.width - 3, ring.height - 3),
+                       outline=SEPIA + (255,), width=3)
+            ring.alpha_composite(im, (4, 4))
+            frame.alpha_composite(ring, (1010, 300))
+            lb = self.label(shot["label"], 820, 48)
+            frame.alpha_composite(lb, (150, 300))
+            paste_footer(frame, shot.get("foot"), "dark")
+            paste_running_head(frame, t, "dark")
+
+        elif kind == "quote":
+            im = duotone(shot["asset"], shot.get("crop"))
+            if shot["asset"].startswith("carnot"):
+                width = 1500
+            elif shot["asset"].startswith("clausius"):
+                width = 1600
+            else:
+                width = 1400
+            im = im.resize((width, int(im.height * width / im.width)),
+                           Image.Resampling.LANCZOS)
+            im = texture_multiply(im)
+            # janela de luz
+            if shot.get("highlight"):
+                hx0, hy0, hx1, hy1 = shot["highlight"]
+                mask = Image.new("L", im.size, 255)
+                md = ImageDraw.Draw(mask)
+                md.rectangle((int(hx0 * im.width), int(hy0 * im.height),
+                              int(hx1 * im.width), int(hy1 * im.height)),
+                             fill=0)
+                mask = mask.filter(ImageFilter.GaussianBlur(16))
+                dim = Image.new("RGBA", im.size, SEPIA + (0,))
+                dim.putalpha(Image.eval(mask, lambda v: int(v * 104 / 255)))
+                im = im.convert("RGBA")
+                im.alpha_composite(dim)
+            else:
+                im = im.convert("RGBA")
+            px, py = (W - im.width) // 2, shot.get("plate_y", 90)
+            paste_plate(frame, im, px, py)
+            if shot.get("caption"):
+                cap = caption_layer(shot["caption"], 20, SEPIA, 1)
+                frame.alpha_composite(cap, (px, py + im.height + 18))
+            q = text_layer(shot["quote"], 40, "italic", INK, 1450,
+                           align="center", line_height=1.3)
+            qy = py + im.height + (90 if shot.get("caption") else 40)
+            frame.alpha_composite(q, ((W - q.width) // 2, qy))
+            paste_footer(frame, shot.get("foot"), "dark")
+            paste_running_head(frame, t, "dark")
+
+        elif kind == "macro":
+            im = duotone(shot["asset"], shot.get("crop"))
+            im = im.resize((1500, int(im.height * 1500 / im.width)),
+                           Image.Resampling.LANCZOS)
+            im = texture_multiply(im)
+            # realce da palavra
+            im = im.convert("RGBA")
+            px, py = (W - im.width) // 2, 150
+            paste_plate(frame, im, px, py)
+            cap = caption_layer(shot["caption"], 20, SEPIA, 1)
+            frame.alpha_composite(cap, (px, py + im.height + 16))
+            paste_footer(frame, shot.get("foot"), "dark")
+            paste_running_head(frame, t, "dark")
+
+        elif kind == "bars":
+            draw_bars(frame, t, local, dur)
+            paste_footer(frame, shot.get("foot"), "dark")
+            paste_running_head(frame, t, "dark")
+
+        elif kind == "curve":
+            draw_curve(frame, local, dur)
+            paste_footer(frame, shot.get("foot"), "dark")
+            paste_running_head(frame, t, "dark")
+
+        elif kind == "particles":
+            draw_particles(frame, local, dur, None)
+            paste_footer(frame, shot.get("foot"), "dark")
+            paste_running_head(frame, t, "dark")
+
+        elif kind == "arrow":
+            draw_arrow(frame, local, dur)
+            paste_footer(frame, shot.get("foot"), "dark")
+            paste_running_head(frame, t, "dark")
+
+        elif kind == "boltzmann":
+            pl = self.plate(shot["asset"], shot.get("crop"), height=800)
+            paste_plate(frame, pl, 1100, 100)
+            lb = self.label(shot["label"], 760, 48)
+            frame.alpha_composite(lb, (150, 150))
+            sig = self.signature(shot["signature"], 260)
+            frame.alpha_composite(sig, (150, 560))
+            tkey = (shot["formula"], shot["formula_note"])
+            if tkey not in self.tomb:
+                self.tomb[tkey] = tombstone(*tkey)
+            frame.alpha_composite(self.tomb[tkey], (170, 700))
+            paste_footer(frame, shot.get("foot"), "dark")
+            paste_running_head(frame, t, "dark")
+
+        elif kind == "title":
+            frame = self.title_card(shot, t, local, dur)
+
+        elif kind == "recap":
+            frame = self.recap_card(shot, t, local, dur)
+
+        elif kind == "question":
+            frame = self.question_card(shot, t, local, dur)
+
+        elif kind == "statement":
+            frame = self.statement_card(shot, t, local, dur)
+
+        elif kind == "closing":
+            frame = self.closing_card(shot, t, local, dur)
+
+        return frame.convert("RGB")
+
+    def signature(self, name, width):
+        key = ("sig", name, width)
+        if key not in self.plates:
+            im = load_asset(name).convert("RGBA")
+            bbox = im.getchannel("A").getbbox()
+            if bbox:
+                im = im.crop(bbox)
+            im = im.resize((width, int(im.height * width / im.width)),
+                           Image.Resampling.LANCZOS)
+            a = im.getchannel("A").point(lambda v: int(v * 0.78))
+            im.putalpha(a)
+            self.plates[key] = im
+        return self.plates[key]
+
+    def title_card(self, shot, t, local, dur):
+        frame = self.paper_frame(t)
+        if shot.get("ghost"):
+            g = duotone(shot["ghost"])
+            g = g.resize((W, H), Image.Resampling.LANCZOS)
+            g = g.convert("RGBA")
+            ga = g.getchannel("A").point(lambda v: int(v * 0.07))
+            g.putalpha(ga)
+            frame.alpha_composite(g)
+        d = ImageDraw.Draw(frame)
+        d.line((150, 140, W - 150, 140), fill=SEPIA + (80,), width=1)
+        tsize = shot.get("title_size", 112)
+        title = text_layer(shot["title"], tsize, "serif", INK, 1600,
+                           tracking=3, weight="Medium")
+        sub = text_layer(shot["subtitle"], 42, "italic", SEPIA, 1500) if shot.get("subtitle") else None
+        kick = text_layer(shot["kicker"], 18, "sans", SEPIA, 800, tracking=5,
+                          uppercase=True, weight="Medium") if shot.get("kicker") else None
+        a = min(1.0, local / 0.8) * min(1.0, (dur - local) / 0.5)
+        items = [(title, 150, 360)]
+        if sub is not None:
+            items.append((sub, 154, 540))
+        if kick is not None:
+            items.append((kick, 154, 960))
+        for lay, x, y in items:
+            la = lay.getchannel("A").point(lambda v: int(v * max(0, a)))
+            lay = lay.copy()
+            lay.putalpha(la)
+            frame.alpha_composite(lay, (x, y))
+        d.line((150, 512, 270, 512), fill=ACCENT + (int(255 * a),), width=2)
+        if shot.get("spec") and not shot.get("subtitle"):
+            diamond(d, 122, 402, 9)
+        # segunda pergunta (S13)
+        if shot.get("second"):
+            start = 3.0
+            a2 = max(0.0, min(1.0, (local - start) / 0.8))
+            q2 = text_layer(shot["second"], 64, "italic", INK, 1400)
+            q2a = q2.getchannel("A").point(lambda v: int(v * a2))
+            q2 = q2.copy()
+            q2.putalpha(q2a)
+            frame.alpha_composite(q2, (170, 620))
+            if a2 > 0:
+                diamond(d, 140, 650, 9)
+        return frame
+
+    def recap_card(self, shot, t, local, dur):
+        frame = self.paper_frame(t)
+        d = ImageDraw.Draw(frame)
+        kick = text_layer("RECAPITULAÇÃO", 18, "sans", ACCENT, 800, tracking=5,
+                          uppercase=True, weight="Medium")
+        frame.alpha_composite(kick, (170, 210))
+        lines = [
+            "Nenhuma máquina real devolve tudo.",
+            "O limite não escolhe material nem engenho.",
+            "Nasceu de olhar máquinas, não de adivinhar o calor.",
+        ]
+        y = 360
+        for i, text in enumerate(lines):
+            num = text_layer(f"{i+1}.", 20, "sans", ACCENT, 60, weight="Medium")
+            frame.alpha_composite(num, (170, y + 14))
+            lay = text_layer(text, 56, "serif", INK, 1450, line_height=1.2)
+            a = 0.12
+            if i + 1 < shot["line"]:
+                a = 0.32
+            elif i + 1 == shot["line"]:
+                ll = self.line_local(shot, local, lead=0.0)
+                a = min(1.0, max(0.0, ll / 0.7))
+            la = lay.getchannel("A").point(lambda v: int(v * a))
+            lay = lay.copy()
+            lay.putalpha(la)
+            frame.alpha_composite(lay, (240, y))
+            if i < 2:
+                d.line((240, y + 112, 1660, y + 112), fill=SEPIA + (20,), width=1)
+            y += 145
+        paste_running_head(frame, t, "dark")
+        return frame
+
+    def question_card(self, shot, t, local, dur):
+        frame = self.paper_frame(t)
+        d = ImageDraw.Draw(frame)
+        kick = text_layer("EM ABERTO", 18, "sans", ACCENT, 800, tracking=5,
+                          uppercase=True, weight="Medium")
+        frame.alpha_composite(kick, (170, 210))
+        ll = self.line_local(shot, local, lead=0.0)
+        a = min(1.0, max(0.0, ll / 0.8))
+        lay = text_layer(shot["text"], 64, "sans_italic", INK, 1400,
+                         align="center", line_height=1.25, weight="Light Italic")
+        la = lay.getchannel("A").point(lambda v: int(v * a))
+        lay = lay.copy()
+        lay.putalpha(la)
+        frame.alpha_composite(lay, ((W - lay.width) // 2, 430))
+        if a > 0:
+            tw = block_width(shot["text"], 64, "sans_italic", "Light Italic")
+            diamond(d, (W - tw) // 2 - 34, 470, 10)
+        if shot.get("foot"):
+            fl = text_layer(shot["foot"], 18, "sans", SEPIA, 1300,
+                            align="center", line_height=1.4)
+            frame.alpha_composite(fl, ((W - fl.width) // 2, 850))
+            d.line((W // 2 - 100, 820, W // 2 + 100, 820),
+                   fill=ACCENT + (120,), width=1)
+        paste_running_head(frame, t, "dark")
+        return frame
+
+    def statement_card(self, shot, t, local, dur):
+        frame = self.paper_frame(t)
+        ll = self.line_local(shot, local, lead=0.0)
+        a = min(1.0, max(0.0, ll / 0.9))
+        lay = text_layer(shot["text"], 62, "italic", INK, 1400,
+                         align="center", line_height=1.3)
+        la = lay.getchannel("A").point(lambda v: int(v * a))
+        lay = lay.copy()
+        lay.putalpha(la)
+        frame.alpha_composite(lay, ((W - lay.width) // 2, 450))
+        if a > 0:
+            tw = block_width(shot["text"], 62, "italic")
+            diamond(ImageDraw.Draw(frame), (W - tw) // 2 - 36, 490, 10)
+        paste_running_head(frame, t, "dark")
+        return frame
+
+    def closing_card(self, shot, t, local, dur):
+        frame = self.paper_frame(t)
+        d = ImageDraw.Draw(frame)
+        ll = self.line_local(shot, local, lead=0.0)
+        a = min(1.0, max(0.0, ll / 1.0))
+        lay = text_layer(shot["text"], 86, "serif", INK, 1500,
+                         align="center", line_height=1.18, weight="Medium")
+        la = lay.getchannel("A").point(lambda v: int(v * a))
+        lay = lay.copy()
+        lay.putalpha(la)
+        frame.alpha_composite(lay, ((W - lay.width) // 2, 430))
+        d.line((W // 2 - 90, 680, W // 2 + 90, 680),
+               fill=ACCENT + (int(220 * a),), width=2)
+        # escurece no fim
+        fade = min(1.0, max(0.0, (dur - local) / 1.4))
+        if fade < 1:
+            veil = Image.new("RGBA", (W, H), PAPER + (int(255 * (1 - fade)),))
+            frame.alpha_composite(veil)
+        return frame
+
+    def end_frame(self, shot):
+        if shot["id"] not in self.end_cache:
+            self.end_cache[shot["id"]] = self.compose(shot, shot["end"] - 0.001)
+        return self.end_cache[shot["id"]]
+
+    def subtitle_at(self, t):
+        best = None
+        for lid, r in self.lines.items():
+            if lid in NO_SUB:
+                continue
+            a = r["start"] - 0.15
+            b = r["end"] + 0.45
+            if a <= t <= b:
+                if best is None or r["start"] > best["start"]:
+                    best = r
+        return best
+
+
+def shot_at(t):
+    for s in SHOTS:
         if s["start"] <= t < s["end"]:
             return s
-    return shots[-1]
+    return SHOTS[-1]
 
 
-def compose(cache, shot, t, frame_no):
-    w, h, p = cache.w, cache.h, cache.p
-    kind = shot["kind"]
-    local = (t - shot["start"]) / max(0.001, shot["end"] - shot["start"])
-    img = cache.paper.copy().convert("RGBA")
-
-    if kind in ("image", "facsimile"):
-        asset = cache.asset(shot["asset"])
-        if kind == "image":
-            mx, my = asset.width - w, asset.height - h
-            x = int(mx * min(1, local * 0.8))
-            y = int(my * local * 0.35)
-            img.paste(asset.crop((x, y, x + w, y + h)), (0, 0))
-        else:
-            # Fac-símile: dentro de um quadro, sem crop agressivo.
-            tw, th = int(w * 0.80), int(h * 0.76)
-            im = asset.copy()
-            if shot.get("crop"):
-                x0, y0, x1, y1 = shot["crop"]
-                im = im.crop((int(x0 * im.width), int(y0 * im.height),
-                              int(x1 * im.width), int(y1 * im.height)))
-            im.thumbnail((tw, th), Image.Resampling.LANCZOS)
-            box = Image.new("RGB", (im.width + 16, im.height + 16), p["sepia"])
-            box.paste(im, (8, 8))
-            img.paste(box, ((w - box.width) // 2, max(70, (h - box.height) // 2 - 60)))
-        img = Image.alpha_composite(img, cache.vignette)
-
-        # Assinatura / segunda imagem em pequeno incarto.
-        for key, corner in (("signature", (w - 430, 80)), ("facsimile", (90, 80))):
-            if shot.get(key):
-                s = cache.asset(shot[key])
-                s = s.copy()
-                s.thumbnail((330, 220), Image.Resampling.LANCZOS)
-                if s.mode == "RGBA":
-                    img.alpha_composite(s, corner)
-                else:
-                    img.paste(s, corner)
-
-    elif kind == "clock":
-        asset = cache.asset(shot["asset"])
-        mx, my = asset.width - w, asset.height - h
-        img.paste(asset.crop((int(mx * local), int(my * local * 0.3), int(mx * local) + w, int(my * local * 0.3) + h)), (0, 0))
-        img = Image.alpha_composite(img, cache.vignette)
-        d = ImageDraw.Draw(img)
-        cx, cy, r = w - 280, 250, 118
-        d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=p["sepia"], width=5)
-        for i in range(12):
-            a = math.radians(-90 + i * 30)
-            d.line((cx + 0.84 * r * math.cos(a), cy + 0.84 * r * math.sin(a),
-                    cx + 0.95 * r * math.cos(a), cy + 0.95 * r * math.sin(a)), fill=p["sepia"], width=3)
-        a = math.radians(-90 + 320 * local)
-        d.line((cx, cy, cx + 0.74 * r * math.cos(a), cy + 0.74 * r * math.sin(a)), fill=p["accent"], width=7)
-
-    elif kind == "bars":
-        d = ImageDraw.Draw(img)
-        d.rounded_rectangle((310, 370, 1610, 500), radius=16, fill=p["accent"])
-        d.rounded_rectangle((310, 620, 1610, 750), radius=16, fill=p["sepia"])
-        d.text((360, 405), "quente", font=cache.font(58), fill=p["paper"])
-        d.text((360, 655), "frio", font=cache.font(58), fill=p["paper"])
-        d.line((960, 520, 960, 605), fill=p["ink"], width=4)
-
-    elif kind == "curve":
-        d = ImageDraw.Draw(img)
-        pts = cache.curve
-        d.line(pts, fill=p["sepia"], width=3)
-        n = max(2, int(len(pts) * local))
-        d.line(pts[:n], fill=p["accent"], width=8, joint="curve")
-        d.ellipse((pts[n - 1][0] - 10, pts[n - 1][1] - 10, pts[n - 1][0] + 10, pts[n - 1][1] + 10), fill=p["accent"])
-
-    elif kind == "particles":
-        d = ImageDraw.Draw(img)
-        x0, y0, x1, y1, colors = cache.particles
-        e = local * local * (3 - 2 * local)
-        xs = x0 + (x1 - x0) * e
-        ys = y0 + (y1 - y0) * e
-        for x, y, c in zip(xs, ys, colors):
-            col = p["accent"] if c == 0 else p["sepia"]
-            d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=col)
-
-    # Legendas
-    d = ImageDraw.Draw(img)
-    spec = bool(shot.get("spec", False))
-    if shot.get("caption"):
-        content = shot["caption"]
-        if kind == "title":
-            size, maxw, x, y = 66, int(w * 0.78), int(w * 0.11), int(h * 0.40)
-        else:
-            size, maxw, x, y = 46, int(w * 0.84), int(w * 0.08), h - 250
-        layer = cache.text(content, size, "serif", p["ink"], maxw, italic=spec)
-        d.rounded_rectangle((x - 24, y - 14, x + layer.width + 24, y + layer.height + 16),
-                            radius=8, fill=p["paper"] + (215,))
-        img.alpha_composite(layer, (x, y))
-        if spec:
-            dx, dy = x - 52, y + 24
-            d.polygon(((dx, dy - 13), (dx + 13, dy), (dx, dy + 13), (dx - 13, dy)), fill=p["accent"])
-    if shot.get("foot"):
-        layer = cache.text(shot["foot"], 23, "small", p["sepia"], int(w * 0.86))
-        d.rectangle((int(w * 0.07) - 12, h - 74, int(w * 0.07) + layer.width + 12, h - 18),
-                    fill=p["paper"] + (200,))
-        img.alpha_composite(layer, (int(w * 0.07), h - 62))
-    return img.convert("RGB")
+def prev_shot(shot):
+    idx = SHOTS.index(shot)
+    return SHOTS[idx - 1] if idx > 0 else None
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", required=True)
-    ap.add_argument("--seconds", type=float, default=0, help="render curto para teste")
-    ap.add_argument("--start", type=float, default=0, help="segundo inicial (para testar segmentos)")
+    ap.add_argument("--seconds", type=float, default=0)
+    ap.add_argument("--start", type=float, default=0)
+    ap.add_argument("--stills", type=str, default="")
     ap.add_argument("--no-audio", action="store_true")
+    ap.add_argument("--out", type=str, default="build/animatic_v04.mp4")
+    ap.add_argument("--crf", type=int, default=18)
+    ap.add_argument("--preset", type=str, default="medium")
+    ap.add_argument("--review", action="store_true")
     args = ap.parse_args()
 
-    cfg = load_config(args.config)
-    w, h, fps = cfg["width"], cfg["height"], cfg["fps"]
-    duration = args.seconds or cfg["duration"]
-    total = int(duration * fps)
-    out = ROOT / cfg["video"]["output"]
+    r = Renderer()
+
+    if args.stills:
+        outdir = ROOT / "build/review/stills"
+        outdir.mkdir(parents=True, exist_ok=True)
+        for tok in args.stills.split(","):
+            t = float(tok)
+            shot = shot_at(t)
+            frame = r.compose(shot, t)
+            # transição
+            if shot["trans"] != "cut" and t < shot["start"] + shot["trans_dur"]:
+                p = prev_shot(shot)
+                if p:
+                    a = (t - shot["start"]) / shot["trans_dur"]
+                    a = eased(a)
+                    if shot["trans"] == "paper":
+                        if a < 0.5:
+                            frame = Image.blend(r.end_frame(p), r.paper, a * 2)
+                        else:
+                            frame = Image.blend(r.paper, frame, (a - 0.5) * 2)
+                    else:
+                        frame = Image.blend(r.end_frame(p), frame, a)
+            frame = r.add_grain(frame.convert("RGBA"), t)
+            sub = r.subtitle_at(t)
+            if sub and shot.get("sub") in ("light", "dark"):
+                lay = r.sub(sub["text"], shot["sub"],
+                            sub["id"] in SPEC_LINES)
+                a = min(1.0, (t - (sub["start"] - 0.15)) / 0.3,
+                        ((sub["end"] + 0.45) - t) / 0.3)
+                la = lay.getchannel("A").point(lambda v: int(v * max(0, a)))
+                lay = lay.copy()
+                lay.putalpha(la)
+                frame.alpha_composite(lay, ((W - lay.width) // 2,
+                                            1000 - lay.height))
+            p = outdir / f"t{t:06.1f}.jpg"
+            frame.convert("RGB").save(p, quality=92)
+            print("still", p.relative_to(ROOT))
+        return
+
+    duration = args.seconds or TOTAL
+    start = args.start
+    total = int(duration * FPS)
+    first = int(start * FPS)
+    out = ROOT / args.out
     out.parent.mkdir(parents=True, exist_ok=True)
 
     if not args.no_audio:
-        subprocess.run(["python3", str(ROOT / "build" / "make_audio.py")], check=True)
+        subprocess.run([sys.executable, str(ROOT / "build/audio.py")], check=True)
 
-    cache = Cache(cfg)
-    shots = cfg["shots"]
     cmd = [
         "ffmpeg", "-y", "-loglevel", "error",
-        "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(fps), "-i", "-",
+        "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+        "-r", str(FPS), "-i", "-",
     ]
     if not args.no_audio:
-        cmd += ["-i", str(ROOT / "build" / "audio" / "final.wav")]
-    cmd += [
-        "-c:v", "libx264", "-preset", cfg["video"]["preset"], "-crf", str(cfg["video"]["crf"]),
-        "-pix_fmt", "yuv420p",
-    ]
+        cmd += ["-i", str(ROOT / "build/audio/final.wav")]
+    cmd += ["-c:v", "libx264", "-preset", args.preset, "-crf", str(args.crf),
+            "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
     if not args.no_audio:
         cmd += ["-c:a", "aac", "-b:a", "192k", "-shortest"]
-    cmd += ["-movflags", "+faststart", str(out)]
+    cmd += [str(out)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
 
-    first = int(args.start * fps)
     for f in range(first, first + total):
-        t = f / fps
-        frame = compose(cache, shot_at(shots, t), t, f)
-        proc.stdin.write(frame.tobytes())
-        if f % 1250 == 0:
-            print(f"quadro {f}/{total} — {t:6.1f}s", flush=True)
+        t = f / FPS
+        shot = shot_at(t)
+        frame = r.compose(shot, t)
+        if shot["trans"] != "cut" and t < shot["start"] + shot["trans_dur"]:
+            p = prev_shot(shot)
+            if p:
+                a = (t - shot["start"]) / shot["trans_dur"]
+                a = eased(a)
+                if shot["trans"] == "paper":
+                    if a < 0.5:
+                        frame = Image.blend(r.end_frame(p), r.paper, a * 2)
+                    else:
+                        frame = Image.blend(r.paper, frame, (a - 0.5) * 2)
+                else:
+                    frame = Image.blend(r.end_frame(p), frame, a)
+        frame = r.add_grain(frame.convert("RGBA"), t)
+        sub = r.subtitle_at(t)
+        if sub and shot.get("sub") in ("light", "dark"):
+            lay = r.sub(sub["text"], shot["sub"], sub["id"] in SPEC_LINES)
+            a = min(1.0, (t - (sub["start"] - 0.15)) / 0.3,
+                    ((sub["end"] + 0.45) - t) / 0.3)
+            la = lay.getchannel("A").point(lambda v: int(v * max(0, a)))
+            lay = lay.copy()
+            lay.putalpha(la)
+            frame.alpha_composite(lay, ((W - lay.width) // 2, 1000 - lay.height))
+        proc.stdin.write(frame.convert("RGB").tobytes())
+        if f % 250 == 0:
+            print(f"quadro {f}/{first + total} — {t:6.1f}s", flush=True)
     proc.stdin.close()
     if proc.wait() != 0:
         raise RuntimeError("ffmpeg falhou")
-    print("Render:", out.relative_to(ROOT))
+    try:
+        shown = out.relative_to(ROOT)
+    except ValueError:
+        shown = out
+    print("Render:", shown)
 
 
 if __name__ == "__main__":
