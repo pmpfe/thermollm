@@ -17,3 +17,6 @@ __pycache__/
 
 # Ficheiros locais do sistema
 .DS_Store
+
+# Arquivo local de versões anteriores do vídeo (não versionado)
+build/video_archive/
