@@ -38,9 +38,8 @@ DEFAULT_VOICE = "pt-PT-RaquelNeural"
 # intervalo reservado, para manter o ritmo deliberadamente pausado.
 RATES = ["-42%", "-38%", "-34%", "-30%", "-26%", "-22%", "-18%"]
 
-# Ajustes de pontuação apenas para o sintetizador; a legenda mantém o texto
-# exacto do guião. Evita pausa longa demasiado curta para a frase.
-TTS_TEXT = {"L30": "Vale para as estrelas, vale para o universo."}
+# Sem ajustes de pontuação: desde v4 o sintetizador usa sempre o texto exacto
+# do guião, que também serve de legenda.
 
 
 def parse_args():
@@ -53,9 +52,15 @@ def parse_args():
 
 
 def slot_seconds(row, nxt):
-    """Intervalo disponível para a frase, com margem de segurança."""
-    slot = row.get("duration", 3.0) + 0.18
-    if nxt is not None:
+    """Intervalo disponível para a frase, com margem de segurança.
+
+    A última frase não tem seguinte: usa o tempo que resta até ao fim do
+    filme (em vez da duração antiga da referência).
+    """
+    if nxt is None:
+        slot = TOTAL - row["start"] - 0.30
+    else:
+        slot = row.get("duration", 3.0) + 0.18
         slot = min(slot, nxt["start"] - row["start"] - 0.30)
     return max(1.6, slot)
 
@@ -101,7 +106,10 @@ def generate_rows(rows, voice, force):
 
     for i, row in enumerate(rows):
         nxt = rows[i + 1] if i + 1 < len(rows) else None
-        row.update(ref.get(row["id"], {}))
+        # O texto vem sempre do guião: a referência só dá entrada e duração.
+        if row["id"] in ref:
+            row["start"] = ref[row["id"]]["start"]
+            row["duration"] = ref[row["id"]]["duration"]
         slot = slot_seconds(row, nxt)
         out = LINES / f"{row['id']}.wav"
         choice = None
@@ -111,8 +119,7 @@ def generate_rows(rows, voice, force):
         else:
             for rate in RATES:
                 tmp = LINES / f"_try_{row['id']}.wav"
-                dur = synthesize(TTS_TEXT.get(row["id"], row["text"]),
-                                 voice, rate, tmp)
+                dur = synthesize(row["text"], voice, rate, tmp)
                 if dur <= slot:
                     tmp.replace(out)
                     choice = (rate, dur)
@@ -121,7 +128,7 @@ def generate_rows(rows, voice, force):
             if choice is None:
                 # Nem a taxa mais lenta cabe: usa o último resultado.
                 tmp = LINES / f"_try_{row['id']}.wav"
-                dur = synthesize(TTS_TEXT.get(row["id"], row["text"]),
+                dur = synthesize(row["text"],
                                  voice, RATES[-1], tmp)
                 tmp.replace(out)
                 choice = (RATES[-1], dur)

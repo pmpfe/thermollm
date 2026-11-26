@@ -113,6 +113,45 @@ def main():
               str(s.get("label", {}).get("note", "")) for s in SHOTS),
           "CMB não é apresentado como fotografia do Big Bang")
 
+    # v4 — clareza, redundância e congruência entre guião, cartões e imagem.
+    by_id = {s["id"]: s for s in SHOTS}
+    sadi_count = sum(1 for s in SHOTS for a in assets_in(s)
+                     if a == "sadi_carnot.jpg")
+    check(sadi_count == 1,
+          f"retrato de Sadi Carnot aparece uma única vez ({sadi_count})")
+    s19 = by_id["S19"]
+    check(s19.get("crop") == (0.02, 0.00, 0.98, 1.00),
+          "S19: crop integral do retrato, sem cortar a cabeça")
+    s20 = by_id["S20"]
+    check(s20.get("kind") == "title" and not s20.get("asset")
+          and "sadi_carnot.jpg" not in str(s20),
+          "S20: cartão «Qual é o limite?», sem retrato nem asset")
+    s08_note = " ".join(str(by_id["S08"].get("label", {}).get("note", "")).split())
+    check(all(w in s08_note.lower() for w in ("cames", "saliências", "programa")),
+          "S08: nota explica as cames, as saliências e o programa")
+    check("Jaquet-Droz" in (by_id["S08"].get("foot", "") + " " +
+                            by_id["S08"].get("label", {}).get("name", "")),
+          "S08: Jaquet-Droz mantido no rodapé/nome")
+    people = ("S06", "S07", "S09", "S10", "S11", "S16", "S19",
+              "S23", "S24", "S26", "S27", "S28", "S35")
+    missing = [sid for sid in people
+               if not str(by_id[sid].get("label", {}).get("note", "")).strip()]
+    check(not missing, "todos os personagens têm nota de contribuição"
+          + (f" (faltam: {', '.join(missing)})" if missing else ""))
+    s43_sub = str(by_id["S43"].get("subtitle", ""))
+    check(all(w in s43_sub.lower() for w in ("limites", "humano", "artificial")),
+          "S43: subtítulo define o «Carnot da máquina que pensa»")
+    check("O limite não escolhe material nem engenho" not in guide
+          and "dependia do metal" not in guide,
+          "guião sem paráfrases da citação de Carnot fora de L16")
+    check(guide.lower().count("independente dos agentes") == 1,
+          "citação «independente dos agentes» aparece só em L16")
+    render_src = (ROOT / "build/render.py").read_text(encoding="utf-8")
+    texts = dict(rows)
+    recap = [texts[lid] for lid in ("L33", "L34", "L35")]
+    check(all(text in render_src for text in recap),
+          "cartão de recap L33–L35 coincide com a narração")
+
     for tag, msg in notes:
         print(f"  ✓ {msg}")
     for tag, msg in errors:

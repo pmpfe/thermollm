@@ -1,11 +1,13 @@
-# STORYBOARD v0.4.0 — A Seta do Tempo
+# STORYBOARD v4.0 — A Seta do Tempo
 
-> **Nota de versão — refazimento v3 (26 nov. 2026):** os 44 planos e os tempos abaixo são inalterados; mudaram os assets e a composição (ver `research/asset_upgrade_v3.md`). Créditos no ecrã revistos em S03, S10 e S35; S24 mantém «autor e data não confirmados». O vídeo v3 ainda não foi renderizado.
+> **Nota de versão — v4 (26 nov. 2026):** revisão de clareza e redundância pedida pelo realizador. Os 44 planos, os tempos, `OFFSET = 3`, `TOTAL = 298` e os 40 IDs não mudaram. Mudaram 13 falas, as legendas (agora lidas de `build/audio/timing_neural.json` com `--timing`), o retrato de Sadi (um único plano, crop integral), o cartão S20, as três linhas do recap e o fecho com subtítulo explicativo. Ver `QA.md`, secção «v4 — clareza e redundância».
 
 1920×1080, 25 fps, **4:58** (298 s). A montagem abre com um cartão de título
 de 3 s; todas as entradas do guião são deslocadas por `OFFSET = 3,0 s`.
 Fonte de verdade: `build/timeline.py` (planos) + `build/audio/timing.json`
-(falas). Atribuição em `assets/ATTRIBUTION.csv`.
+(falas da variante rule-based) ou `build/audio/timing_neural.json` (falas da
+variante neural, entregue, passada com `--timing`). Atribuição em
+`assets/ATTRIBUTION.csv`.
 
 ## Sistema visual
 
@@ -24,8 +26,30 @@ Fonte de verdade: `build/timeline.py` (planos) + `build/audio/timing.json`
   de cor (acessibilidade).
 - **Movimento:** Ken Burns lento (pan/zoom ≤ 8 %), dissoluções de 0,65–1,0 s,
   cortes secos só entre retratos da mesma série. Nenhuma transição «épica».
-- **Legendas:** quebradas por frase, sincronizadas por `timing.json` +
+- **Legendas:** quebradas por frase, sincronizadas pelo `timing` escolhido +
   `OFFSET`; suprimidas quando o mesmo texto é cartão desenhado (`NO_SUB`).
+  Em v4, L31 voltou a ter legenda: a narração já não repete o fac-símile.
+
+## Contribuições em uma frase (notas no ecrã)
+
+Cada personagem leva uma nota curta e factual, verificada em `QA.md` e em
+`research/03_automatos.md`; as notas não inventam filiações técnicas.
+
+| Plano | Personagem | Nota |
+|---|---|---|
+| S06 | Vaucanson | brinquedos que imitavam gestos e funções |
+| S07 | Vaucanson | simulava a digestão com um mecanismo oculto |
+| S08 | Jaquet-Droz | cames: discos com saliências que guiam a pena · um programa gravado em metal |
+| S09 | La Mettrie | L’Homme machine (1747): o homem como máquina |
+| S10 | Paley | Natural Theology (1802): a analogia do relojoeiro |
+| S11 | Lazare Carnot | mecânica do equilíbrio e da máquina a vapor (1803) |
+| S16 | Watt | aperfeiçoou a máquina a vapor para as fábricas |
+| S19 | Sadi Carnot | formulou o limite do rendimento do calor |
+| S23–S24 | Clapeyron | traduziu o argumento numa curva P–V fechada / deu forma gráfica ao ciclo |
+| S26 | Joule | mostrou que calor e trabalho são equivalentes |
+| S27 | Thomson | formulou a dissipação da energia mecânica (1852) |
+| S28 | Clausius | introduziu a palavra entropia em 1865 |
+| S35 | Boltzmann | contou os modos de distribuir a energia (1877) |
 
 ## Planos
 
@@ -42,9 +66,9 @@ Fonte de verdade: `build/timeline.py` (planos) + `build/audio/timing.json`
 ### I. O imaginário dos autómatos — 00:19–01:09
 | Plan | Tempo | Imagem | Descrição | Voz |
 |---|---|---|---|---|
-| S06 | 0:19–0:25 | `vaucanson_toys.jpg` | Brinquedos mecânicos de Vaucanson, chapa à direita, pan | L04 |
+| S06 | 0:19–0:25 | `vaucanson_toys.jpg` | Brinquedos mecânicos de Vaucanson, chapa à direita, pan; nota «imitavam gestos e funções» | L04 |
 | S07 | 0:25–0:30 | `vaucanson_duck2.jpg` | O pato digeridor; nota «o interior era um teatro de engrenagens» | L05 |
-| S08 | 0:30–0:37 | `jaquetdroz_writer.jpg` | O Escritor de Jaquet-Droz, plano cheio, etiqueta clara | L06 |
+| S08 | 0:30–0:37 | `jaquetdroz_writer.jpg` | O Escritor de Jaquet-Droz, plano cheio; nota explica as cames (saliências que guiam a pena; programa gravado em metal) | L06 |
 | S09 | 0:37–0:42 | `lamettrie.jpg` | La Mettrie, mezzotinta, chapa à direita | L07 |
 | S10 | 0:42–0:48 | `paley.jpg` | Paley, pintura de George Romney (NPG 3659, PD-Art); crop revisto para a nova proporção | L08 |
 | S11 | 0:48–0:55 | `lazare_carnot.jpg` + `lcarnot_1803_title.png` | Colagem com assinatura; nota «talvez… a mesma pergunta ao vapor», `◇` | L09 [E] |
@@ -63,8 +87,8 @@ Fonte de verdade: `build/timeline.py` (planos) + `build/audio/timing.json`
 ### III. A abstração — 01:53–02:49
 | Plan | Tempo | Imagem | Descrição | Voz |
 |---|---|---|---|---|
-| S19 | 1:53–2:00 | `sadi_carnot.jpg` + `sig_sadi.png` | Retrato de Sadi Carnot, «1796–1832» | L17 |
-| S20 | 2:00–2:07 | `sadi_carnot.jpg` | Detalhe frio do retrato; pergunta «Qual é o limite?» | L18 |
+| S19 | 1:53–2:00 | `sadi_carnot.jpg` + `sig_sadi.png` | Único retrato de Sadi Carnot, «1796–1832», crop integral (cabeça completa); nota sobre o limite do rendimento do calor | L17 |
+| S20 | 2:00–2:07 | — | Cartão «Qual é o limite?» / «não o melhor motor — o teto de todas as máquinas», kicker «a pergunta de Carnot»; sem retrato duplicado | L18 |
 | S21 | 2:07–2:14 | `carnot_1824_p38_quote.png` | Regresso ao fac-símile, destaque na mesma frase | L19 |
 | S22 | 2:14–2:21 | — | Duas barras, quente/frio; acento só na quente | L20 |
 | S23 | 2:21–2:28 | `clapeyron_1837_fig1.png` | Figura do ciclo, edição inglesa de 1837, chapa centrada | L21 |
@@ -86,20 +110,20 @@ Fonte de verdade: `build/timeline.py` (planos) + `build/audio/timing.json`
 | S31 | 3:25–3:31 | — | Partículas de duas cores a misturar-se; nunca se separam | — |
 | S32 | 3:31–3:41 | `deepfield.jpg` | Campo profundo, deriva lenta | L29 |
 | S33 | 3:41–3:47 | `cmb.jpg` | CMB em chapa centrada; nota «imagem observável, não fotografia do Big Bang» | L30 |
-| S34 | 3:47–3:53 | `thomson_1852_p304.png` | Título de 1852 destacado; tradução «dissipação da energia mecânica» | L31 |
+| S34 | 3:47–3:53 | `thomson_1852_p304.png` | Título de 1852 destacado; tradução «dissipação da energia mecânica»; L31 tem legenda própria («tendência universal»), sem repetir o cartão | L31 |
 | S35 | 3:53–4:07 | `boltzmann4.jpg` | Boltzmann, fotografia de 1902 (assinatura na própria imagem; sem assinatura sobreposta); lápide `S = k log W`, nota «notação de Planck» | L32 |
 
 ### VI. Teaser — 04:07–04:58
 | Plan | Tempo | Imagem | Descrição | Voz |
 |---|---|---|---|---|
-| S36 | 4:07–4:16 | — | Recapitulação, linha 1; linhas anteriores em fantasma | L33 |
-| S37 | 4:16–4:22 | — | Recapitulação, linha 2 | L34 |
-| S38 | 4:22–4:29 | — | Recapitulação, linha 3 | L35 |
+| S36 | 4:07–4:16 | — | Recapitulação, linha 1: «Medimos o tempo; depois medimos o que se perde.» | L33 |
+| S37 | 4:16–4:22 | — | Recapitulação, linha 2: «O limite era uma ideia, não uma peça.» | L34 |
+| S38 | 4:22–4:29 | — | Recapitulação, linha 3: «A pergunta muda agora de objecto.» | L35 |
 | S39 | 4:29–4:35 | — | Pergunta 1, `◇`; rodapé «Landauer, 1961» | L36 [E] |
 | S40 | 4:35–4:41 | — | Pergunta 2, `◇` | L37 [E] |
 | S41 | 4:41–4:47 | — | Pergunta 3, `◇`; rodapé Shannon/Jaynes/Wheeler/Vopson | L38 [E] |
 | S42 | 4:47–4:54 | — | «Talvez o universo, ao construir-se, seja o modo de se conhecer», itálico, `◇` | L39 [E] |
-| S43 | 4:54–4:58 | — | «Falta o Carnot desta máquina.», fundo vazio, sem marca | L40 |
+| S43 | 4:54–4:58 | — | «Falta o Carnot / da máquina que pensa.»; subtítulo em itálico: «Um modelo que revela os limites e o potencial do pensamento — humano e artificial — e o que os distingue.»; sem marca | L40 |
 
 ## Substituições preparadas
 

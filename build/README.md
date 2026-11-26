@@ -6,7 +6,7 @@
 python3 build/render.py
 ```
 
-Gera `build/animatic_v04.mp4`: 1920×1080, 25 fps, 298,0 s (4:58), H.264/AAC, áudio estéreo a −16 LUFS / −1,5 dBTP (variante espeak-ng). A variante com voz neural usa os comandos abaixo. Os comandos não mudaram no refazimento v3.
+Gera `build/animatic_v04.mp4`: 1920×1080, 25 fps, 298,0 s (4:58), H.264/AAC, áudio estéreo a −16 LUFS / −1,5 dBTP (variante espeak-ng). A variante com voz neural usa os comandos abaixo, com `--timing build/audio/timing_neural.json`. Em v4 o guião tem 319 palavras e as verificações de congruência são 101.
 
 O comando chama automaticamente `build/audio.py`, que:
 1. gera as 40 frases com espeak-ng (`-v pt -s 128 -p 44 -g 1`) a partir de `script/GUIAO.md`;
@@ -22,12 +22,13 @@ O comando chama automaticamente `build/audio.py`, que:
 | `timeline.py` | fonte única: 44 planos, cenas, `OFFSET = 3,0`, `TOTAL = 298,0`, `NO_SUB`, `SPEC_LINES` |
 | `render.py` | composição quadro a quadro (PIL/NumPy) + ffmpeg |
 | `audio.py` | voz espeak-ng, reverberação, ambiente, mistura e normalização |
-| `voice_neural.py` | voz edge-tts da variante principal (inalterada no v3) |
+| `voice_neural.py` | voz edge-tts da variante principal (texto sempre do guião, sem `TTS_TEXT`) |
 | `make_conto_pdf.py` | compõe `deliver/uc/CONTO.pdf` a partir de `CONTO.md` |
 | `fonts/` | EB Garamond + Inter, com licenças OFL |
 | `contact.py` | folhas de contacto de 30 s em `build/review/` |
-| `check_congruence.py` | cruza guião, tempos, planos, assets e atribuição; 92 verificações (v3) |
-| `audio/timing.json` | ID, entrada relativa, duração, texto e colocação absoluta de cada frase |
+| `check_congruence.py` | cruza guião, tempos, planos, assets e atribuição; 101 verificações (v4) |
+| `audio/timing.json` | ID, entrada relativa, duração, texto e colocação absoluta de cada frase (espeak-ng) |
+| `audio/timing_neural.json` | mesmos campos para a voz neural entregue; lido com `--timing` |
 | `config.yaml` | **obsoleto** (animático v0); mantido apenas como registo histórico |
 | `make_audio.py` | **obsoleto**; substituído por `audio.py` |
 
@@ -36,7 +37,8 @@ O comando chama automaticamente `build/audio.py`, que:
 ```bash
 python3 build/render.py --seconds 12 --no-audio                 # teste rápido
 python3 build/render.py --start 87 --seconds 2 --no-audio
-python3 build/render.py --stills 4.5,15,52,105,194,230,272      # fotogramas
+python3 build/render.py --stills 34.5,116.5,123.5,250.5,296.5 \
+    --no-audio --timing build/audio/timing_neural.json            # fotogramas v4
 python3 build/contact.py --video build/animatic_v04.mp4         # folhas de 30 s
 python3 build/check_congruence.py                               # guião ↔ imagem ↔ áudio
 ```
@@ -48,23 +50,37 @@ python3 build/check_congruence.py                               # guião ↔ ima
 - 44 planos, tempos, `OFFSET = 3`, `TOTAL = 298`, `NO_SUB`, `SPEC_LINES`, guião e citações inalterados; 92 verificações de congruência, todas OK.
 - O vídeo v3 já foi renderizado com VAAPI: `deliver/inercia/termollm_1080p25.mp4` (voz neural) e `build/animatic_v03_espeak.mp4` (variante rule-based), ambos 298,0 s / 1080p25 / −15,9 LUFS.
 
-## Variante com voz neural
+## Refazimento v4 (26 nov. 2026)
+
+- Guião com 319 palavras; 13 falas reformuladas, sem redundância na citação de Carnot; L31 e L40 encurtadas para caberem nos intervalos.
+- `render.py --timing CAMINHO` escolhe o ficheiro de legendas; por omissão continua a ser `build/audio/timing.json`.
+- S19: único retrato de Sadi Carnot (crop integral); S20: cartão; S43: subtítulo de definição em itálico; recap L33–L35 igual à narração.
+- `generate_rows` já não sobrescreve o texto do guião com o `timing.json`; a última frase usa `TOTAL - start - 0,30` como slot.
+- 44 planos e tempos inalterados; 101 verificações de congruência, todas OK.
+
+## Variante com voz neural (entregue)
 
 ```bash
 pip install edge-tts
+python3 build/audio.py --force                      # timing.json com as frases novas
 python3 build/voice_neural.py --voice pt-PT-RaquelNeural --force
 # Codificação por hardware (VAAPI, disponível nesta máquina):
 python3 build/render.py --no-audio --hw --crf 25 \
-    --out build/animatic_v03_silent.mp4
+    --timing build/audio/timing_neural.json \
+    --out build/animatic_v04_silent.mp4
 # Sem hardware: --preset veryfast --crf 25 (muito mais rápido que slow).
-ffmpeg -y -i build/animatic_v03_silent.mp4 -i build/audio/final_neural.wav \
+ffmpeg -y -i build/animatic_v04_silent.mp4 -i build/audio/final_neural.wav \
     -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest \
     deliver/inercia/termollm_1080p25.mp4
 ```
 
 A taxa de cada frase é escolhida de −42 % a −18 %, a mais lenta que caiba no
-intervalo do guião; a linha temporal e as legendas não mudam. A variante
-rule-based usa o mesmo vídeo silencioso com `build/audio/final.wav`.
+intervalo do guião; a linha temporal não muda e as legendas vêm do `timing`
+da voz entregue. Foram 174,7 s de fala em 298 s, sem sobreposições e com a
+última frase a terminar em 297,75 s. O render v4 foi medido em 298,0 s,
+1920×1080@25, H.264 VAAPI QP 25 / AAC 192 kb/s, 61,3 MiB, −15,9 LUFS /
+−1,7 dBTP. A variante rule-based usa o mesmo vídeo silencioso com
+`build/audio/final.wav` e o `timing.json` por omissão.
 
 ## Substituições sem reeditar a imagem
 

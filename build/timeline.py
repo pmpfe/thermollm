@@ -23,8 +23,9 @@ SCENES = [
 ]
 
 # Falas que já aparecem como texto no ecrã (não levam legenda).
-NO_SUB = {"L10", "L11", "L16", "L27", "L28", "L31", "L33", "L34", "L35",
+NO_SUB = {"L10", "L11", "L16", "L27", "L28", "L33", "L34", "L35",
           "L36", "L37", "L38", "L39", "L40"}
+# L31 voltou a ter legenda: a narração já não repete a frase do fac-símile.
 
 # Falas de interpretação/especulação: legenda em itálico + losango.
 SPEC_LINES = {"L09", "L10", "L11", "L13", "L23", "L28", "L36", "L37", "L38", "L39"}
@@ -93,7 +94,7 @@ SHOTS = [
       crop=(0.02, 0.01, 0.98, 0.99),
       layout="plate-right", plate_h=820, pan=(0.0, 1.0),
       label=dict(kicker="século XVIII", name="Jouets mécaniques",
-                 note="Vaucanson"),
+                 note="brinquedos que imitavam gestos e funções"),
       foot="gravura, séc. XVIII · domínio público",
       sub="dark", trans_dur=0.8),
 
@@ -101,24 +102,25 @@ SHOTS = [
       crop=(0.02, 0.02, 0.98, 0.98),
       layout="plate-left", plate_h=760,
       label=dict(kicker="o pato digeridor", name="Vaucanson",
-                 dates="c. 1739", note="o interior era um teatro de engrenagens"),
+                 dates="c. 1739", note="simulava a digestão com um mecanismo oculto"),
       foot="gravura · domínio público",
       sub="dark"),
 
     S("S08", 30.0, 37.0, "full", asset="jaquetdroz_writer.jpg",
       crop=(0.02, 0.02, 0.98, 0.98),
       motion=M(1.04, 1.00, 0.50, 0.46, 0.50, 0.50),
-      label=dict(kicker="c. 1770", name="O Escritor",
-                 note="Jaquet-Droz"),
+      label=dict(kicker="c. 1770", name="Jaquet-Droz · O Escritor",
+                 note="cames: discos com saliências que guiam a pena · "
+                      "um programa gravado em metal"),
       label_light=True,
-      foot="foto: Gre regiment · CC BY-SA 4.0",
+      foot="foto do Escritor: Gre regiment · CC BY-SA 4.0",
       sub="light", trans_dur=0.8),
 
     S("S09", 37.0, 42.0, "plate", asset="lamettrie.jpg",
       crop=(0.04, 0.02, 0.96, 0.98),
       layout="plate-right", plate_h=780,
       label=dict(kicker="1747", name="Julien Offray de La Mettrie",
-                 dates="1709–1751", note="L’Homme machine"),
+                 dates="1709–1751", note="L’Homme machine (1747): o homem como máquina"),
       foot="Rijksmuseum · CC0",
       sub="dark"),
 
@@ -126,7 +128,7 @@ SHOTS = [
       crop=(0.01, 0.01, 0.99, 0.99),
       layout="plate-left", plate_h=780,
       label=dict(kicker="1802", name="William Paley",
-                 dates="1743–1805", note="Natural Theology"),
+                 dates="1743–1805", note="Natural Theology (1802): a analogia do relojoeiro"),
       foot="pintura: George Romney · NPG 3659 · PD-Art",
       sub="dark"),
 
@@ -135,7 +137,7 @@ SHOTS = [
       inset=dict(asset="lcarnot_1803_title.png", crop=(0.04, 0.02, 0.96, 0.98)),
       signature="sig_lazare.png",
       label=dict(kicker="engenheiro e revolucionário", name="Lazare Carnot",
-                 dates="1753–1823", note="talvez… a mesma pergunta ao vapor",
+                 dates="1753–1823", note="mecânica do equilíbrio e da máquina a vapor (1803)",
                  spec=True),
       foot="retrato: L.-L. Boilly · domínio público · folha de 1803",
       sub="dark", trans_dur=0.8),
@@ -175,7 +177,7 @@ SHOTS = [
       layout="plate-right", plate_h=780,
       signature="sig_watt.png",
       label=dict(kicker="a máquina aperfeiçoada", name="James Watt",
-                 dates="1736–1819", note="a prática antes da teoria"),
+                 dates="1736–1819", note="aperfeiçoou a máquina a vapor para as fábricas"),
       foot="retrato: Henry Howard · domínio público",
       sub="dark"),
 
@@ -196,22 +198,22 @@ SHOTS = [
       sub="dark", trans_dur=0.9),
 
     # ── III. A ABSTRAÇÃO ───────────────────────────────────────────────────
+    # S19 é o único plano com o retrato de Sadi: crop integral, sem cortar
+    # a cabeça. S20 passa a cartão, para não repetir a imagem em sépia/frio.
     S("S19", 113.0, 120.0, "plate", asset="sadi_carnot.jpg",
-      crop=(0.03, 0.02, 0.97, 0.98),
+      crop=(0.02, 0.00, 0.98, 1.00),
       layout="plate-right", plate_h=800,
       signature="sig_sadi.png",
       label=dict(kicker="1796–1832", name="Sadi Carnot",
-                 note="o filho que fez a pergunta abstracta"),
+                 note="formulou o limite do rendimento do calor"),
       foot="litografia de L.-L. Boilly · domínio público",
       sub="dark", trans="paper", trans_dur=0.9),
 
-    S("S20", 120.0, 127.0, "plate", asset="sadi_carnot.jpg",
-      crop=(0.20, 0.08, 0.86, 0.78),
-      layout="plate-left", plate_h=820, cool=True,
-      label=dict(kicker="a pergunta", name="Qual é o limite?",
-                 note="não como se faz um bom motor, mas quanto pode render\nqualquer motor"),
-      foot="litografia de L.-L. Boilly · domínio público",
-      sub="dark"),
+    S("S20", 120.0, 127.0, "title",
+      title="Qual é o limite?",
+      subtitle="não o melhor motor — o teto de todas as máquinas",
+      kicker="a pergunta de Carnot",
+      spec=True, sub="none"),
 
     S("S21", 127.0, 134.0, "quote", asset="carnot_1824_p38_quote.png",
       crop=(0.00, 0.00, 1.00, 1.00),
@@ -228,14 +230,15 @@ SHOTS = [
     S("S23", 141.0, 148.0, "plate", asset="clapeyron_1837_fig1.png",
       crop=(0.00, 0.00, 1.00, 1.00),
       layout="center", plate_h=660,
-      label=dict(kicker="1834 · ed. inglesa de 1837", name="Clapeyron"),
+      label=dict(kicker="1834 · ed. inglesa de 1837", name="Clapeyron",
+                 note="traduziu o argumento numa curva P–V fechada"),
       foot="fig. 1, Scientific Memoirs, 1837 · domínio público",
       sub="dark"),
 
     S("S24", 148.0, 154.0, "medallion", asset="clapeyron.png",
       crop=(0.06, 0.02, 0.94, 0.62),
       label=dict(kicker="1799–1864", name="Émile Clapeyron",
-                 note="desenhou o ciclo como uma curva"),
+                 note="deu forma gráfica ao ciclo"),
       foot="retrato: autor e data não confirmados · domínio público",
       sub="dark"),
 
@@ -249,7 +252,7 @@ SHOTS = [
       crop=(0.02, 0.02, 0.98, 0.98),
       layout="plate-right", plate_h=780,
       label=dict(kicker="1818–1889", name="James Prescott Joule",
-                 note="calor e trabalho trocam-se"),
+                 note="mostrou que calor e trabalho são equivalentes"),
       foot="gravura, Popular Science Monthly · domínio público",
       sub="dark", trans="paper", trans_dur=0.8),
 
@@ -258,7 +261,7 @@ SHOTS = [
       layout="plate-left", plate_h=800,
       signature="sig_kelvin.png",
       label=dict(kicker="1824–1907", name="William Thomson",
-                 note="a energia dissipa-se"),
+                 note="formulou a dissipação da energia mecânica (1852)"),
       foot="foto: Russell & Sons, 1906 · sem restrições conhecidas",
       sub="dark", trans="cut"),
 
@@ -267,7 +270,7 @@ SHOTS = [
       layout="plate-right", plate_h=800,
       signature="sig_clausius.png",
       label=dict(kicker="1822–1888", name="Rudolf Clausius",
-                 note="1865: a palavra entropia"),
+                 note="introduziu a palavra entropia em 1865"),
       foot="AIP Emilio Segrè Visual Archives · CC0",
       sub="dark", trans="cut"),
 
@@ -317,7 +320,7 @@ SHOTS = [
     S("S35", 233.0, 247.0, "boltzmann", asset="boltzmann4.jpg",
       crop=(0.02, 0.02, 0.98, 0.98),
       label=dict(kicker="1844–1906", name="Ludwig Boltzmann",
-                 note="a visão estatística: contar os modos"),
+                 note="contou os modos de distribuir a energia (1877)"),
       formula="S = k log W",
       formula_note="notação de Planck · a lápide é posterior",
       foot="fotografia, 1902 · domínio público (Commons)",
@@ -346,6 +349,8 @@ SHOTS = [
       spec=True, sub="none", trans="paper", trans_dur=1.0),
 
     S("S43", 294.0, 298.0, "closing",
-      text="Falta o Carnot\ndesta máquina.", line_id="L40",
+      text="Falta o Carnot\nda máquina que pensa.", line_id="L40",
+      subtitle="Um modelo que revela os limites e o potencial do pensamento "
+               "— humano e artificial — e o que os distingue.",
       sub="none", trans="paper", trans_dur=1.0),
 ]

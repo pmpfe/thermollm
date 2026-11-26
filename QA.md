@@ -1,6 +1,6 @@
 # QA — Afirmações factuais, fontes e estado
 
-**Última actualização:** 26 nov. 2026 (v3).
+**Última actualização:** 26 nov. 2026 (v4).
 **Legenda:** ✅ CONFIRMADO · ⚠️ CONFIRMADO COM NUANCE · ❓ NÃO CONFIRMADO · 💭 INTERPRETAÇÃO/ESPECULAÇÃO
 
 | # | Afirmação | Onde aparece | Fonte | Estado |
@@ -95,7 +95,7 @@
 | Legendas desenhadas vs. duplicação | `NO_SUB` cobre todas as falas que já aparecem como cartão | ✅ |
 | 44 planos contínuos, 298,0 s, sem sobreposição de falas | verificação programática em `build/timeline.py` + `timing.json` | ✅ |
 | Voz neural — termos do serviço edge-tts / Azure | licença de uso e atribuição **não confirmadas**; a regra «sem genAI» da Mostra Wild pode excluí-la | ❓ confirmar antes de submeter |
-| Voz neural — exactidão das 40 frases | síntese com o texto do guião; única alteração: vírgula em L30 para evitar pausa longa; legenda mantém o original | ✅ |
+| Voz neural — exactidão das 40 frases | síntese com o texto do guião; em v0.5 havia uma vírgula em L30, removida em v4 (o texto do guião é sempre o sintetizado) | ✅ |
 | Versão rule-based | `build/audio.py` regenera a narração espeak-ng com os mesmos tempos | ✅ |
 
 ## v3 — assets e composição
@@ -117,6 +117,26 @@ Refazimento visual e de atribuição após a tag `v2`; guião, tempos e voz não
 | Render v3 | 298,0 s, 1920×1080@25, H.264 VAAPI QP 25, estéreo 48 kHz, −15,9 LUFS / −2,4 dBTP, 62 MB; folhas de contacto de 30 s revistas | ✅ |
 
 **Ressalva mantida:** os termos de uso da voz neural edge-tts/Azure e a compatibilidade com a regra «sem genAI» da Mostra Wild **não estão confirmados**; em caso de dúvida, submeter a variante espeak-ng.
+
+## v4 — clareza e redundância
+
+Pedido do realizador: voz neural mantida, retrato do Carnot sem crop, sem imagens repetidas, contribuição breve de cada personagem, narração sem redundância, cames explicadas e fecho «Falta o Carnot da máquina que pensa» inteligível.
+
+| Decisão | O que mudou | Fonte / verificação | Estado |
+|---|---|---|---|
+| Cames explicadas | L06 passa a «escrevia com cames: discos que guiavam a pena»; S08 diz «discos com saliências que guiam a pena · um programa gravado em metal». O Escritor tem ~6000 peças e 40 cames como programa; escreve com pena e tinta reais. É antepassado **conceptual**, não técnico, do computador. | `research/03_automatos.md`; QA 23–24 | ✅ |
+| Sadi Carnot, uma vez | S19 é o único plano com `sadi_carnot.jpg`, com crop integral `(0.02, 0.00, 0.98, 1.00)`; S20 passa a cartão «Qual é o limite?», sem asset, sem sépia/frio duplicado. | `build/timeline.py`; `check_congruence.py` | ✅ |
+| Sem redundância em Carnot | L17–L20 descrevem a mudança de pergunta e o papel de quente/frio. A tradução «independente dos agentes empregados para a realizar» aparece só em L16 (e no fac-símile). | QA 11–12; verificação de ocorrência única no guião | ✅ |
+| Contribuições | Notas curtas e factuais em S06, S07, S08, S09, S10, S11, S16, S19, S23, S24, S26, S27, S28 e S35. | QA 23–26; `research/03_automatos.md`; `research/01_pessoas.md` | ✅ |
+| Cosmo e leis | L29–L31 retiram a repetição de «vale para…» e deixam «dissipação» apenas no fac-símile S34; a frase de Thomson foi encurtada para caber no intervalo (o ano 1852 continua no cartão). | QA 17–18 | ✅ |
+| Recap e fecho | L33–L35 são agora as três linhas do cartão de recap, iguais à narração; S43 mostra «Falta o Carnot / da máquina que pensa.» e, em itálico a 34 px, «Um modelo que revela os limites e o potencial do pensamento — humano e artificial — e o que os distingue.». A versão longa da fala não cabia no último intervalo, pelo que a definição ficou no cartão. | `build/render.py`; `build/timeline.py` | ✅ |
+| Legendas e voz | A voz principal continua `pt-PT-RaquelNeural` (edge-tts, 7.3.1); o renderizador lê `timing_neural.json` com `--timing`. 40 frases, 174,7 s de fala em 298 s, sem sobreposições e com fim absoluto em 297,75 s. A variante espeak-ng tem 319 palavras e 176,1 s. | `build/voice_neural.py`; `timing_neural.json` | ✅ |
+| Termos da voz neural | Licença de uso e compatibilidade com a regra «sem genAI» da Mostra Wild continuam por confirmar; a variante rule-based permanece pronta. | `research/06_inercia.md` | ❓ confirmar antes de submeter |
+| Congruência | `python3 build/check_congruence.py`: 101 verificações, 0 falhas. | `build/check_congruence.py` | ✅ |
+| Render final | 298,0 s, 1920×1080@25, H.264 VAAPI QP 25 / AAC 192 kb/s estéreo 48 kHz, 61,3 MiB, −15,9 LUFS / −1,7 dBTP (ebur128); legendas do `timing_neural.json`; fotogramas de 34,5 / 116,5 / 123,5 / 250,5 / 296,5 s inspeccionados. | `deliver/inercia/termollm_1080p25.mp4`; `ffprobe`; `build/review/stills/` | ✅ |
+| Síntese neural | edge-tts 7.3.1 (actualizado a partir de 7.2.8 após erro 403 no handshake); algumas tentativas `NoAudioReceived` transitórias, todas as 40 frases sintetizadas com sucesso. | `build/voice_neural.py`; `timing_neural.json` | ✅ |
+
+**Ressalva v4 mantida:** a voz entregue é a neural, como pedido pelo realizador; os termos edge-tts/Azure e a regra «sem genAI» da Mostra Wild **não estão confirmados**. Em caso de dúvida, submeter a variante espeak-ng.
 
 ## Verificações pendentes
 

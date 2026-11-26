@@ -694,7 +694,7 @@ def year_counter(local, dur):
 
 # ── composição ─────────────────────────────────────────────────────────────
 class Renderer:
-    def __init__(self):
+    def __init__(self, timing_path=None):
         self.paper = make_paper(W, H)
         self.paper_rgba = self.paper.convert("RGBA")
         self.vignette = make_vignette(W, H)
@@ -708,7 +708,9 @@ class Renderer:
         self.lines = {}
         self.tomb = {}
         self._safe = {}
-        tj = ROOT / "build/audio/timing.json"
+        # Por omissão lê o timing da voz rule-based; a variante neural passa
+        # --timing build/audio/timing_neural.json para legendas coincidentes.
+        tj = Path(timing_path) if timing_path else ROOT / "build/audio/timing.json"
         if tj.exists():
             data = json.loads(tj.read_text(encoding="utf-8"))
             for r in data["lines"]:
@@ -1177,9 +1179,9 @@ class Renderer:
         rule(d, 170, 260, 1660, rev)
         d.line((174, 310, 174, 800), fill=SEPIA + (int(34 * rev),), width=1)
         lines = [
-            "Nenhuma máquina real devolve tudo.",
-            "O limite não escolhe material nem engenho.",
-            "Nasceu de olhar máquinas, não de adivinhar o calor.",
+            "Medimos o tempo; depois medimos o que se perde.",
+            "O limite era uma ideia, não uma peça.",
+            "A pergunta muda agora de objecto.",
         ]
         y = 306
         for i, text in enumerate(lines):
@@ -1267,14 +1269,27 @@ class Renderer:
             d.line((cx, cy - 8, cx, cy + 8), fill=SEPIA + (int(70 * rev),), width=1)
         ll = self.line_local(shot, local, lead=0.0)
         a = min(1.0, max(0.0, ll / 1.0))
+        ty = 362
         lay = text_layer(shot["text"], 86, "serif", INK, 1500,
                          align="center", line_height=1.18, weight="Medium")
-        paste_soft(frame, lay, (W - lay.width) // 2, 424, a)
-        diamond(d, W // 2, 348, 7, ACCENT + (int(200 * a),))
-        d.line((W // 2 - 90, 680, W // 2 - 20, 680),
+        paste_soft(frame, lay, (W - lay.width) // 2, ty, a)
+        diamond(d, W // 2, 334, 7, ACCENT + (int(200 * a),))
+        # Definição do «Carnot da máquina que pensa»: itálico, 34 px, 34 px
+        # abaixo do texto principal e sempre acima da regra inferior (y=748).
+        sub = shot.get("subtitle")
+        if sub:
+            sl = text_layer(sub, 34, "italic", INK, 1500,
+                            align="center", line_height=1.22)
+            sy = min(ty + lay.height + 34, 740 - sl.height)
+            oy = sy - 26
+            paste_soft(frame, sl, (W - sl.width) // 2, sy, a)
+        else:
+            sy = 740
+            oy = 680
+        d.line((W // 2 - 90, oy, W // 2 - 20, oy),
                fill=ACCENT + (int(220 * a),), width=2)
-        diamond(d, W // 2, 680, 6, ACCENT + (int(220 * a),))
-        d.line((W // 2 + 20, 680, W // 2 + 90, 680),
+        diamond(d, W // 2, oy, 6, ACCENT + (int(220 * a),))
+        d.line((W // 2 + 20, oy, W // 2 + 90, oy),
                fill=ACCENT + (int(220 * a),), width=2)
         # escurece no fim
         fade = min(1.0, max(0.0, (dur - local) / 1.4))
@@ -1320,6 +1335,9 @@ def main():
     ap.add_argument("--stills", type=str, default="")
     ap.add_argument("--no-audio", action="store_true")
     ap.add_argument("--out", type=str, default="build/animatic_v04.mp4")
+    ap.add_argument("--timing", type=str, default="build/audio/timing.json",
+                    help="ficheiro de falas/legendas (ex.: "
+                         "build/audio/timing_neural.json)")
     ap.add_argument("--crf", type=int, default=18)
     ap.add_argument("--preset", type=str, default="medium")
     ap.add_argument("--hw", action="store_true",
@@ -1327,7 +1345,10 @@ def main():
     ap.add_argument("--review", action="store_true")
     args = ap.parse_args()
 
-    r = Renderer()
+    timing_path = Path(args.timing)
+    if not timing_path.is_absolute():
+        timing_path = ROOT / timing_path
+    r = Renderer(timing_path)
 
     if args.stills:
         outdir = ROOT / "build/review/stills"

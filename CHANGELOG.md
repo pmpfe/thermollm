@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## v4.0 — 2026-11-26 — Clareza, redundância e fecho da «máquina que pensa»
+
+**Estado:** revisão pedida pelo realizador. 44 planos, `OFFSET = 3`, `TOTAL = 298`, os 40 IDs e todos os `start` inalterados. Guião com 319 palavras; `build/check_congruence.py`: 101 verificações, 0 falhas. Voz principal mantida: `pt-PT-RaquelNeural` (edge-tts 7.3.1), 174,7 s de fala em 298 s, sem sobreposições; variante rule-based com 176,1 s. Render final com VAAPI (`--hw`, QP 25): 298,0 s, 1920×1080@25, H.264/AAC estéreo 48 kHz a 192 kb/s, 61,3 MiB, −15,9 LUFS / −1,7 dBTP (ebur128). Fotogramas de 34,5 / 116,5 / 123,5 / 250,5 / 296,5 s revistos, além de controlos adicionais. **Termos do serviço e conformidade com a Mostra Wild por confirmar** — ver `QA.md`.
+
+### Corrigido
+
+- **Cames explicadas:** L06 passa a «escrevia com cames: discos que guiavam a pena» e S08 diz «cames: discos com saliências que guiam a pena · um programa gravado em metal». Nenhuma afirmação de que Jaquet-Droz inventou o computador (`research/03_automatos.md`).
+- **Retrato único:** S19 usa `sadi_carnot.jpg` uma única vez, com crop integral `(0.02, 0.00, 0.98, 1.00)`; S20 deixa de usar a imagem (sépia/frio duplicado e cabelo cortado) e passa a cartão «Qual é o limite? / não o melhor motor — o teto de todas as máquinas».
+- **Redundância:** L17–L20 reformuladas; a paráfrase da citação de Carnot desaparece (a tradução original fica só em L16 e no fac-símile). L29–L31 simplificadas; «dissipação» apenas no cartão S34. L31 encurtada para caber no intervalo — o ano 1852 permanece no ecrã. L33–L35 passam a ser exactamente as três linhas do cartão de recap.
+- **Fecho:** S43 mostra «Falta o Carnot / da máquina que pensa.» com subtítulo em itálico a 34 px («Um modelo que revela os limites e o potencial do pensamento — humano e artificial — e o que os distingue.»). A fala longa não cabia no último intervalo; a definição ficou no cartão.
+- **Voz neural:** corrigido o bug em `generate_rows` que sobrescrevia o texto novo do guião com o texto antigo do `timing.json`; o texto passa sempre de `parse_guide()`. `slot_seconds` usa `TOTAL - start - 0.30` na última frase. Sem `TTS_TEXT` especial em L30.
+- **Legendas:** `render.py` aceita `--timing CAMINHO` (por omissão `build/audio/timing.json`); o vídeo entregue usa `build/audio/timing_neural.json`. L31 voltou a ter legenda.
+
+### Adicionado
+
+- Nota de contribuição curta e factual para todos os personagens (S06, S07, S08, S09, S10, S11, S16, S19, S23, S24, S26, S27, S28, S35).
+- Dez verificações novas de congruência (retrato único, crop, cartão S20, cames, notas, subtítulo do fecho, ausência de paráfrases, recap igual à narração).
+
+---
+
 ## v3.0 — 2026-11-26 — Refazimento: assets de fonte primária e composição
 
 **Estado:** refazimento pedido pelo realizador após a tag `v2`. Os 44 planos, os tempos, `OFFSET = 3`, `TOTAL = 298`, `NO_SUB`, `SPEC_LINES` e as citações mantêm-se; `build/check_congruence.py` tem agora 92 verificações, todas OK. Voz inalterada. Render final com VAAPI (`--hw`, QP 25): 298,0 s, 1080p25, 62 MB, −15,9 LUFS / −2,4 dBTP; folhas de contacto de 30 s revistas. Os ficheiros anteriores ficam em `build/video_archive/` (local, não versionado).

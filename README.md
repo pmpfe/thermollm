@@ -1,4 +1,4 @@
-# TermoLLM — *Falta o Carnot desta máquina*
+# TermoLLM — *Falta o Carnot da máquina que pensa*
 
 Vídeo-ensaio de 4:58 em português europeu, para a **Inércia 2026** (tema: TEMPO) e para a UC **Termodinâmica e Teoria Cinética** (FCUL/LEBB).
 
@@ -6,7 +6,7 @@ Vídeo-ensaio de 4:58 em português europeu, para a **Inércia 2026** (tema: TEM
 
 ## Estado
 
-**Refazimento v3 (26 nov. 2026) — renderizado e revisto.** Guião de 317 palavras, montagem de 44 planos, 4:58 a 1080p25, áudio estéreo a −16 LUFS, 62 MB. Nove assets foram substituídos por fontes primárias e a composição foi revista; `build/check_congruence.py` tem 92 verificações, todas OK. O vídeo em `deliver/inercia/termollm_1080p25.mp4` usa a voz principal `pt-PT-RaquelNeural` (edge-tts); a reserva rule-based com espeak-ng está em `build/animatic_v03_espeak.mp4`. **Os termos da voz neural e a conformidade com a regra «sem genAI» da Mostra Wild precisam de confirmação — ver `QA.md`.**
+**v4 (26 nov. 2026) — clareza e redundância.** Guião de 319 palavras, montagem de 44 planos, 4:58 a 1080p25, H.264/AAC estéreo (61,3 MiB, −15,9 LUFS / −1,7 dBTP). A voz neural continua a ser a principal (`pt-PT-RaquelNeural`, edge-tts 7.3.1; 174,7 s de fala, sem sobreposições); a reserva rule-based com espeak-ng tem 176,1 s. `build/check_congruence.py` tem 101 verificações, todas OK. Cames explicadas, retrato de Sadi uma única vez, sem imagens repetidas, notas de contribuição para cada personagem e fecho da «máquina que pensa» definido no ecrã. **Os termos da voz neural e a conformidade com a regra «sem genAI» da Mostra Wild precisam de confirmação — ver `QA.md`.**
 
 ## Estrutura
 
@@ -37,29 +37,40 @@ deliver/
 
 ## Verificação rápida
 
-- Abrir `QA.md` (secção «v3 — assets e composição») e `research/00_metodo.md`.
+- Abrir `QA.md` (secções «v4 — clareza e redundância» e «v3 — assets e composição») e `research/00_metodo.md`.
 - Ver `research/asset_upgrade_v3.md` para os 9 assets substituídos, fontes, licenças e riscos de crop.
 - Ver `assets/ATTRIBUTION.csv` para todas as licenças.
 - As citações originais estão em `research/02_documentos.md`, com tradução PT-PT nossa.
-- Correr `python3 build/check_congruence.py` (92 verificações, 0 falhas).
+- Correr `python3 build/check_congruence.py` (101 verificações, 0 falhas).
 
-## Comando de render
+## Comandos de render e voz
 
 ```bash
-python3 build/render.py
+python3 build/audio.py --force                 # actualiza timing.json e a voz rule-based
+python3 build/voice_neural.py --force          # edge-tts RaquelNeural (voz principal)
+python3 build/check_congruence.py
+python3 build/render.py --no-audio --hw --crf 25 \
+    --timing build/audio/timing_neural.json \
+    --out build/animatic_v04_silent.mp4
+ffmpeg -y -i build/animatic_v04_silent.mp4 -i build/audio/final_neural.wav \
+    -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest \
+    deliver/inercia/termollm_1080p25.mp4
 ```
 
-Saída: `build/animatic_v04.mp4` (1920×1080, 25 fps, 4:58, H.264/AAC). O comando chama `build/audio.py` e só regenera a voz se as definições mudarem; depois compõe os 7450 quadros e codifica com ffmpeg.
+Saída: 1920×1080, 25 fps, 4:58, H.264/AAC. Sem `--timing`, `render.py` lê
+`build/audio/timing.json` (voz rule-based) — comportamento por omissão inalterado.
+Se VAAPI não estiver disponível, usar `--preset veryfast --crf 25`.
 
 Testes rápidos:
 
 ```bash
 python3 build/render.py --seconds 12 --no-audio
-python3 build/render.py --stills 4.5,15,52,105,194,230,272
+python3 build/render.py --stills 34.5,116.5,123.5,250.5,296.5 --no-audio \
+    --timing build/audio/timing_neural.json
 ```
 
 ## Nota de conformidade
 
 A Inércia 2026 não permite genAI fora da Mostra de genAI. Decisão original (CHECKPOINT 1): **Mostra Wild**, narração com espeak-ng (síntese de formantes por regras). Em v0.5, a pedido do realizador, a variante principal passou a usar `pt-PT-RaquelNeural` (edge-tts) por soar menos robótica; a variante rule-based continua disponível. **Termos de uso e conformidade não confirmados:** ver `QA.md` antes de submeter. Licença do vídeo: **CC BY-SA 4.0** (por causa da fotografia CC BY-SA do Escritor de Jaquet-Droz). Ver `research/06_inercia.md`.
 
-O áudio é estéreo, normalizado a −16 LUFS e −1,5 dBTP; a narração é deliberadamente esparsa (176,1 s de fala em 298 s na variante neural; 176,6 s na variante espeak-ng), com pausas preenchidas por um leito sintético determinístico.
+O áudio é estéreo, normalizado a −16 LUFS e −1,5 dBTP; a narração é deliberadamente esparsa (174,7 s de fala em 298 s na variante neural; 176,1 s na variante espeak-ng), com pausas preenchidas por um leito sintético determinístico.

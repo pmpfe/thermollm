@@ -7,11 +7,11 @@ LICENÇA: CC BY-SA 4.0 (indicada aqui, como permite o regulamento)
 
 FERRAMENTAS E IA
 - Imagem e animação: Python 3, Pillow, NumPy, ffmpeg; desenho programático, sem modelos generativos.
-- Narração (variante principal entregue): edge-tts 7.3.1, voz pt-PT-RaquelNeural, taxa adaptada por frase ao intervalo do guião (`build/voice_neural.py`).
+- Narração (variante principal entregue): edge-tts 7.3.1, voz pt-PT-RaquelNeural, taxa adaptada por frase ao intervalo do guião (`build/voice_neural.py`); 319 palavras, 174,7 s de fala em 298 s, sem sobreposições.
 - Narração (variante rule-based, sem modelos generativos): espeak-ng 1.52, voz pt (`-s 128 -p 44 -g 1`), regenerável com `build/audio.py`.
 - Tratamento de voz: EQ, compressão suave e reverberação por convolução com uma resposta ao impulso sintética.
 - Som ambiente: síntese aditiva (somas de senos e ruído determinístico), gerada por código.
-- Mistura: estéreo, 48 kHz, −16 LUFS, pico verdadeiro ≤ −1,5 dBTP.
+- Mistura: estéreo, 48 kHz, −16 LUFS (medido: −15,9 LUFS), pico verdadeiro −1,7 dBTP; vídeo H.264 1080p25 / AAC 192 kb/s, 4:58.
 - Nenhuma imagem foi gerada por IA. Os termos de uso da voz neural e a sua compatibilidade com a regra «sem genAI» da Mostra Wild não estão confirmados; em caso de dúvida, submeter a variante espeak-ng (ver QA.md).
 
 ORIGINALIDADE
