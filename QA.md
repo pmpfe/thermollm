@@ -1,0 +1,85 @@
+# QA — Afirmações factuais, fontes e estado
+
+**Última actualização:** 26 nov. 2026.
+**Legenda:** ✅ CONFIRMADO · ⚠️ CONFIRMADO COM NUANCE · ❓ NÃO CONFIRMADO · 💭 INTERPRETAÇÃO/ESPECULAÇÃO
+
+| # | Afirmação | Onde aparece | Fonte | Estado |
+|---:|---|---|---|---|
+| 1 | Lazare Carnot viveu 1753–1823 | ficha / ecrã | Wikidata Q310767; Wikipedia EN | ✅ |
+| 2 | Sadi Carnot viveu 1796–1832 | ficha / ecrã | Wikidata Q181685; Wikipedia EN | ✅ |
+| 3 | Clapeyron viveu 1799–1864 | ficha / ecrã | Wikidata Q313551 | ✅ |
+| 4 | Watt viveu 1736–1819 | ficha / ecrã | Wikidata Q9041 | ✅ |
+| 5 | Joule viveu 1818–1889 | ficha / ecrã | Wikidata Q8962 | ✅ |
+| 6 | Kelvin viveu 1824–1907 | ficha / ecrã | Wikipedia EN; Britannica | ⚠️ Wikidata indica 1825 (erro); usamos 1824 |
+| 7 | Clausius viveu 1822–1888 | ficha / ecrã | Wikidata Q30693 | ✅ |
+| 8 | Boltzmann viveu 1844–1906 | ficha / ecrã | Wikidata Q84296 | ✅ |
+| 9 | Sadi Carnot publicou as *Réflexions* em Junho de 1824, Paris, Bachelier | cena 2–3 | fac-símile IA; Wikipedia EN | ✅ |
+| 10 | A frase da p. 38 diz «La puissance motrice de la chaleur est indépendante des agens mis en œuvre…» | cena 3 | fac-símile, p. 38 | ✅ |
+| 11 | O resultado de Carnot não depende do material nem do engenho, só das temperaturas | cena 3 / teaser | fac-símile p. 38; Britannica “Sadi Carnot” | ✅ |
+| 12 | A teoria do calórico estava errada, mas o resultado abstracto sobreviveu | cena 3 | Britannica; Wolfram 2023 | ✅ |
+| 13 | Clapeyron publicou o memoir em 1834, *Journal de l’École Polytechnique*, pp. 153–190 | cena 3 | Wikipedia EN; bibliografia | ✅ |
+| 14 | A Fig. 1 de Clapeyron representa o ciclo como área fechada P–V | cena 3 | fac-símile da trad. de 1837, p. 350 | ✅ (figura de 1837) |
+| 15 | Clausius introduziu a palavra “entropia” em 1865 | cena 4 | Wikipedia EN; artigo de 1865 | ✅ |
+| 16 | A frase final de Clausius (1865, p. 400) é «Die Energie der Welt ist constant. Die Entropie der Welt strebt einem Maximum zu.» | cena 4 | fac-símile, p. 400 | ✅ |
+| 17 | Thomson publicou “On a Universal Tendency…” em 1852, *Phil. Mag.* 4, 304–306 | cena 5 | fac-símile p. 304; DOI 10.1080/14786445208647126 | ✅ |
+| 18 | A segunda lei implica uma “dissipação” da energia mecânica e um possível fim térmico do universo | cena 5 | Thomson 1852; Wolfram 2023 | ✅ (extrapolação cosmológica) |
+| 19 | Boltzmann deu uma interpretação estatística da entropia em 1877 | cena 5 | Wikipedia EN; Boltzmann 1877 | ✅ |
+| 20 | A lápide de Boltzmann tem S = k log W; a notação com k foi consagrada por Planck | cena 5 | Wikipedia EN | ⚠️ nuance: não é a notação original de Boltzmann |
+| 21 | O universo tem ~13,8 mil milhões de anos | abertura | Planck Collaboration (2018/2020), A&A 641, A6 | ✅ |
+| 22 | A Revolução Francesa começa em 1789 | abertura | conhecimento histórico básico | ✅ |
+| 23 | Vaucanson apresentou o pato digeridor c. 1739 | cena 1 | Britannica; Wikipedia EN | ⚠️ construção em 1738, apresentação em 1739 |
+| 24 | Os autómatos de Jaquet-Droz foram construídos entre 1768 e 1774 | cena 1 | Wikipedia EN | ✅ |
+| 25 | La Mettrie publicou *L’Homme machine* em 1747 | cena 1 | Wikipedia EN | ⚠️ algumas fontes indicam 1748; usar “1747” com nota |
+| 26 | Paley publicou *Natural Theology* em 1802, com a analogia do relojoeiro | cena 1 | Wikipedia EN; Britannica | ✅ |
+| 27 | Landauer (1961): apagar um bit dissipa pelo menos kT ln 2 | teaser | DOI 10.1147/rd.53.0183 | ✅ |
+| 28 | A 300 K, esse limite é ≈ 2,9×10^-21 J por bit | teaser / rodapé | cálculo: k_B·T·ln2 | ✅ (cálculo nosso) |
+| 29 | Wheeler propôs “it from bit” em 1990 | teaser | Wheeler 1990, in Zurek (ed.) | ✅ |
+| 30 | Shannon (1948) e Jaynes (1957) ligam entropia e informação | teaser | DOI 10.1002/j.1538-7305.1948.tb01338.x; DOI 10.1103/physrev.106.620 | ✅ |
+| 31 | Vopson propôs a “segunda lei da infodinâmica” em 2022–2023 | teaser | DOI 10.1063/5.0100358; DOI 10.1063/5.0173278 | ✅ (publicado) |
+| 32 | Essa “lei” não é consenso; há críticas/reformulações publicadas | teaser | Crecraft, *Entropy* 27 (2025), 22, DOI 10.3390/e27010022 | ✅ (estatuto de hipótese) |
+| 33 | A Inércia 2026 decorre de 4 a 6 de dezembro, em Almada | produção | https://2026.inercia.pt/pt/ | ✅ |
+| 34 | A Mostra Wild aceita vídeos até 5 minutos | produção | https://2026.inercia.pt/pt/participate/ | ✅ |
+| 35 | A Inércia 2026 não permite genAI fora da Mostra de genAI | produção | idem | ✅ (conflito com TTS — ver 06) |
+| 36 | O tema da Inércia 2026 é TEMPO | produção | https://2026.inercia.pt/pt/ | ✅ |
+
+## Afirmações que NÃO devem ser usadas
+
+| Afirmação | Porquê | Alternativa |
+|---|---|---|
+| «Carnot descobriu a segunda lei» | Anacronismo: ele não a formulou como lei; introduziu o argumento e o limite. | «Carnot chegou ao limite que mais tarde seria lido como segunda lei.» |
+| «Boltzmann escreveu S = k log W» | A notação é de Planck; a lápide é posterior. | «A lápide de Boltzmann tem S = k log W.» |
+| «A entropia é desordem» | Analogia, não definição. | «A entropia mede a dispersão de energia / o número de microestados.» |
+| «Landauer prova que o cérebro gasta kT ln2 por pensamento» | Landauer aplica-se a operações lógicas irreversíveis, não a cérebros. | «Apagar um bit tem um custo mínimo teórico.» |
+| «Vopson descobriu uma nova lei da física» | Hipótese contestada. | «Vopson propôs, em 2022–2023, uma hipótese contestada.» |
+| «A morte térmica é um facto observado» | Extrapolação cosmológica. | «Se o universo for um sistema isolado, caminha para um equilíbrio térmico.» |
+| «O pato de Vaucanson digeria de verdade» | Tinha um compartimento escondido. | «Parecia digerir; o mecanismo era teatro.» |
+| «Jaquet-Droz inventou o computador» | Analogia, não filiação técnica. | «O Escritor usa cames como programa; é um antepassado conceptual, não técnico.» |
+
+## Datas divergentes (registo)
+
+| Pessoa | Divergência | Decisão |
+|---|---|---|
+| Kelvin | Wikidata 1825 vs. Wikipedia/Britannica 1824 | 1824 |
+| La Mettrie | 23 nov. vs. 25 dez. vs. 12 dez. 1709 | usar só 1709–1751 no ecrã |
+| Paley | 14 jul. 1743 (Wikidata) vs. “julho de 1743” | usar 1743–1805 |
+| L. Carnot, *Essai* | 1783 vs. 1784 | usar o fac-símile de 1803; mencionar 1783 com nota |
+| Clapeyron, retrato | autor/data desconhecidos | usar em pequeno; marcar [NÃO CONFIRMADO] |
+
+## Decisões de produção (CHECKPOINT 1 e 2)
+
+| Item | Decisão | Verificação |
+|---|---|---|
+| Categoria Inércia | Mostra Wild, sem genAI | `research/06_inercia.md` |
+| Narração | espeak-ng `pt`, formantes por regras; nenhum modelo generativo | `script/voice_samples/README.md` |
+| Vozes neurais | apenas comparação, não usadas | `script/voice_samples/` |
+| Licença | CC BY-SA 4.0 | `deliver/inercia/info.txt` |
+| Fig. 1 Clapeyron | tradução de 1837, declarada no ecrã | `QA.md` 14 + rodapé no vídeo |
+| Recorte Carnot | 13 palavras no ecrã (`crop` em `config.yaml`) | rampa de fac-símile |
+| Logótipo UC | nenhum; retirado também o placeholder | `script/GUIAO.md` |
+
+## Verificações pendentes
+
+- Assinatura de Joule e de Clapeyron: não localizadas. **Não inventar.**
+- Fac-símile francês de 1834 do diagrama de Clapeyron: não localizado. **Usar a trad. de 1837, declarada.**
+- Logótipo oficial da UC/FCUL: não usar sem autorização. **Propor marca tipográfica.**
+- Voz: decidir A/B/C (ver `research/06_inercia.md`).

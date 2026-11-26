@@ -1,0 +1,32 @@
+TÍTULO: A Seta do Tempo — notas sobre o limite das máquinas
+AUTOR: [A PREENCHER PELO REALIZADOR]
+CATEGORIA: Mostra Wild — vídeo (máx. 5 minutos)
+DURAÇÃO: 4:54 (1080p, 25 fps)
+TEMA: TEMPO
+LICENÇA: CC BY-SA 4.0 (indicada aqui, como permite o regulamento)
+
+FERRAMENTAS E IA
+- Imagem e animação: Python 3, Pillow, NumPy, ffmpeg; desenho programático, sem modelos generativos.
+- Narração: espeak-ng 1.x, voz pt, síntese de formantes baseada em regras. NÃO foi usado nenhum modelo de aprendizagem profunda para áudio, imagem ou texto.
+- Som ambiente: síntese aditiva (somas de senos e ruído determinístico), gerada por código.
+- Nenhuma imagem foi gerada por IA. As vozes neurais testadas (Piper, edge-tts) serviram apenas de comparação e NÃO entram no vídeo.
+
+ORIGINALIDADE
+Obra inédita, não publicada anteriormente. Reutilização de gravuras e fac-símiles de domínio público, devidamente creditados; a fotografia do Escritor de Jaquet-Droz é CC BY-SA 4.0 e a licença share-alike é cumprida.
+
+BIBLIOGRAFIA (fontes primárias e de verificação)
+- S. Carnot, Réflexions sur la puissance motrice du feu, 1824, p. 38.
+- L. Carnot, Principes fondamentaux de l'équilibre et du mouvement, 1803.
+- É. Clapeyron,Memoire sur la puissance motrice de la chaleur, 1834; figura da edição inglesa de 1837, p. 350 (declarada no ecrã).
+- W. Thomson, On a Universal Tendency in Nature to the Dissipation of Mechanical Energy, Philosophical Magazine, 4 (1852), pp. 304–306.
+- R. Clausius, Über die von der mechanischen Wärmetheorie zu erwartenden Fortschritte, 1865, p. 400.
+- J. Joule, On the Mechanical Equivalent of Heat (1840s).
+- L. Boltzmann, contribuições estatísticas (1877); lápide com S = k log W (notação de Planck).
+- R. Landauer, Irreversibility and Heat Generation in the Computing Process, IBM J. Res. Dev. 5 (1961), 183–191.
+- C. Shannon, A Mathematical Theory of Communication, 1948; E. Jaynes, Information Theory and Statistical Mechanics, 1957; J. Wheeler, it from bit, 1990.
+- M. Vopson, proposta de "segunda lei da infodinâmica" (2022–2023) — HIPÓTESE CONTESTADA; ver Crecraft, Entropy 27 (2025), 22, DOI 10.3390/e27010022.
+- Stephen Wolfram, How Did We Get Here? The Tangled History of the Second Law of Thermodynamics (2023) — inspiração estrutural; nenhum texto ou imagem copiados.
+
+Afirmações, fontes e estados em QA.md. Atribuição completa de todos os ficheiros em assets/ATTRIBUTION.csv.
+
+Marcadores de facto/especulação: texto normal = facto verificado; itálico + losango ◇ = interpretação ou especulação. Todas as especulações estão assinaladas também no guião (script/GUIAO.md).

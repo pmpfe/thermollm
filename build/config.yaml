@@ -1,0 +1,83 @@
+# Configuração do animático v0 — A Seta do Tempo
+# Um comando: python3 build/render.py --config build/config.yaml
+
+video:
+  width: 1920
+  height: 1080
+  fps: 25
+  duration: 294.0        # 4:54
+  output: build/animatic_v0.mp4
+  crf: 20
+  preset: veryfast
+
+palette:
+  paper: "#EDE3CF"
+  sepia: "#6B4A2F"
+  ink: "#241C14"
+  accent: "#9C3B2E"
+
+fonts:
+  serif: /usr/share/fonts/liberation/LiberationSerif-Regular.ttf
+  italic: /usr/share/fonts/liberation/LiberationSerif-Italic.ttf
+  small: /usr/share/fonts/TTF/DejaVuSerifCondensed.ttf
+
+audio:
+  narration: build/audio/narration_preview.wav
+  ambient: build/audio/ambient.wav
+  mixed: build/audio/mixed.wav
+  target_lufs: -14
+
+assets:
+  raw: assets/raw
+  derived: assets/derived
+
+shots:
+  - {id: S01, start: 0.0,  end: 4.0,  kind: image, asset: cmb.jpg,               caption: "O universo tem ~13,8 × 10⁹ anos", foot: "NASA / WMAP · domínio público"}
+  - {id: S02, start: 4.0,  end: 7.0,  kind: image, asset: deepfield.jpg,         foot: "NASA / ESA · domínio público"}
+  - {id: S03, start: 7.0,  end: 8.5,  kind: image, asset: solar.jpg,             foot: "NASA · domínio público"}
+  - {id: S04, start: 8.5,  end: 10.0, kind: clock, asset: earth.jpg,             caption: "1789"}
+  - {id: S05, start: 10.0, end: 12.5, kind: image, asset: guillotine.jpg,        caption: "Paris, 1789"}
+  - {id: S06, start: 12.5, end: 15.0, kind: image, asset: ship.jpg}
+
+  - {id: S07, start: 15.0, end: 19.0, kind: image, asset: vaucanson_toys.jpg}
+  - {id: S08, start: 19.0, end: 22.0, kind: image, asset: vaucanson_duck2.jpg,   caption: "O pato parecia digerir"}
+  - {id: S09, start: 22.0, end: 30.0, kind: image, asset: jaquetdroz_writer.jpg, foot: "Jaquet-Droz, c. 1770 · CC BY-SA 4.0"}
+  - {id: S10, start: 30.0, end: 34.0, kind: image, asset: lamettrie.jpg,         caption: "L’Homme machine · 1747"}
+  - {id: S11, start: 34.0, end: 39.0, kind: image, asset: paley.jpg,             caption: "O relojoeiro · 1802"}
+  - {id: S12, start: 39.0, end: 45.0, kind: image, asset: lazare_carnot.jpg,     caption: "Lazare Carnot · 1753–1823", foot: "talvez… · inferência", spec: true, signature: sig_lazare.png, facsimile: lcarnot_1803_title.png}
+
+  - {id: S13, start: 45.0, end: 53.0, kind: image, asset: jaquetdroz_writer.jpg, foot: "CC BY-SA 4.0"}
+  - {id: S14, start: 53.0, end: 65.0, kind: title, caption: "Se uma máquina imita a vida,\no que é a vida?", spec: true}
+  - {id: S15, start: 65.0, end: 73.0, kind: image, asset: watt_painting.jpg}
+  - {id: S16, start: 73.0, end: 79.0, kind: image, asset: watt.jpg, caption: "James Watt · 1736–1819", signature: sig_watt.png}
+  - {id: S17, start: 79.0, end: 85.0, kind: facsimile, asset: carnot_1824_title.png, foot: "S. Carnot, Réflexions, 1824"}
+  - {id: S18, start: 85.0, end: 100.0, kind: facsimile, asset: carnot_1824_p38_quote.png, crop: [0.12, 0.24, 0.96, 0.52], caption: "«A potência motriz do calor é independente dos meios usados».", foot: "trad. própria · p. 38 · 13 palavras"}
+  - {id: S19, start: 100.0, end: 111.0, kind: facsimile, asset: carnot_1824_p38_quote.png, crop: [0.12, 0.24, 0.96, 0.52], foot: "p. 38"}
+  - {id: S20, start: 111.0, end: 118.0, kind: image, asset: sadi_carnot.jpg, caption: "Sadi Carnot · 1796–1832", signature: sig_sadi.png}
+  - {id: S21, start: 118.0, end: 124.0, kind: image, asset: sadi_carnot.jpg, caption: "Qual é o limite de qualquer motor?"}
+  - {id: S22, start: 124.0, end: 131.0, kind: bars}
+  - {id: S23, start: 131.0, end: 138.0, kind: facsimile, asset: clapeyron_1837_fig1.png, foot: "Clapeyron, Fig. 1 · ed. inglesa, 1837"}
+  - {id: S24, start: 138.0, end: 145.0, kind: curve}
+  - {id: S25, start: 145.0, end: 151.0, kind: image, asset: clapeyron.png, caption: "Émile Clapeyron · 1799–1864", foot: "retrato: autor/data não confirmados"}
+  - {id: S26, start: 151.0, end: 166.0, kind: curve, caption: "A forma, não o mecanismo", spec: true}
+
+  - {id: S27, start: 166.0, end: 173.0, kind: image, asset: joule2.jpg, caption: "James Joule · 1818–1889"}
+  - {id: S28, start: 173.0, end: 178.0, kind: image, asset: kelvin2.jpg, caption: "William Thomson · 1824–1907", signature: sig_kelvin.png}
+  - {id: S29, start: 178.0, end: 187.0, kind: image, asset: clausius.jpg, caption: "Rudolf Clausius · 1822–1888", signature: sig_clausius.png}
+  - {id: S30, start: 187.0, end: 196.0, kind: facsimile, asset: clausius_quote.png, caption: "«A energia do mundo é constante. A entropia do mundo tende para um máximo».", foot: "1865, p. 400 · trad. própria"}
+  - {id: S31, start: 196.0, end: 211.0, kind: title, caption: "Uma lei com um sentido: o do tempo", spec: true}
+
+  - {id: S32, start: 211.0, end: 217.0, kind: particles, caption: "a mistura não se desfaz"}
+  - {id: S33, start: 217.0, end: 224.0, kind: image, asset: deepfield.jpg}
+  - {id: S34, start: 224.0, end: 231.0, kind: image, asset: cmb.jpg, foot: "Fóssil observável, não fotografia do Big Bang"}
+  - {id: S35, start: 231.0, end: 236.0, kind: facsimile, asset: thomson_1852_p304.png, foot: "Thomson, 1852, p. 304"}
+  - {id: S36, start: 236.0, end: 250.0, kind: image, asset: boltzmann4.jpg, caption: "S = k log W", foot: "notação de Planck · trad. própria"}
+
+  - {id: S37, start: 250.0, end: 253.0, kind: title, caption: "Nenhuma máquina real devolve tudo."}
+  - {id: S38, start: 253.0, end: 259.0, kind: title, caption: "O limite não escolhe material nem engenho."}
+  - {id: S39, start: 259.0, end: 266.0, kind: title, caption: "Nasceu de olhar máquinas,\nnão de adivinhar o calor."}
+  - {id: S40, start: 266.0, end: 272.0, kind: title, caption: "Que perdas tem uma máquina que pensa?", foot: "Landauer 1961", spec: true}
+  - {id: S41, start: 272.0, end: 278.0, kind: title, caption: "Há um limite para o silício\ne para o neurónio?", spec: true}
+  - {id: S42, start: 278.0, end: 284.0, kind: title, caption: "E se informação e física fossem o mesmo?", foot: "Shannon 1948 · Jaynes 1957 · Wheeler 1990 · Vopson 2022–23, contestado", spec: true}
+  - {id: S43, start: 284.0, end: 291.0, kind: title, caption: "Talvez o universo, ao construir-se,\nseja o modo de se conhecer.", spec: true}
+  - {id: S44, start: 291.0, end: 294.0, kind: title, caption: "Falta o Carnot desta máquina.", spec: true}
