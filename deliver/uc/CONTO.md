@@ -4,7 +4,7 @@
 
 ## 1. Antes da teoria, as máquinas
 
-No século XVIII, autómatos de engrenagens imitavam gestos humanos: o pato de Vaucanson parecia digerir, o Escritor de Jaquet-Droz traçava letras com cames. La Mettrie publicou *L’Homme machine* em 1747; Paley respondeu, em 1802, com a analogia do relojoeiro. A máquina era um espelho do homem e da ideia de Deus. Lazare Carnot — engenheiro, matemático e revolucionário — escreveu sobre máquinas em 1803. É legítimo perguntar, como hipótese e não como citação, se ele terá levado a mesma pergunta ao motor de vapor.
+No século XVIII, autómatos de engrenagens imitavam gestos humanos: o pato de Vaucanson parecia digerir, o Escritor de Jaquet-Droz escrevia com cames — discos com saliências que guiavam a pena, um programa gravado em metal. La Mettrie publicou *L’Homme machine* em 1747; Paley respondeu, em 1802, com a analogia do relojoeiro. A máquina era um espelho do homem e da ideia de Deus. Lazare Carnot — engenheiro, matemático e revolucionário — escreveu sobre máquinas em 1803. É legítimo perguntar, como hipótese e não como citação, se ele terá levado a mesma pergunta ao motor de vapor.
 
 ## 2. A pergunta de Sadi Carnot
 
@@ -22,6 +22,8 @@ Se o limite vale para uma máquina, vale para tudo o que muda: para as estrelas 
 
 O vídeo fecha em aberto, com três perguntas e um marcador visual de especulação. Que perdas inevitáveis terá uma máquina que pensa? Há um limite válido para neurónios e silício? E se informação e física forem a mesma coisa vista de dois lados? Landauer mostrou, em 1961, que apagar um bit tem um custo energético mínimo; Shannon e Jaynes ligaram entropia e informação; Wheeler cunhou «it from bit». A chamada «segunda lei da infodinâmica», proposta por Vopson em 2022–2023, é uma hipótese contestada — citada como tal, nunca como consenso.
 
-**Para discussão na aula:** por que motivo um resultado obtido a partir de uma teoria errada sobre o calor pôde sobreviver? Que é que a resposta de Carnot descreve: o mecanismo ou a estrutura?
+O fecho — «Falta o Carnot da máquina que pensa» — pede o equivalente de Sadi para o pensamento: alguém que formule um modelo abstracto capaz de revelar os limites e a potência do pensar, humano e artificial, e em que diferem. Não é uma resposta: é uma pergunta em aberto, como convém a um teaser.
+
+**Para discussão na aula:** por que motivo um resultado obtido a partir de uma teoria errada sobre o calor pôde sobreviver? Que é que a resposta de Carnot descreve: o mecanismo ou a estrutura? O que seria, hoje, um «Carnot das máquinas que pensam»?
 
 *Fontes completas e estados de verificação em `QA.md`. Traduções portuguesas próprias dos originais-em-domínio-público citados.*
