@@ -1,6 +1,6 @@
 # QA — Afirmações factuais, fontes e estado
 
-**Última actualização:** 26 nov. 2026 (v4).
+**Última actualização:** 26 nov. 2026 (v5).
 **Legenda:** ✅ CONFIRMADO · ⚠️ CONFIRMADO COM NUANCE · ❓ NÃO CONFIRMADO · 💭 INTERPRETAÇÃO/ESPECULAÇÃO
 
 | # | Afirmação | Onde aparece | Fonte | Estado |
@@ -137,6 +137,42 @@ Pedido do realizador: voz neural mantida, retrato do Carnot sem crop, sem imagen
 | Síntese neural | edge-tts 7.3.1 (actualizado a partir de 7.2.8 após erro 403 no handshake); algumas tentativas `NoAudioReceived` transitórias, todas as 40 frases sintetizadas com sucesso. | `build/voice_neural.py`; `timing_neural.json` | ✅ |
 
 **Ressalva v4 mantida:** a voz entregue é a neural, como pedido pelo realizador; os termos edge-tts/Azure e a regra «sem genAI» da Mostra Wild **não estão confirmados**. Em caso de dúvida, submeter a variante espeak-ng.
+
+## v5 — fontes primárias e legibilidade
+
+Pedido do realizador: retirar traços sobre letras, acrescentar citações primárias a todos os autores, tornar clara a frase sobre Lazare, recuperar a folha de rosto de 1803 inteira e reformular o recap em termos de limites e possibilidades das transformações (com o paralelo para informação/ideias).
+
+### Fontes primárias acrescentadas
+
+Todas as digitalizações são de obras em domínio público no Internet Archive; os recortes e as páginas integrais estão em `assets/derived/` e `assets/raw/_source_primary/`, com atribuição em `assets/ATTRIBUTION.csv` e declaração PD em `assets/licenses/source_primary_pd.json`. As traduções são próprias e assinaladas no ecrã como «trad. própria». Todos os recortes foram refeitos com margem superior/inferior: nenhuma letra aparece cortada, incluindo a primeira linha do fac-símile de Boltzmann (revisão final em 26 nov. 2026).
+
+| Autor / plano | Obra, scan e página | Passagem usada (original) | Estado |
+|---|---|---|---|
+| Vaucanson — S07 | *An Account of the Mechanism of an Automaton*, 1742 (tradução do mémoire francês de 1738), IA `b30358711`, p. 22 | «I only pretend to imitate the Mechanism of that Action» | ✅ confirma imitação, não digestão real (QA 58) |
+| La Mettrie — S09 | *L’Homme machine*, publicação original 1747; scan de 1748, IA `b33001443`, **p. 7** (a sugestão de p. 3 não corresponde ao scan) | «L’Homme est une Machine si composée…» | ✅ ⚠️ edição de 1748 declarada; ano original 1747 |
+| Paley — S10 | *Natural Theology*, 1802, IA `naturaltheologyo1802pale`, p. 3 | «the watch must have had a maker… an artificer» | ✅ analogia do relojoeiro (QA 26) |
+| Lazare Carnot — S11 | *Principes fondamentaux de l’équilibre et du mouvement*, 1803, IA `principesfondam00carngoog`, folha de rosto + p. 255 | «toutes les fois qu’il y a choc, il y a déperdition de forces vives» | ✅ folha completa e frase incluídas |
+| Joule — S26 | *On the Mechanical Equivalent of Heat*, resumo de 1843, IA `philtrans03581956`, p. 839 | «a constant relation always subsists between the two» | ✅ abstract primary confirmado |
+| Boltzmann — S35 | *Vorlesungen über Gastheorie*, 1896, IA `vorlesungenberg00boltgoog`, p. 115 | «…durch blosse Abzahlung gewonnen» | ✅ contagem de modos; lápide continua assinalada como notação de Planck (QA 20) |
+| Sadi, Clapeyron, Clausius, Thomson | Já em v3/v4: `carnot_1824_p38_quote.png`, `clapeyron_1837_fig1.png`, `clausius_quote.png`, `thomson_1852_p304.png` | ver QA 10, 14, 16, 17 | ✅ mantidos |
+
+**Sem citação primária aplicável:** Jaquet-Droz (o Escritor é um objecto, não um autor de texto) e Watt (a narração fala da prática da oficina, não de uma ideia publicada por ele). Não se inventou passagem nenhuma; a contribuição de ambos continua na nota curta do ecrã e em `research/03_automatos.md` / `research/01_pessoas.md`.
+
+### Decisões e verificações
+
+| Item | O que mudou | Estado |
+|---|---|---|
+| Sobreposições | O filete de `title_card` passou para y=330 (acima do título), deixando «o que é a vida?» intacto em S13 e o subtítulo de S20 livre; a régua de `engrave_page(side="left")` passou de x=158 para x=104, fora das etiquetas de S09/S16/S19/S26/S28. | ✅ nos fotogramas |
+| Lazare | L09 passa a «talvez tenha aplicado a sua mecânica ao vapor» e a nota de S11 a «talvez tenha procurado o limite das máquinas de vapor»; [E] e `◇` mantidos. | ✅ |
+| Capa 1803 | Novo recorte do JP2/PDF nativo do IA, com anotação manuscrita no topo e «quartier S. André-des-Arcs» na base; `crop=(0,0,1,1)` em S11. | ✅ |
+| Recap | L33–L35 e as três linhas de `recap_card` passam a falar de limites/possibilidades e do paralelo com informação e ideias; «medimos o que se perde» eliminado do guião e do renderizador. | ✅ |
+| Pergunta 1 | L36 e S39: «Que limites tem uma máquina que pensa?»; Landauer continua como exemplo concreto de limite. | ✅ |
+| Congruência | `python3 build/check_congruence.py`: 128 verificações, 0 falhas. | ✅ |
+| Guião e voz | 325 palavras (300 + 25; 92,3 % / 7,7 %); voz principal `pt-PT-RaquelNeural`, 40 frases, 176,7 s de fala em 298 s, sem sobreposições; variante espeak-ng com 178,4 s. | ✅ |
+| Render final | 298,0 s, 1920×1080@25, H.264 VAAPI QP 25 / AAC 192 kb/s estéreo 48 kHz, 61,8 MiB, −15,8 LUFS / −1,9 dBTP (ebur128); legendas do `timing_neural.json`. Fotogramas pedidos e adicionais inspeccionados, incluindo o fotograma final codificado em 240,5 s (Boltzmann sem letras cortadas). | ✅ |
+| Termos da voz neural | Continuam por confirmar; a Mostra Wild pode excluí-la. | ❓ |
+
+**Ressalva v5 mantida:** a voz entregue continua a ser a neural, como pedido pelo realizador; os termos edge-tts/Azure e a regra «sem genAI» da Mostra Wild **não estão confirmados**.
 
 ## Verificações pendentes
 

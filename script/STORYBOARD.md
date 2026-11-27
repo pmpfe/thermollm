@@ -1,6 +1,6 @@
-# STORYBOARD v4.0 — A Seta do Tempo
+# STORYBOARD v5.0 — A Seta do Tempo
 
-> **Nota de versão — v4 (26 nov. 2026):** revisão de clareza e redundância pedida pelo realizador. Os 44 planos, os tempos, `OFFSET = 3`, `TOTAL = 298` e os 40 IDs não mudaram. Mudaram 13 falas, as legendas (agora lidas de `build/audio/timing_neural.json` com `--timing`), o retrato de Sadi (um único plano, crop integral), o cartão S20, as três linhas do recap e o fecho com subtítulo explicativo. Ver `QA.md`, secção «v4 — clareza e redundância».
+> **Nota de versão — v5 (26 nov. 2026):** revisão pedida pelo realizador. Os 44 planos, os tempos, `OFFSET = 3`, `TOTAL = 298` e os 40 IDs não mudaram. Mudaram 5 falas; as legendas continuam a vir de `build/audio/timing_neural.json` com `--timing`. Filetes e régua já não cruzam letras; S07/S09/S10/S26 passam a `dossier` (retrato + fac-símile primário), S11 mostra a folha de 1803 inteira e uma frase sobre choques, S35 acrescenta o fac-símile de Boltzmann mantendo a lápide. Ver `QA.md`, secção «v5 — fontes primárias e legibilidade».
 
 1920×1080, 25 fps, **4:58** (298 s). A montagem abre com um cartão de título
 de 3 s; todas as entradas do guião são deslocadas por `OFFSET = 3,0 s`.
@@ -42,7 +42,7 @@ Cada personagem leva uma nota curta e factual, verificada em `QA.md` e em
 | S08 | Jaquet-Droz | cames: discos com saliências que guiam a pena · um programa gravado em metal |
 | S09 | La Mettrie | L’Homme machine (1747): o homem como máquina |
 | S10 | Paley | Natural Theology (1802): a analogia do relojoeiro |
-| S11 | Lazare Carnot | mecânica do equilíbrio e da máquina a vapor (1803) |
+| S11 | Lazare Carnot | talvez tenha procurado o limite das máquinas de vapor |
 | S16 | Watt | aperfeiçoou a máquina a vapor para as fábricas |
 | S19 | Sadi Carnot | formulou o limite do rendimento do calor |
 | S23–S24 | Clapeyron | traduziu o argumento numa curva P–V fechada / deu forma gráfica ao ciclo |
@@ -50,6 +50,25 @@ Cada personagem leva uma nota curta e factual, verificada em `QA.md` e em
 | S27 | Thomson | formulou a dissipação da energia mecânica (1852) |
 | S28 | Clausius | introduziu a palavra entropia em 1865 |
 | S35 | Boltzmann | contou os modos de distribuir a energia (1877) |
+
+## Citações primárias no ecrã
+
+Cada recorte mostra o original, uma tradução própria em itálico e o rodapé com autor, obra, ano e página. Só domínio público; fontes e páginas exactas em `QA.md` (v5) e `assets/ATTRIBUTION.csv`.
+
+| Plano | Recorte | Original / página |
+|---|---|---|
+| S07 | `vaucanson_1742_p22_imitation.png` | Vaucanson, 1742, p. 22 — «I only pretend to imitate the Mechanism…» |
+| S09 | `lamettrie_1748_p7_quote.png` | La Mettrie, scan de 1748 (original de 1747), p. 7 — «L’Homme est une Machine…» |
+| S10 | `paley_1802_p3_watchmaker.png` | Paley, 1802, p. 3 — «the watch must have had a maker…» |
+| S11 | `lcarnot_1803_title.png` + `lcarnot_1803_p255_choc.png` | Carnot, 1803, folha inteira e p. 255 — «choc… déperdition de forces vives» |
+| S18/S21 | `carnot_1824_p38_quote.png` | Sadi Carnot, 1824, p. 38 |
+| S23 | `clapeyron_1837_fig1.png` | Clapeyron, ed. inglesa de 1837, p. 350 |
+| S26 | `joule_1843_p839_equivalent.png` | Joule, 1843, p. 839 — «a constant relation…» |
+| S29 | `clausius_quote.png` | Clausius, 1865, p. 400 |
+| S34 | `thomson_1852_p304.png` | Thomson, 1852, p. 304 |
+| S35 | `boltzmann_1896_p115_wahrscheinlichkeit.png` | Boltzmann, 1896, p. 115 — «durch blosse Abzahlung gewonnen» |
+
+Jaquet-Droz e Watt não publicaram a ideia narrada: não há citação primária aplicável e não se inventou nenhuma.
 
 ## Planos
 
@@ -67,13 +86,13 @@ Cada personagem leva uma nota curta e factual, verificada em `QA.md` e em
 | Plan | Tempo | Imagem | Descrição | Voz |
 |---|---|---|---|---|
 | S06 | 0:19–0:25 | `vaucanson_toys.jpg` | Brinquedos mecânicos de Vaucanson, chapa à direita, pan; nota «imitavam gestos e funções» | L04 |
-| S07 | 0:25–0:30 | `vaucanson_duck2.jpg` | O pato digeridor; nota «o interior era um teatro de engrenagens» | L05 |
+| S07 | 0:25–0:30 | `vaucanson_duck2.jpg` + `derived/vaucanson_1742_p22_imitation.png` | Dossier: interior do pato e citação de 1742 («só pretendo imitar o mecanismo dessa acção»); trad. própria | L05 |
 | S08 | 0:30–0:37 | `jaquetdroz_writer.jpg` | O Escritor de Jaquet-Droz, plano cheio; nota explica as cames (saliências que guiam a pena; programa gravado em metal) | L06 |
-| S09 | 0:37–0:42 | `lamettrie.jpg` | La Mettrie, mezzotinta, chapa à direita | L07 |
-| S10 | 0:42–0:48 | `paley.jpg` | Paley, pintura de George Romney (NPG 3659, PD-Art); crop revisto para a nova proporção | L08 |
-| S11 | 0:48–0:55 | `lazare_carnot.jpg` + `lcarnot_1803_title.png` | Colagem com assinatura; nota «talvez… a mesma pergunta ao vapor», `◇` | L09 [E] |
+| S09 | 0:37–0:42 | `lamettrie.jpg` + `derived/lamettrie_1748_p7_quote.png` | Dossier: retrato e citação de *L’Homme machine* (p. 7 do scan de 1748); trad. própria | L07 |
+| S10 | 0:42–0:48 | `paley.jpg` + `derived/paley_1802_p3_watchmaker.png` | Dossier: retrato de Romney (NPG 3659) e passagem do relojoeiro (p. 3); trad. própria | L08 |
+| S11 | 0:48–0:55 | `lazare_carnot.jpg` + `lcarnot_1803_title.png` + `lcarnot_1803_p255_choc.png` | Colagem com assinatura, folha de 1803 **inteira** e frase sobre choques (p. 255); nota «talvez tenha procurado o limite das máquinas de vapor», `◇` | L09 [E] |
 | S12 | 0:55–0:59 | `jaquetdroz_writer.jpg` | Escritor em desfoque e luz baixa; pergunta em cartão, sem rosto | L10 [E] |
-| S13 | 0:59–1:09 | — | Cartão: «Se uma máquina imita a vida, o que é a vida? / E quem a montou?», `◇` | L11 [E] |
+| S13 | 0:59–1:09 | — | Cartão: «Se uma máquina imita a vida, o que é a vida? / E quem a montou?», `◇`; acento passa para acima do título, sem riscar letras | L11 [E] |
 
 ### II. A experiência — 01:09–01:53
 | Plan | Tempo | Imagem | Descrição | Voz |
@@ -98,7 +117,7 @@ Cada personagem leva uma nota curta e factual, verificada em `QA.md` e em
 ### IV. As leis — 02:49–03:25
 | Plan | Tempo | Imagem | Descrição | Voz |
 |---|---|---|---|---|
-| S26 | 2:49–2:55 | `joule2.jpg` | Joule, «1818–1889», chapa à direita | L24 |
+| S26 | 2:49–2:55 | `joule2.jpg` + `derived/joule_1843_p839_equivalent.png` | Dossier: retrato e resumo de 1843 (p. 839) — «relação constante»; trad. própria | L24 |
 | S27 | 2:55–3:01 | `kelvin2.jpg` + `sig_kelvin.png` | Thomson, «1824–1907», chapa à esquerda | L25 |
 | S28 | 3:01–3:09 | `clausius.jpg` + `sig_clausius.png` | Clausius, «1822–1888», corte seco | L26 |
 | S29 | 3:09–3:19 | `clausius_quote.png` | Original alemão, 1865; duas linhas destacadas; tradução «14 palavras» | L27 |
@@ -111,15 +130,15 @@ Cada personagem leva uma nota curta e factual, verificada em `QA.md` e em
 | S32 | 3:31–3:41 | `deepfield.jpg` | Campo profundo, deriva lenta | L29 |
 | S33 | 3:41–3:47 | `cmb.jpg` | CMB em chapa centrada; nota «imagem observável, não fotografia do Big Bang» | L30 |
 | S34 | 3:47–3:53 | `thomson_1852_p304.png` | Título de 1852 destacado; tradução «dissipação da energia mecânica»; L31 tem legenda própria («tendência universal»), sem repetir o cartão | L31 |
-| S35 | 3:53–4:07 | `boltzmann4.jpg` | Boltzmann, fotografia de 1902 (assinatura na própria imagem; sem assinatura sobreposta); lápide `S = k log W`, nota «notação de Planck» | L32 |
+| S35 | 3:53–4:07 | `boltzmann4.jpg` + `derived/boltzmann_1896_p115_wahrscheinlichkeit.png` | Boltzmann, fotografia de 1902; fac-símile de 1896 (p. 115, «por simples contagem»); lápide `S = k log W`, nota «notação de Planck» | L32 |
 
 ### VI. Teaser — 04:07–04:58
 | Plan | Tempo | Imagem | Descrição | Voz |
 |---|---|---|---|---|
-| S36 | 4:07–4:16 | — | Recapitulação, linha 1: «Medimos o tempo; depois medimos o que se perde.» | L33 |
-| S37 | 4:16–4:22 | — | Recapitulação, linha 2: «O limite era uma ideia, não uma peça.» | L34 |
-| S38 | 4:22–4:29 | — | Recapitulação, linha 3: «A pergunta muda agora de objecto.» | L35 |
-| S39 | 4:29–4:35 | — | Pergunta 1, `◇`; rodapé «Landauer, 1961» | L36 [E] |
+| S36 | 4:07–4:16 | — | Recapitulação, linha 1: «Da máquina a vapor aos limites da matéria.» | L33 |
+| S37 | 4:16–4:22 | — | Recapitulação, linha 2: «A termodinâmica mostra o que é possível — e o que não é.» | L34 |
+| S38 | 4:22–4:29 | — | Recapitulação, linha 3: «O mesmo perguntamos à informação e às ideias.» | L35 |
+| S39 | 4:29–4:35 | — | Pergunta 1: «Que limites tem uma máquina que pensa?», `◇`; rodapé «Landauer, 1961» | L36 [E] |
 | S40 | 4:35–4:41 | — | Pergunta 2, `◇` | L37 [E] |
 | S41 | 4:41–4:47 | — | Pergunta 3, `◇`; rodapé Shannon/Jaynes/Wheeler/Vopson | L38 [E] |
 | S42 | 4:47–4:54 | — | «Talvez o universo, ao construir-se, seja o modo de se conhecer», itálico, `◇` | L39 [E] |

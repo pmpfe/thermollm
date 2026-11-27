@@ -1,5 +1,32 @@
 # CHANGELOG
 
+## v5.0 — 2026-11-26 — Fontes primárias, legibilidade e recap dos limites
+
+**Estado:** revisão pedida pelo realizador após ver o v4. 44 planos, `OFFSET = 3`, `TOTAL = 298`, os 40 IDs e todos os `start` inalterados. Guião com 325 palavras; `build/check_congruence.py`: 128 verificações, 0 falhas. Voz principal mantida: `pt-PT-RaquelNeural` (edge-tts 7.3.1), 40 frases, 176,7 s de fala em 298 s, sem sobreposições; reserva espeak-ng com 178,4 s. Render final com VAAPI (QP 25): 298,0 s, 1920×1080@25, H.264/AAC estéreo 48 kHz a 192 kb/s, 61,8 MiB, −15,8 LUFS / −1,9 dBTP; vídeo re-renderizado e remisturado depois da correcção final dos recortes.
+
+### Corrigido
+
+- **Sobreposições:** o filete de `title_card` passou para y=330, deixando «o que é a vida?» (S13) e o subtítulo de S20 intactos; a régua de `engrave_page(side="left")` passou de x=158 para x=104, fora das etiquetas de S09/S16/S19/S26/S28. Fotogramas de 38, 51, 63, 85, 116,5 e 123,5 s conferidos.
+- **Citações primárias:** novo kind `dossier` (retrato + fac-símile + trad. própria) em S07, S09, S10 e S26; S35 passa a mostrar o fac-símile de Boltzmann sem perder a lápide nem a nota de Planck. S11 acrescenta a frase de Lazare sobre choques (p. 255) e mostra a folha de 1803 inteira.
+- **Lazare:** L09 reformulada como aplicação da sua mecânica ao vapor; a nota do ecrã diz agora «talvez tenha procurado o limite das máquinas de vapor», mantendo [E] e `◇`.
+- **Recap e pergunta:** L33–L35 e `recap_card` passam a «Da máquina a vapor aos limites da matéria. / A termodinâmica mostra o que é possível — e o que não é. / O mesmo perguntamos à informação e às ideias.»; L36/S39 passam a «Que limites tem uma máquina que pensa?». Landauer continua como exemplo concreto de limite.
+- **Load de assets:** `load_asset()` aceita caminhos já prefixados com `derived/` ou `raw/`.
+
+### Adicionado
+
+- Sete recortes de fontes primárias PD do Internet Archive (Vaucanson 1742 p. 22, La Mettrie 1748 p. 7, Paley 1802 p. 3, Lazare Carnot 1803 p. 255, Boltzmann 1896 p. 115, Joule 1843 p. 839 e folha de rosto de 1803 completa), com páginas originais em `assets/raw/_source_primary/` e entradas em `assets/ATTRIBUTION.csv`.
+- Verificações novas de congruência: ausência de «medimos o que se perde», recap exacto, fac-símiles presentes/atribuídos, folha de 1803 e nota sobre o vapor, novos assets licenciados.
+- `CONTO.md` e `CONTO.pdf` (2 páginas) actualizados com as citações e o novo recap.
+- Revisão final dos recortes: todos refeitos com margem nas linhas extremas; em particular o fac-símile de Boltzmann voltou ao scan integral e já não corta o topo de «Dies ist aber zugleich…». Fotogramas de 27,5 / 38 / 45 / 172 / 240,5 s conferidos.
+
+### Decisões e ausências
+
+- Jaquet-Droz e Watt não publicaram a ideia narrada: sem citação primária aplicável, registado em `QA.md`. Não se inventou nada.
+- A sugestão de «p. 3» para La Mettrie não corresponde ao scan de 1748; a passagem confirmada está na p. 7 e é declarada no ecrã.
+- **Termos edge-tts/Azure e conformidade com a Mostra Wild continuam por confirmar** — ver `QA.md`.
+
+---
+
 ## v4.0 — 2026-11-26 — Clareza, redundância e fecho da «máquina que pensa»
 
 **Estado:** revisão pedida pelo realizador. 44 planos, `OFFSET = 3`, `TOTAL = 298`, os 40 IDs e todos os `start` inalterados. Guião com 319 palavras; `build/check_congruence.py`: 101 verificações, 0 falhas. Voz principal mantida: `pt-PT-RaquelNeural` (edge-tts 7.3.1), 174,7 s de fala em 298 s, sem sobreposições; variante rule-based com 176,1 s. Render final com VAAPI (`--hw`, QP 25): 298,0 s, 1920×1080@25, H.264/AAC estéreo 48 kHz a 192 kb/s, 61,3 MiB, −15,9 LUFS / −1,7 dBTP (ebur128). Fotogramas de 34,5 / 116,5 / 123,5 / 250,5 / 296,5 s revistos, além de controlos adicionais. **Termos do serviço e conformidade com a Mostra Wild por confirmar** — ver `QA.md`.

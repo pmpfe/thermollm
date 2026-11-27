@@ -7,12 +7,13 @@ LICENÇA: CC BY-SA 4.0 (indicada aqui, como permite o regulamento)
 
 FERRAMENTAS E IA
 - Imagem e animação: Python 3, Pillow, NumPy, ffmpeg; desenho programático, sem modelos generativos.
-- Narração (variante principal entregue): edge-tts 7.3.1, voz pt-PT-RaquelNeural, taxa adaptada por frase ao intervalo do guião (`build/voice_neural.py`); 319 palavras, 174,7 s de fala em 298 s, sem sobreposições.
+- Narração (variante principal entregue): edge-tts 7.3.1, voz pt-PT-RaquelNeural, taxa adaptada por frase ao intervalo do guião (`build/voice_neural.py`); 325 palavras, 176,7 s de fala em 298 s, sem sobreposições.
 - Narração (variante rule-based, sem modelos generativos): espeak-ng 1.52, voz pt (`-s 128 -p 44 -g 1`), regenerável com `build/audio.py`.
 - Tratamento de voz: EQ, compressão suave e reverberação por convolução com uma resposta ao impulso sintética.
 - Som ambiente: síntese aditiva (somas de senos e ruído determinístico), gerada por código.
-- Mistura: estéreo, 48 kHz, −16 LUFS (medido: −15,9 LUFS), pico verdadeiro −1,7 dBTP; vídeo H.264 1080p25 / AAC 192 kb/s, 4:58.
-- Nenhuma imagem foi gerada por IA. Os termos de uso da voz neural e a sua compatibilidade com a regra «sem genAI» da Mostra Wild não estão confirmados; em caso de dúvida, submeter a variante espeak-ng (ver QA.md).
+- Mistura: estéreo, 48 kHz, −16 LUFS (medido: −15,8 LUFS), pico verdadeiro −1,9 dBTP; vídeo H.264 1080p25 / AAC 192 kb/s, 4:58.
+- Nenhuma imagem foi gerada por IA. Os novos fac-símiles são recortes de digitalizações de domínio público do Internet Archive (Vaucanson 1742, La Mettrie 1748, Paley 1802, Lazare Carnot 1803, Joule 1843, Boltzmann 1896), com original, tradução própria e página no ecrã; ver `assets/ATTRIBUTION.csv` e `QA.md` v5.
+- Os termos de uso da voz neural e a sua compatibilidade com a regra «sem genAI» da Mostra Wild não estão confirmados; em caso de dúvida, submeter a variante espeak-ng (ver QA.md).
 
 ORIGINALIDADE
 Obra inédita, não publicada anteriormente. Reutilização de gravuras e fac-símiles de domínio público, devidamente creditados; a fotografia do Escritor de Jaquet-Droz é CC BY-SA 4.0 e a licença share-alike é cumprida.
@@ -28,6 +29,8 @@ BIBLIOGRAFIA (fontes primárias e de verificação)
 - R. Landauer, Irreversibility and Heat Generation in the Computing Process, IBM J. Res. Dev. 5 (1961), 183–191.
 - C. Shannon, A Mathematical Theory of Communication, 1948; E. Jaynes, Information Theory and Statistical Mechanics, 1957; J. Wheeler, it from bit, 1990.
 - M. Vopson, proposta de "segunda lei da infodinâmica" (2022–2023) — HIPÓTESE CONTESTADA; ver Crecraft, Entropy 27 (2025), 22, DOI 10.3390/e27010022.
+- J. de Vaucanson, An Account of the Mechanism of an Automaton (1742; tradução do mémoire de 1738), p. 22; J. O. de La Mettrie, L’Homme machine (1747; scan de 1748), p. 7; W. Paley, Natural Theology (1802), p. 3.
+- J. P. Joule, On the Mechanical Equivalent of Heat (resumo de 1843), p. 839; L. Boltzmann, Vorlesungen über Gastheorie (1896), p. 115.
 - Stephen Wolfram, How Did We Get Here? The Tangled History of the Second Law of Thermodynamics (2023) — inspiração estrutural; nenhum texto ou imagem copiados.
 
 Afirmações, fontes e estados em QA.md. Atribuição completa de todos os ficheiros em assets/ATTRIBUTION.csv.

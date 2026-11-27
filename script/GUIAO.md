@@ -1,13 +1,13 @@
-# GUIÃO FINAL — v4 (26 nov. 2026)
+# GUIÃO FINAL — v5 (26 nov. 2026)
 
-> **Nota de versão — v4 (26 nov. 2026):** revisão de clareza e redundância pedida pelo realizador. Mudaram apenas 13 falas, a contagem de palavras e a descrição da voz; os 40 IDs, os stamps, os tempos e a montagem (44 planos, 298,0 s) não mudaram. As legendas passam a usar as frases novas. Ver `QA.md`, secção «v4 — clareza e redundância».
+> **Nota de versão — v5 (26 nov. 2026):** revisão pedida pelo realizador: sobreposições gráficas eliminadas, citações primárias para todos os autores, frase de Lazare esclarecida, capa de 1803 inteira e recap reformulado. Mudaram 5 falas; os 40 IDs, os stamps, os tempos e a montagem (44 planos, 298,0 s) não mudaram. Ver `QA.md`, secção «v5 — fontes primárias e legibilidade».
 
 **Título:** A Seta do Tempo — notas sobre o limite das máquinas
 **Duração:** 4:58 (limite 5:00; margem 2 s). A montagem começa com um cartão de título de 3 s; todas as entradas desta tabela são relativas ao início da narração e são deslocadas +3 s no filme.
 **Idioma:** português europeu (PT-PT)
 **Voz:** v4 mantém `pt-PT-RaquelNeural` (edge-tts) na variante principal, com taxa adaptada por frase; a variante rule-based mantém espeak-ng `pt` (`-s 128 -p 44 -g 1`, sem modelos generativos). Ver `QA.md` sobre os termos da voz neural e a regra da Mostra Wild.
 **Licença do vídeo:** CC BY-SA 4.0 (exigida pela fotografia CC BY-SA do Escritor de Jaquet-Droz)
-**Narração:** 319 palavras (limite 380). A duração extra até 4:58 é preenchida com pausas, respiração das imagens e som ambiente — narração deliberadamente esparsa.
+**Narração:** 325 palavras (limite 380). A duração extra até 4:58 é preenchida com pausas, respiração das imagens e som ambiente — narração deliberadamente esparsa.
 
 ## Convenções de rigor
 
@@ -41,11 +41,11 @@ O marcador `◇` é uma pequena losango cinzento, sempre no mesmo sítio (canto 
 | ID | Entrada | Texto | Tipo | Ecrã / fonte |
 |---|---|---|---|---|
 | L04 | 0:16 | No século dezoito, construíam-se pessoas de engrenagens. | [F] | `vaucanson_toys.jpg`, `jaquetdroz_writer.jpg` |
-| L05 | 0:22 | O pato de Vaucanson parecia digerir; | [F] | `vaucanson_duck2.jpg`; «parecia» é deliberado (QA 55) |
+| L05 | 0:22 | O pato de Vaucanson parecia digerir; | [F] | `vaucanson_duck2.jpg` + `derived/vaucanson_1742_p22_imitation.png`; «parecia» é deliberado (QA 23 / 58) |
 | L06 | 0:27 | o Escritor de Jaquet-Droz escrevia com cames: discos que guiavam a pena. | [F] | `jaquetdroz_writer.jpg`; nota no ecrã explica as cames; legenda «c. 1770 · CC BY-SA 4.0» |
-| L07 | 0:34 | La Mettrie via o homem como máquina. | [F] | `lamettrie.jpg` + «1747–1751» (QA 25) |
-| L08 | 0:39 | Paley via nela um relojoeiro. | [F] | `paley.jpg` + «1743–1805» (QA 26) |
-| L09 | 0:45 | Lazare Carnot talvez tenha feito a mesma pergunta ao vapor. | [E] | `lazare_carnot.jpg` + `sig_lazare.png` + `derived/lcarnot_1803_title.png` (1803, declarado); legenda em itálico com `◇` |
+| L07 | 0:34 | La Mettrie via o homem como máquina. | [F] | `lamettrie.jpg` + `derived/lamettrie_1748_p7_quote.png`; original e trad. própria; «1747–1751» (QA 25) |
+| L08 | 0:39 | Paley via nela um relojoeiro. | [F] | `paley.jpg` + `derived/paley_1802_p3_watchmaker.png`; original e trad. própria; «1743–1805» (QA 26) |
+| L09 | 0:45 | Lazare Carnot talvez tenha aplicado a sua mecânica ao vapor. | [E] | `lazare_carnot.jpg` + `sig_lazare.png` + `derived/lcarnot_1803_title.png` (capa inteira) + `derived/lcarnot_1803_p255_choc.png`; nota «talvez tenha procurado o limite das máquinas de vapor», em itálico com `◇` |
 | L10 | 0:53 | Se uma máquina imita a vida, o que é a vida? | [F]/[I] | gravura do Escritor em fundo, sem resposta |
 | L11 | 0:59 | E quem a montou? | [I] | `◇` + silêncio de 2 s |
 
@@ -81,7 +81,7 @@ O marcador `◇` é uma pequena losango cinzento, sempre no mesmo sítio (canto 
 
 | ID | Entrada | Texto | Tipo | Ecrã / fonte |
 |---|---|---|---|---|
-| L24 | 2:46 | Joule mostrou que calor e trabalho se trocam. | [F] | `joule2.jpg` + «1818–1889» (QA 5) — sem assinatura |
+| L24 | 2:46 | Joule mostrou que calor e trabalho se trocam. | [F] | `joule2.jpg` + `derived/joule_1843_p839_equivalent.png`; original e trad. própria; «1818–1889» (QA 5) — sem assinatura |
 | L25 | 2:52 | Thomson viu a energia a dissipar-se. | [F] | `kelvin2.jpg` + `sig_kelvin.png` + «1824–1907» (QA 17) |
 | L26 | 2:58 | Clausius deu-lhe um nome, em 1865: entropia. | [F] | `clausius.jpg` + `sig_clausius.png` + «1822–1888» (QA 15) |
 | L27 | 3:07 | «A energia do mundo é constante. A entropia do mundo tende para um máximo». | [T] | `derived/clausius_quote.png` (p. 400); rodapé «trad. própria» (QA 16) |
@@ -94,7 +94,7 @@ O marcador `◇` é uma pequena losango cinzento, sempre no mesmo sítio (canto 
 | L29 | 3:31 | A lei não se limita às máquinas. | [F] | `deepfield.jpg` em fundo |
 | L30 | 3:38 | Vale para as estrelas e para o universo. | [F] | `cmb.jpg`; «fóssil do universo primordial», não «foto do Big Bang» |
 | L31 | 3:44 | Thomson viu nisso uma tendência universal. | [F] | `derived/thomson_1852_p304.png`; «1852» e «dissipação» só no fac-símile (QA 17–18) |
-| L32 | 3:50 | Boltzmann contou os modos como a energia se distribui. | [F] | `boltzmann4.jpg`; lápide «S = k log W» com nota «notação de Planck» (QA 19–20) |
+| L32 | 3:50 | Boltzmann contou os modos como a energia se distribui. | [F] | `boltzmann4.jpg` + `derived/boltzmann_1896_p115_wahrscheinlichkeit.png`; lápide «S = k log W» com nota «notação de Planck» (QA 19–20) |
 
 **Shader 3:30–3:36 (6 s):** partículas de duas cores a misturar-se e a não voltarem a separar-se. Sem equações. Orçamento total de shaders: 4 s (cena 3) + 6 s (aqui) + 3 s (relógio, cena 0) = 13 s ≤ 20 s.
 
@@ -102,10 +102,10 @@ O marcador `◇` é uma pequena losango cinzento, sempre no mesmo sítio (canto 
 
 | ID | Entrada | Texto | Tipo | Ecrã / fonte |
 |---|---|---|---|---|
-| L33 | 4:08 | Medimos o tempo; depois medimos o que se perde. | [F] | fundo paper; três linhas vão aparecendo, iguais à narração |
-| L34 | 4:13 | O limite era uma ideia, não uma peça. | [F] | linha 2 |
-| L35 | 4:19 | A pergunta muda agora de objecto. | [F] | linha 3 |
-| L36 | 4:26 | Que perdas tem uma máquina que pensa? | [E] | `◇`; rodapé «Landauer 1961: apagar um bit tem custo mínimo» (QA 27–28) |
+| L33 | 4:08 | Da máquina a vapor aos limites da matéria. | [F] | fundo paper; três linhas vão aparecendo, iguais à narração |
+| L34 | 4:13 | A termodinâmica mostra o que é possível — e o que não é. | [F] | linha 2 |
+| L35 | 4:19 | O mesmo perguntamos à informação e às ideias. | [F] | linha 3 |
+| L36 | 4:26 | Que limites tem uma máquina que pensa? | [E] | `◇`; rodapé «Landauer 1961: apagar um bit tem custo mínimo» (QA 27–28) |
 | L37 | 4:32 | Há um limite para o silício e para o neurónio? | [E] | `◇` |
 | L38 | 4:38 | E se informação e física fossem o mesmo? | [E] | `◇`; rodapé «Shannon 1948 · Jaynes 1957 · Wheeler 1990 «it from bit» · Vopson 2022–23, hipótese contestada» (QA 29–32) |
 | L39 | 4:44 | Talvez o universo, ao construir-se, seja o modo de se conhecer. | [E] | `◇`, itálico, sem imagem de IA |
@@ -119,9 +119,9 @@ O marcador `◇` é uma pequena losango cinzento, sempre no mesmo sítio (canto 
 
 | Bloco | Palavras | Percentagem |
 |---|---:|---:|
-| Termodinâmica e imaginário (cenas 0–5 + recap) | 294 | 92,2 % |
-| IA / informação (L36–L38) | 25 | 7,8 % |
-| **Total** | **319** | **100 %** |
+| Termodinâmica e imaginário (cenas 0–5 + recap) | 300 | 92,3 % |
+| IA / informação (L36–L38) | 25 | 7,7 % |
+| **Total** | **325** | **100 %** |
 
 ≤ 380 palavras ✅ · IA ≤ 10 % ✅ · sem detalhe técnico do ciclo ✅ · sem imagens geradas por IA ✅
 
@@ -139,7 +139,7 @@ Não se diz: «Carnot descobriu a segunda lei», «Boltzmann escreveu S = k log 
 | edge-tts `pt-PT-RaquelNeural` (v0.5) | `voice_samples/sample_neural_raquel.mp3` | 14,7 s | **voz principal** — taxa adaptada por frase; termos por confirmar |
 | edge-tts `pt-PT-DuarteNeural` | `voice_samples/edge_duarte.mp3` | 11,5 s | comparada, não usada |
 
-A variante principal continua a ser `build/voice_neural.py`: `edge-tts` com `pt-PT-RaquelNeural` e a taxa mais lenta que caiba em cada intervalo do guião. Em v4 as legendas foram actualizadas com as frases novas — o renderizador lê `build/audio/timing_neural.json` quando se passa `--timing`, e `build/audio/timing.json` regera com `build/audio.py --force` para a variante rule-based. A variante rule-based usa `espeak-ng -v pt -s 128 -p 44 -g 1` e um dicionário de **respelling apenas à entrada do espeak-ng** (p. ex. «Joule» → «Djul»); as legendas e este guião mantêm a grafia correcta. Em ambas, o áudio de cada frase é um ficheiro separado, colocado na linha temporal pelos tempos da tabela acima mais `OFFSET`; substituir por voz humana é trocar os ficheiros em `build/audio/lines/` (ou `lines_neural/`), sem alterar a montagem.
+A variante principal continua a ser `build/voice_neural.py`: `edge-tts` com `pt-PT-RaquelNeural` e a taxa mais lenta que caiba em cada intervalo do guião. Em v5 as legendas voltaram a ser actualizadas com as frases novas — o renderizador lê `build/audio/timing_neural.json` quando se passa `--timing`, e `build/audio/timing.json` regera com `build/audio.py --force` para a variante rule-based. A variante rule-based usa `espeak-ng -v pt -s 128 -p 44 -g 1` e um dicionário de **respelling apenas à entrada do espeak-ng** (p. ex. «Joule» → «Djul»); as legendas e este guião mantêm a grafia correcta. Em ambas, o áudio de cada frase é um ficheiro separado, colocado na linha temporal pelos tempos da tabela acima mais `OFFSET`; substituir por voz humana é trocar os ficheiros em `build/audio/lines/` (ou `lines_neural/`), sem alterar a montagem.
 
 **Transparência no `info.txt`:** declara-se a voz neural da variante entregue e a variante espeak-ng; os termos do serviço e a compatibilidade com a regra «sem genAI» não estão confirmados — ver `QA.md`.
 

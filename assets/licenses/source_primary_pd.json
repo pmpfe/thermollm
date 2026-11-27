@@ -1,0 +1,48 @@
+{
+  "nota": "Digitalizações do Internet Archive de obras publicadas antes de 1929, em domínio público. Os recortes e as páginas originais estão registados em assets/ATTRIBUTION.csv.",
+  "data_verificacao": "2026-11-26",
+  "itens": [
+    {
+      "id": "b30358711",
+      "titulo": "An Account of the Mechanism of an Automaton (Vaucanson, 1742)",
+      "url": "https://archive.org/details/b30358711",
+      "licenca": "Public domain",
+      "pagina_usada": 22
+    },
+    {
+      "id": "b33001443",
+      "titulo": "L'Homme machine (La Mettrie, scan de 1748; original de 1747)",
+      "url": "https://archive.org/details/b33001443",
+      "licenca": "Public domain",
+      "pagina_usada": 7
+    },
+    {
+      "id": "naturaltheologyo1802pale",
+      "titulo": "Natural Theology (Paley, 1802)",
+      "url": "https://archive.org/details/naturaltheologyo1802pale",
+      "licenca": "Public domain",
+      "pagina_usada": 3
+    },
+    {
+      "id": "principesfondam00carngoog",
+      "titulo": "Principes fondamentaux de l'équilibre et du mouvement (L. Carnot, 1803)",
+      "url": "https://archive.org/details/principesfondam00carngoog",
+      "licenca": "Public domain",
+      "paginas_usadas": ["folha de rosto", 255]
+    },
+    {
+      "id": "philtrans03581956",
+      "titulo": "On the Mechanical Equivalent of Heat (Joule, resumo de 1843)",
+      "url": "https://archive.org/details/philtrans03581956",
+      "licenca": "Public domain",
+      "pagina_usada": 839
+    },
+    {
+      "id": "vorlesungenberg00boltgoog",
+      "titulo": "Vorlesungen über Gastheorie (Boltzmann, 1896)",
+      "url": "https://archive.org/details/vorlesungenberg00boltgoog",
+      "licenca": "Public domain",
+      "pagina_usada": 115
+    }
+  ]
+}

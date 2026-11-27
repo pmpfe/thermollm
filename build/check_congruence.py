@@ -27,10 +27,13 @@ def check(ok, msg):
 
 def assets_in(shot):
     out = []
-    for key in ("asset", "signature", "ghost"):
+    for key in ("signature", "ghost"):
         if shot.get(key):
             out.append(shot[key])
-    for key in ("left", "right", "inset"):
+    for key in ("asset", "fac"):
+        if shot.get(key):
+            out.append(shot[key])
+    for key in ("left", "right", "inset", "inset2"):
         sub = shot.get(key)
         if isinstance(sub, dict) and sub.get("asset"):
             out.append(sub["asset"])
@@ -78,9 +81,12 @@ def main():
         attr = {r["ficheiro"] for r in csv.DictReader(fh)}
     used = {a for s in SHOTS for a in assets_in(s)}
     for name in sorted(used):
-        p = (ROOT / "assets/raw" / name)
-        d = (ROOT / "assets/derived" / name)
-        check(p.exists() or d.exists(), f"asset existe: {name}")
+        if name.startswith(("derived/", "raw/")):
+            existe = (ROOT / "assets" / name).exists()
+        else:
+            existe = ((ROOT / "assets/raw" / name).exists()
+                      or (ROOT / "assets/derived" / name).exists())
+        check(existe, f"asset existe: {name}")
         check(name in attr or f"derived/{name}" in attr,
               f"atribuição presente: {name}")
 
@@ -99,7 +105,8 @@ def main():
           "Vopson assinalado como hipótese")
 
     # Créditos e composição revistos depois da substituição de assets v3.
-    check(any(s.get("kind") == "plate" and "George Romney" in s.get("foot", "")
+    check(any(s.get("kind") in ("plate", "dossier")
+              and "George Romney" in s.get("foot", "")
               and "NPG 3659" in s.get("foot", "") for s in SHOTS),
           "Paley creditado como pintura de Romney (NPG 3659)")
     check(any(s.get("kind") == "diptych" and "Carnavalet" in s.get("foot", "")
@@ -151,6 +158,46 @@ def main():
     recap = [texts[lid] for lid in ("L33", "L34", "L35")]
     check(all(text in render_src for text in recap),
           "cartão de recap L33–L35 coincide com a narração")
+
+    # v5 — legibilidade, fontes primárias e recap sem «medir perdas».
+    check("medimos o que se perde" not in guide.lower()
+          and "medimos o que se perde" not in render_src.lower(),
+          "recap/guião sem «medimos o que se perde»")
+    check(all(f'"{text}"' in render_src for text in recap),
+          "as três linhas do recap são exactamente L33–L35")
+    def fac_ok(name):
+        rel = name if name.startswith("derived/") else "derived/" + name
+        return (ROOT / "assets" / rel).exists() and rel in attr
+
+    fac_shots = {
+        "S07": "vaucanson_1742_p22_imitation.png",
+        "S09": "lamettrie_1748_p7_quote.png",
+        "S10": "paley_1802_p3_watchmaker.png",
+        "S11": "lcarnot_1803_p255_choc.png",
+        "S26": "joule_1843_p839_equivalent.png",
+        "S35": "boltzmann_1896_p115_wahrscheinlichkeit.png",
+    }
+    for sid, expected in fac_shots.items():
+        names = assets_in(by_id[sid])
+        check(any(a.endswith(expected) for a in names) and
+              any(fac_ok(a) for a in names if a.endswith(expected)),
+              f"{sid}: fac-símile de fonte primária presente e atribuído")
+    s11 = by_id["S11"]
+    check(any(a.endswith("lcarnot_1803_title.png") for a in assets_in(s11))
+          and s11.get("inset", {}).get("crop") == (0.00, 0.00, 1.00, 1.00)
+          and "vapor" in str(s11.get("label", {}).get("note", "")).lower(),
+          "S11: folha de 1803 inteira e nota sobre o vapor")
+    novos = (
+        "derived/lamettrie_1748_p7_quote.png",
+        "derived/paley_1802_p3_watchmaker.png",
+        "derived/lcarnot_1803_p255_choc.png",
+        "derived/boltzmann_1896_p115_wahrscheinlichkeit.png",
+        "derived/joule_1843_p839_equivalent.png",
+        "derived/vaucanson_1742_p22_imitation.png",
+    )
+    for name in novos:
+        check((ROOT / "assets" / name).exists() and name in attr,
+              f"novo asset existe e tem licença: {name}")
 
     for tag, msg in notes:
         print(f"  ✓ {msg}")

@@ -6,7 +6,7 @@
 python3 build/render.py
 ```
 
-Gera `build/animatic_v04.mp4`: 1920×1080, 25 fps, 298,0 s (4:58), H.264/AAC, áudio estéreo a −16 LUFS / −1,5 dBTP (variante espeak-ng). A variante com voz neural usa os comandos abaixo, com `--timing build/audio/timing_neural.json`. Em v4 o guião tem 319 palavras e as verificações de congruência são 101.
+Gera `build/animatic_v04.mp4`: 1920×1080, 25 fps, 298,0 s (4:58), H.264/AAC, áudio estéreo a −16 LUFS / −1,5 dBTP (variante espeak-ng). A variante com voz neural usa os comandos abaixo, com `--timing build/audio/timing_neural.json`. Em v5 o guião tem 325 palavras e as verificações de congruência são 128.
 
 O comando chama automaticamente `build/audio.py`, que:
 1. gera as 40 frases com espeak-ng (`-v pt -s 128 -p 44 -g 1`) a partir de `script/GUIAO.md`;
@@ -26,7 +26,7 @@ O comando chama automaticamente `build/audio.py`, que:
 | `make_conto_pdf.py` | compõe `deliver/uc/CONTO.pdf` a partir de `CONTO.md` |
 | `fonts/` | EB Garamond + Inter, com licenças OFL |
 | `contact.py` | folhas de contacto de 30 s em `build/review/` |
-| `check_congruence.py` | cruza guião, tempos, planos, assets e atribuição; 101 verificações (v4) |
+| `check_congruence.py` | cruza guião, tempos, planos, assets e atribuição; 128 verificações (v5) |
 | `audio/timing.json` | ID, entrada relativa, duração, texto e colocação absoluta de cada frase (espeak-ng) |
 | `audio/timing_neural.json` | mesmos campos para a voz neural entregue; lido com `--timing` |
 | `config.yaml` | **obsoleto** (animático v0); mantido apenas como registo histórico |
@@ -37,8 +37,8 @@ O comando chama automaticamente `build/audio.py`, que:
 ```bash
 python3 build/render.py --seconds 12 --no-audio                 # teste rápido
 python3 build/render.py --start 87 --seconds 2 --no-audio
-python3 build/render.py --stills 34.5,116.5,123.5,250.5,296.5 \
-    --no-audio --timing build/audio/timing_neural.json            # fotogramas v4
+python3 build/render.py --stills 38.0,51.0,63.0,85.0,116.5,123.5,169.5,183.0,250.5,269.5,296.5 \
+    --no-audio --timing build/audio/timing_neural.json            # fotogramas v5
 python3 build/contact.py --video build/animatic_v04.mp4         # folhas de 30 s
 python3 build/check_congruence.py                               # guião ↔ imagem ↔ áudio
 ```
@@ -58,6 +58,14 @@ python3 build/check_congruence.py                               # guião ↔ ima
 - `generate_rows` já não sobrescreve o texto do guião com o `timing.json`; a última frase usa `TOTAL - start - 0,30` como slot.
 - 44 planos e tempos inalterados; 101 verificações de congruência, todas OK.
 
+## Revisão v5 (26 nov. 2026)
+
+- 325 palavras; 5 falas reformuladas (L09 e L33–L36). Recap e pergunta 1 alinhados com limites/possibilidades.
+- `dossier` em S07/S09/S10/S26: retrato + fac-símile PD do IA + tradução própria; S11 com folha de 1803 inteira e frase sobre choques; S35 com fac-símile e lápide mantidas.
+- Acentos/réguas reposicionados para não riscar letras; `load_asset()` aceita caminhos `derived/` e `raw/`.
+- 44 planos e tempos inalterados; 128 verificações de congruência, todas OK.
+- Novos recortes e páginas originais em `assets/derived/` e `assets/raw/_source_primary/`; ver `QA.md` v5.
+
 ## Variante com voz neural (entregue)
 
 ```bash
@@ -67,19 +75,19 @@ python3 build/voice_neural.py --voice pt-PT-RaquelNeural --force
 # Codificação por hardware (VAAPI, disponível nesta máquina):
 python3 build/render.py --no-audio --hw --crf 25 \
     --timing build/audio/timing_neural.json \
-    --out build/animatic_v04_silent.mp4
+    --out build/animatic_v05_silent.mp4
 # Sem hardware: --preset veryfast --crf 25 (muito mais rápido que slow).
-ffmpeg -y -i build/animatic_v04_silent.mp4 -i build/audio/final_neural.wav \
+ffmpeg -y -i build/animatic_v05_silent.mp4 -i build/audio/final_neural.wav \
     -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest \
     deliver/inercia/termollm_1080p25.mp4
 ```
 
 A taxa de cada frase é escolhida de −42 % a −18 %, a mais lenta que caiba no
 intervalo do guião; a linha temporal não muda e as legendas vêm do `timing`
-da voz entregue. Foram 174,7 s de fala em 298 s, sem sobreposições e com a
-última frase a terminar em 297,75 s. O render v4 foi medido em 298,0 s,
-1920×1080@25, H.264 VAAPI QP 25 / AAC 192 kb/s, 61,3 MiB, −15,9 LUFS /
-−1,7 dBTP. A variante rule-based usa o mesmo vídeo silencioso com
+da voz entregue. Foram 176,7 s de fala em 298 s, sem sobreposições e com a
+última frase a terminar dentro de 298 s. O render final foi medido em 298,0 s,
+1920×1080@25, H.264 VAAPI QP 25 / AAC 192 kb/s estéreo, 61,8 MiB, −15,8 LUFS /
+−1,9 dBTP. A variante rule-based usa o mesmo vídeo silencioso com
 `build/audio/final.wav` e o `timing.json` por omissão.
 
 ## Substituições sem reeditar a imagem

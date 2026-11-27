@@ -210,9 +210,12 @@ def make_light(w, h):
 
 # ── imagem ─────────────────────────────────────────────────────────────────
 def load_asset(name):
-    p = ROOT / "assets" / "raw" / name
-    if not p.exists():
-        p = ROOT / "assets" / "derived" / name
+    if name.startswith(("derived/", "raw/")):
+        p = ROOT / "assets" / name
+    else:
+        p = ROOT / "assets" / "raw" / name
+        if not p.exists():
+            p = ROOT / "assets" / "derived" / name
     return Image.open(p)
 
 
@@ -458,7 +461,9 @@ def engrave_page(frame, t=0.0, side=None, watermark=False, reveal=1.0):
         d.line((x, y, x + 38 * sx * e, y), fill=SEPIA + (int(68 * e),), width=2)
         d.line((x, y, x, y + 38 * sy * e), fill=SEPIA + (int(68 * e),), width=2)
     if side in ("left", "right"):
-        x = 158 if side == "left" else W - 158
+        # A régua fica junto à margem (x=104), nunca sobre as etiquetas
+        # dos planos plate-right, que começam em x=130.
+        x = 104 if side == "left" else W - 104
         d.line((x, 180, x, 180 + 710 * e), fill=SEPIA + (int(24 * e),), width=1)
         diamond(d, x, 180, 5, SEPIA + (int(70 * e),))
         if e > 0.97:
@@ -939,15 +944,25 @@ class Renderer:
             paste_plate(frame, pl, px, py)
             figure_mark(frame, px - 140, 118, f"EST. {n_fig:02d}", lab_a)
             ins = shot["inset"]
-            pi = self.plate(ins["asset"], ins.get("crop"), height=360)
-            iy = 130 + int(5 * math.sin(t * 0.26))
+            pi = self.plate(ins["asset"], ins.get("crop"),
+                            height=ins.get("height", 360))
+            iy = 110 + int(5 * math.sin(t * 0.26))
             paste_plate(frame, pi, 160, iy)
-            figure_mark(frame, 430, 104, f"EST. {n_fig:02d}b", lab_a)
-            cap = caption_layer("1803", 18, SEPIA, 3)
-            paste_soft(frame, cap, 160, iy + pi.height + 14, lab_a)
+            figure_mark(frame, 430, 88, f"EST. {n_fig:02d}b", lab_a)
+            cap = caption_layer("1803 · folha inteira", 18, SEPIA, 3)
+            paste_soft(frame, cap, 160, iy + pi.height + 10, lab_a)
+            y = iy + pi.height + 34
+            ins2 = shot.get("inset2")
+            if ins2:
+                p2 = self.plate(ins2["asset"], ins2.get("crop"),
+                                height=ins2.get("height", 110))
+                paste_plate(frame, p2, 160, y)
+                paste_soft(frame, caption_layer(ins2.get("caption", ""), 16,
+                                                SEPIA, 1),
+                           160, y + p2.height + 6, lab_a)
+                y += p2.height + 34
             lb = self.label(shot["label"], 760, 48)
-            paste_soft(frame, lb, 160 + 4 * math.sin(t * 0.2 + 0.4),
-                       iy + pi.height + 48, lab_a)
+            paste_soft(frame, lb, 160 + 4 * math.sin(t * 0.2 + 0.4), y, lab_a)
             sig = self.signature(shot["signature"], 230)
             paste_soft(frame, sig, px + pl.width - sig.width,
                        min(py + pl.height - sig.height - 12, 830), lab_a)
@@ -1080,8 +1095,22 @@ class Renderer:
             paste_plate(frame, pl, px, py)
             figure_mark(frame, px - 140, 118, f"EST. {n_fig:02d}", lab_a)
             lb = self.label(shot["label"], 760, 48)
-            paste_soft(frame, lb, 150 + 4 * math.sin(t * 0.2),
-                       150 + 3 * math.sin(t * 0.24 + 0.5), lab_a)
+            ly = 150 + 3 * math.sin(t * 0.24 + 0.5)
+            paste_soft(frame, lb, 150 + 4 * math.sin(t * 0.2), ly, lab_a)
+            if shot.get("fac"):
+                fac = self.plate(shot["fac"], shot.get("fac_crop"), width=760)
+                fy = int(ly + lb.height + 18)
+                paste_plate(frame, fac, 150, fy)
+                figure_mark(frame, 150, max(112, fy - 30),
+                            f"FACS. {n_fig:02d}", lab_a)
+                paste_soft(frame, caption_layer(shot.get("fac_caption", ""),
+                                                17, SEPIA, 1),
+                           150, fy + fac.height + 8, lab_a)
+                tr = text_layer(shot.get("fac_translation", ""), 23, "italic",
+                                INK, 760, line_height=1.25)
+                paste_soft(frame, tr, 150,
+                           min(safe - tr.height - 6, fy + fac.height + 30),
+                           lab_a)
             # A fotografia de 1902 já traz a assinatura na chapa: não se
             # sobrepõe uma segunda assinatura renderizada.
             tkey = (shot["formula"], shot["formula_note"])
@@ -1090,6 +1119,10 @@ class Renderer:
             paste_soft(frame, self.tomb[tkey], 170, min(safe - 250, 660), lab_a)
             paste_footer(frame, shot.get("foot"), "dark")
             paste_running_head(frame, t, "dark")
+
+        elif kind == "dossier":
+            frame = self.dossier_card(shot, t, local, dur, rev, lab_a,
+                                      n_fig, safe)
 
         elif kind == "title":
             frame = self.title_card(shot, t, local, dur, rev)
@@ -1122,6 +1155,42 @@ class Renderer:
             self.plates[key] = im
         return self.plates[key]
 
+    def dossier_card(self, shot, t, local, dur, rev=1.0, lab_a=1.0,
+                     n_fig=9, safe=920):
+        """Retrato + fac-símile primário, com original e tradução própria."""
+        frame = self.paper_frame(t)
+        engrave_page(frame, t, side="right", watermark=True, reveal=rev)
+        ph = min(shot.get("plate_h", 540), max(360, safe - 280))
+        pl = self.plate(shot["asset"], shot.get("crop"), height=ph)
+        px, py = 1230, 130
+        paste_plate(frame, pl, px, py)
+        figure_mark(frame, px, max(112, py - 34), f"EST. {n_fig:02d}", lab_a)
+        if shot.get("signature"):
+            sig = self.signature(shot["signature"], 230)
+            paste_soft(frame, sig, px + pl.width - sig.width,
+                       min(safe - sig.height - 8, py + pl.height + 12), lab_a)
+        lb = self.label(shot["label"], 760, 48)
+        ly = 140
+        paste_soft(frame, lb, 150 + 4 * math.sin(t * 0.21),
+                   ly + 3 * math.sin(t * 0.19), lab_a)
+        fac = self.plate(shot["fac"], shot.get("fac_crop"), width=880)
+        fy = ly + lb.height + 20
+        if fy + fac.height + 90 > safe:
+            sc = max(0.4, (safe - fy - 90) / fac.height)
+            fac = fac.resize((int(fac.width * sc), int(fac.height * sc)),
+                             Image.Resampling.LANCZOS)
+        paste_plate(frame, fac, 150, fy)
+        figure_mark(frame, 150, max(112, fy - 30), f"FACS. {n_fig:02d}", lab_a)
+        cap = caption_layer(shot.get("fac_caption", ""), 17, SEPIA, 1)
+        paste_soft(frame, cap, 150, fy + fac.height + 10, lab_a)
+        tr = text_layer(shot.get("fac_translation", ""), 24, "italic", INK,
+                        880, line_height=1.25)
+        ty = fy + fac.height + 34
+        paste_soft(frame, tr, 150, min(safe - tr.height - 6, ty), lab_a)
+        paste_footer(frame, shot.get("foot"), "dark")
+        paste_running_head(frame, t, "dark")
+        return frame
+
     def title_card(self, shot, t, local, dur, rev=1.0):
         frame = self.paper_frame(t)
         engrave_page(frame, t, side="right", watermark=True, reveal=rev)
@@ -1152,7 +1221,9 @@ class Renderer:
             lay = lay.copy()
             lay.putalpha(la)
             frame.alpha_composite(lay, (x, y))
-        d.line((150, 512, 270, 512), fill=ACCENT + (int(255 * a),), width=2)
+        # Acentos acima do título: um filete a y=512 atravessava «o que»
+        # no cartão de S13 e podia colidir com o subtítulo de S20.
+        d.line((150, 330, 270, 330), fill=ACCENT + (int(255 * a),), width=2)
         if shot.get("spec") and not shot.get("subtitle"):
             diamond(d, 122, 402, 9)
         # segunda pergunta (S13)
@@ -1179,9 +1250,9 @@ class Renderer:
         rule(d, 170, 260, 1660, rev)
         d.line((174, 310, 174, 800), fill=SEPIA + (int(34 * rev),), width=1)
         lines = [
-            "Medimos o tempo; depois medimos o que se perde.",
-            "O limite era uma ideia, não uma peça.",
-            "A pergunta muda agora de objecto.",
+            "Da máquina a vapor aos limites da matéria.",
+            "A termodinâmica mostra o que é possível — e o que não é.",
+            "O mesmo perguntamos à informação e às ideias.",
         ]
         y = 306
         for i, text in enumerate(lines):
