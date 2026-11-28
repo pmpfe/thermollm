@@ -1,5 +1,10 @@
 # Build — como renderizar
 
+Para descrever o filme num YAML legível e validá-lo antes de renderizar, ver
+`build/DEMO.md` (`demo/seta-do-tempo.yaml` + `build/demo.py export|validate|resolve|build`).
+Render paralelo: `python3 build/demo.py build --jobs 4 --hw` ou
+`python3 build/render_parallel.py --jobs 4` (7450 frames exactos; 31,6 fps no filme completo).
+
 ## Comando único
 
 ```bash

@@ -209,6 +209,33 @@ def duotone(name, crop=None, contrast=1.0, cool=False):
     return ImageOps.colorize(g, black=DUO_BLACK, white=DUO_WHITE, mid=DUO_MID)
 
 
+@lru_cache(maxsize=64)
+def duotone_cached(name, crop=None, contrast=1.0, cool=False):
+    """Duotone determinístico partilhado por todos os quadros/workers."""
+    return duotone(name, crop, contrast, cool)
+
+
+@lru_cache(maxsize=32)
+def duotone_width(name, crop, width, contrast=1.0, cool=False):
+    im = duotone_cached(name, crop, contrast, cool)
+    return im.resize((width, max(1, int(im.height * width / im.width))),
+                     Image.Resampling.LANCZOS)
+
+
+@lru_cache(maxsize=4)
+def ghost_layer(name):
+    return duotone_cached(name).resize((W, H), Image.Resampling.LANCZOS)
+
+
+@lru_cache(maxsize=4)
+def arrow_background():
+    bg = duotone_cached("clausius_quote.png",
+                        crop=(0.512, 0.8775, 0.978, 0.958))
+    s = 1600 / bg.width
+    bg = bg.resize((1600, int(bg.height * s)), Image.Resampling.LANCZOS)
+    return ImageEnhance.Brightness(bg).enhance(0.72).convert("RGBA")
+
+
 class Cover:
     def __init__(self, im, w, h, max_zoom=1.22):
         self.w, self.h, self.mz = w, h, max_zoom
@@ -514,11 +541,8 @@ def draw_particles(frame, local, dur, rng):
 
 
 def draw_arrow(frame, local, dur):
-    bg = duotone("clausius_quote.png", crop=(0.512, 0.8775, 0.978, 0.958))
-    s = 1600 / bg.width
-    bg = bg.resize((1600, int(bg.height * s)), Image.Resampling.LANCZOS)
-    bg = ImageEnhance.Brightness(bg).enhance(0.72)
-    frame.alpha_composite(bg.convert("RGBA"), ((W - bg.width) // 2, 190))
+    bg = arrow_background()
+    frame.alpha_composite(bg, ((W - bg.width) // 2, 190))
     d = ImageDraw.Draw(frame)
     u = eased(min(1.0, local / 2.6))
     x0, x1, y = 300, 300 + int(1320 * u), 610
@@ -807,7 +831,7 @@ class Renderer:
             paste_footer(frame, shot.get("foot"), "dark")
 
         elif kind == "medallion":
-            im = duotone(shot["asset"], shot.get("crop"))
+            im = duotone_cached(shot["asset"], shot.get("crop"))
             h = min(shot.get("medallion_h", 560), max(320, safe - 320))
             im = im.resize((int(im.width * h / im.height), h),
                            Image.Resampling.LANCZOS)
@@ -820,11 +844,9 @@ class Renderer:
             paste_footer(frame, shot.get("foot"), "dark")
 
         elif kind == "quote":
-            im = duotone(shot["asset"], shot.get("crop"))
             width = 1500 if shot["asset"].startswith("carnot") else (
                 1600 if shot["asset"].startswith("clausius") else 1400)
-            im = im.resize((width, int(im.height * width / im.width)),
-                           Image.Resampling.LANCZOS)
+            im = duotone_width(shot["asset"], shot.get("crop"), width)
             hi_a = eased(min(1.0, local / 1.3))
             if shot.get("highlight"):
                 hx0, hy0, hx1, hy1 = shot["highlight"]
@@ -850,9 +872,7 @@ class Renderer:
                 v for v in (shot.get("caption"), shot.get("foot")) if v), "dark")
 
         elif kind == "macro":
-            im = duotone(shot["asset"], shot.get("crop"))
-            im = im.resize((1500, int(im.height * 1500 / im.width)),
-                           Image.Resampling.LANCZOS).convert("RGBA")
+            im = duotone_width(shot["asset"], shot.get("crop"), 1500).convert("RGBA")
             px, py = (W - im.width) // 2, 150
             paste_plate(frame, im, px, py)
             paste_soft(frame, caption_layer(shot["caption"], 18, GRAY, 1),
@@ -950,8 +970,7 @@ class Renderer:
     def title_card(self, shot, t, local, dur):
         frame = self.paper_frame(t)
         if shot.get("ghost"):
-            g = duotone(shot["ghost"]).resize((W, H), Image.Resampling.LANCZOS)
-            g = g.convert("RGBA")
+            g = ghost_layer(shot["ghost"]).convert("RGBA")
             g.putalpha(g.getchannel("A").point(lambda v: int(v * 0.10)))
             frame.alpha_composite(g)
         d = ImageDraw.Draw(frame)
@@ -1125,18 +1144,32 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--seconds", type=float, default=0)
     ap.add_argument("--start", type=float, default=0)
+    ap.add_argument("--start-frame", type=int, default=-1,
+                    help="frame inicial exacto (uso interno do render paralelo)")
+    ap.add_argument("--frames", type=int, default=-1,
+                    help="número exacto de frames (uso interno)")
     ap.add_argument("--stills", type=str, default="")
     ap.add_argument("--no-audio", action="store_true")
     ap.add_argument("--out", type=str, default="build/animatic_v06.mp4")
     ap.add_argument("--timing", type=str, default="build/audio/timing.json",
                     help="ficheiro de falas/legendas (ex.: "
                          "build/audio/timing_neural.json)")
+    ap.add_argument("--spec", type=str, default="",
+                    help="YAML do demo-engine; sem ele, timeline.py é a fonte")
     ap.add_argument("--crf", type=int, default=18)
     ap.add_argument("--preset", type=str, default="medium")
     ap.add_argument("--hw", action="store_true",
                     help="codificar H.264 por hardware (VAAPI, /dev/dri/renderD128)")
     ap.add_argument("--review", action="store_true")
     args = ap.parse_args()
+
+    if args.spec:
+        # O YAML declara o conteúdo; o motor produz a mesma estrutura SHOTS.
+        from demo import load_spec, shots_from_spec
+        spec = load_spec(args.spec)
+        globals()["SHOTS"] = shots_from_spec(spec)
+        globals()["OFFSET"] = float(spec["demo"]["offset"])
+        globals()["TOTAL"] = float(spec["demo"]["duration"])
 
     timing_path = Path(args.timing)
     if not timing_path.is_absolute():
@@ -1160,9 +1193,8 @@ def main():
         return
 
     duration = args.seconds or TOTAL
-    start = args.start
-    total = int(duration * FPS)
-    first = int(start * FPS)
+    total = args.frames if args.frames >= 0 else int(duration * FPS)
+    first = args.start_frame if args.start_frame >= 0 else int(args.start * FPS)
     out = ROOT / args.out
     out.parent.mkdir(parents=True, exist_ok=True)
 

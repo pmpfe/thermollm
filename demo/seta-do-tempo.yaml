@@ -1,0 +1,1124 @@
+demo:
+  title: A Seta do Tempo — notas sobre o limite das máquinas
+  slug: seta-do-tempo
+  output: deliver/inercia/termollm_1080p25.mp4
+  silent_output: build/animatic_v06_silent.mp4
+  duration: 298.0
+  offset: 3.0
+  video:
+    width: 1920
+    height: 1080
+    fps: 25
+    crf: 25
+    preset: veryfast
+design:
+  palette:
+    paper: '#F4F1EA'
+    ink: '#171717'
+    gray: '#6C6860'
+    accent: '#D04A2B'
+    ivory: '#FAF7F0'
+  fonts:
+    display: SpaceGrotesk.ttf
+    sans: Inter.ttf
+    sans_italic: Inter-Italic.ttf
+  safe:
+    sub_base: 1000
+    sub_clear: 14
+    foot_y: 1042
+    margin_x: 108
+  sizes:
+    name: 31
+    note: 21
+    spoken_subtitle: 34
+    footer: 13
+    recap: 52
+audio:
+  engine: edge-tts
+  voice: pt-PT-DuarteNeural
+  rates:
+  - +0%
+  - -4%
+  - -8%
+  - -12%
+  - -16%
+  - -20%
+  reserve: espeak-ng pt (-s 128 -p 44 -g 1)
+  timing: build/audio/timing_neural.json
+  reserve_timing: build/audio/timing.json
+  ambient: build/audio/ambient.wav
+  target_lufs: -16
+  true_peak_dbtp: -1.5
+assets:
+  sadi_carnot:
+    file: sadi_carnot.jpg
+    render: sadi_carnot.jpg
+    license: Public domain
+    credit: Louis-Léopold Boilly
+  lazare_carnot:
+    file: lazare_carnot.jpg
+    render: lazare_carnot.jpg
+    license: Public domain
+    credit: Louis-Léopold Boilly
+  clapeyron:
+    file: clapeyron.png
+    render: clapeyron.png
+    license: Domínio público (PD-old)
+    credit: Autor anónimo
+  watt:
+    file: watt.jpg
+    render: watt.jpg
+    license: Public domain
+    credit: Henry Howard
+  joule2:
+    file: joule2.jpg
+    render: joule2.jpg
+    license: Public domain
+    credit: Unknown authorUnknown author
+  kelvin2:
+    file: kelvin2.jpg
+    render: kelvin2.jpg
+    license: No restrictions
+    credit: Russell & Sons, London.
+  clausius:
+    file: clausius.jpg
+    render: clausius.jpg
+    license: CC0
+    credit: 'Credit Line: AIP Emilio Segrè Visual Archives, Lande Collection'
+  boltzmann4:
+    file: boltzmann4.jpg
+    render: boltzmann4.jpg
+    license: Public domain (PD-US)
+    credit: Autor anónimo
+  sig_sadi:
+    file: sig_sadi.png
+    render: sig_sadi.png
+    license: Public domain
+    credit: Sadi Carnot (1796-1832)
+  sig_lazare:
+    file: sig_lazare.png
+    render: sig_lazare.png
+    license: Public domain
+    credit: Lazare Nicolas Marguerite Carnot
+  sig_clausius:
+    file: sig_clausius.png
+    render: sig_clausius.png
+    license: Public domain
+    credit: Rudolf Clausius
+  sig_boltzmann:
+    file: sig_boltzmann.png
+    render: sig_boltzmann.png
+    license: Public domain
+    credit: Ludwig Boltzmann
+  sig_kelvin:
+    file: sig_kelvin.png
+    render: sig_kelvin.png
+    license: Public domain
+    credit: Connormah, Lord Kelvin
+  sig_watt:
+    file: sig_watt.png
+    render: sig_watt.png
+    license: Public domain
+    credit: James Watt
+  vaucanson_duck2:
+    file: vaucanson_duck2.jpg
+    render: vaucanson_duck2.jpg
+    license: Public domain
+    credit: A. Konby (?)
+  vaucanson_toys:
+    file: vaucanson_toys.jpg
+    render: vaucanson_toys.jpg
+    license: Public domain
+    credit: Unknown authorUnknown author
+  jaquetdroz_writer:
+    file: jaquetdroz_writer.jpg
+    render: jaquetdroz_writer.jpg
+    license: CC BY-SA 4.0
+    credit: Gre regiment
+  lamettrie:
+    file: lamettrie.jpg
+    render: lamettrie.jpg
+    license: CC0
+    credit: Rijksmuseum
+  paley:
+    file: paley.jpg
+    render: paley.jpg
+    license: Public domain (PD-Art)
+    credit: George Romney (1734–1802)
+  guillotine:
+    file: guillotine.jpg
+    render: guillotine.jpg
+    license: CC0
+    credit: Anonyme, graveur
+  ship:
+    file: ship.jpg
+    render: ship.jpg
+    license: CC0
+    credit: Rijksmuseum
+  watt_painting:
+    file: watt_painting.jpg
+    render: watt_painting.jpg
+    license: Public domain
+    credit: James Eckford Lauder (1811 - 1869)  (Scottish) Details on Google Art Project
+  clock:
+    file: clock.jpg
+    render: clock.jpg
+    license: Public domain
+    credit: Jean-Antoine Houdon / Charles de Wailly
+  cmb:
+    file: cmb.jpg
+    render: cmb.jpg
+    license: Public domain
+    credit: NASA / WMAP Science Team
+  deepfield:
+    file: deepfield.jpg
+    render: deepfield.jpg
+    license: Public domain
+    credit: NASA and the European Space Agency.
+  solar:
+    file: solar.jpg
+    render: solar.jpg
+    license: Public domain
+    credit: NASA
+  earth:
+    file: earth.jpg
+    render: earth.jpg
+    license: Public domain
+    credit: Harrison Schmitt / Apollo 17 (NASA)
+  clausius_quote:
+    file: clausius_quote.png
+    render: clausius_quote.png
+    license: Public domain
+    credit: "Автор\tRudolf Clausius (1822—1888)"
+  carnot_1824_title:
+    file: derived/carnot_1824_title.png
+    render: carnot_1824_title.png
+    license: Domínio público
+    credit: Sadi Carnot
+  carnot_1824_p38_quote:
+    file: derived/carnot_1824_p38_quote.png
+    render: carnot_1824_p38_quote.png
+    license: Domínio público
+    credit: Sadi Carnot
+  lcarnot_1803_title:
+    file: derived/lcarnot_1803_title.png
+    render: lcarnot_1803_title.png
+    license: Domínio público
+    credit: Lazare Carnot
+  thomson_1852_p304:
+    file: derived/thomson_1852_p304.png
+    render: thomson_1852_p304.png
+    license: Domínio público
+    credit: William Thomson
+  clapeyron_1837_fig1:
+    file: derived/clapeyron_1837_fig1.png
+    render: clapeyron_1837_fig1.png
+    license: Domínio público
+    credit: Émile Clapeyron
+  lamettrie_1748_p7_quote:
+    file: derived/lamettrie_1748_p7_quote.png
+    render: derived/lamettrie_1748_p7_quote.png
+    license: Domínio público
+    credit: Julien Offray de La Mettrie
+  paley_1802_p3_watchmaker:
+    file: derived/paley_1802_p3_watchmaker.png
+    render: derived/paley_1802_p3_watchmaker.png
+    license: Domínio público
+    credit: William Paley
+  lcarnot_1803_p255_choc:
+    file: derived/lcarnot_1803_p255_choc.png
+    render: lcarnot_1803_p255_choc.png
+    license: Domínio público
+    credit: Lazare Carnot
+  boltzmann_1896_p115_wahrscheinlichkeit:
+    file: derived/boltzmann_1896_p115_wahrscheinlichkeit.png
+    render: derived/boltzmann_1896_p115_wahrscheinlichkeit.png
+    license: Domínio público
+    credit: Ludwig Boltzmann
+  joule_1843_p839_equivalent:
+    file: derived/joule_1843_p839_equivalent.png
+    render: derived/joule_1843_p839_equivalent.png
+    license: Domínio público
+    credit: James Prescott Joule
+  vaucanson_1742_p22_imitation:
+    file: derived/vaucanson_1742_p22_imitation.png
+    render: derived/vaucanson_1742_p22_imitation.png
+    license: Domínio público
+    credit: Jacques de Vaucanson
+  lamettrie_1748_p7:
+    file: raw/_source_primary/lamettrie_1748_p7.png
+    render: raw/_source_primary/lamettrie_1748_p7.png
+    license: Domínio público
+    credit: Internet Archive
+  paley_1802_p3:
+    file: raw/_source_primary/paley_1802_p3.png
+    render: raw/_source_primary/paley_1802_p3.png
+    license: Domínio público
+    credit: Internet Archive
+  lcarnot_1803_title_full:
+    file: raw/_source_primary/lcarnot_1803_title_full.png
+    render: raw/_source_primary/lcarnot_1803_title_full.png
+    license: Domínio público
+    credit: Internet Archive
+  lcarnot_1803_p255:
+    file: raw/_source_primary/lcarnot_1803_p255.png
+    render: raw/_source_primary/lcarnot_1803_p255.png
+    license: Domínio público
+    credit: Internet Archive
+  boltzmann_1896_p115:
+    file: raw/_source_primary/boltzmann_1896_p115.png
+    render: raw/_source_primary/boltzmann_1896_p115.png
+    license: Domínio público
+    credit: Internet Archive
+  joule_1843_p839:
+    file: raw/_source_primary/joule_1843_p839.png
+    render: raw/_source_primary/joule_1843_p839.png
+    license: Domínio público
+    credit: Internet Archive
+  vaucanson_1742_p22:
+    file: raw/_source_primary/vaucanson_1742_p22.png
+    render: raw/_source_primary/vaucanson_1742_p22.png
+    license: Domínio público
+    credit: Internet Archive
+defaults:
+  trans: dissolve
+  trans_dur: 0.65
+  sub: dark
+  kinds:
+    title:
+      sub: none
+    question:
+      sub: none
+      spec: true
+    recap:
+      sub: none
+    statement:
+      sub: none
+    closing:
+      sub: none
+    arrow:
+      sub: none
+    clock:
+      layout: plate-left
+      plate_h: 820
+    dossier:
+      plate_h: 540
+    quote:
+      foot: trad. própria
+script:
+- id: L01
+  start: 1.0
+  text: Havia o tempo antes das máquinas.
+- id: L02
+  start: 5.5
+  text: Depois, as máquinas aprenderam a medi-lo.
+- id: L03
+  start: 10.0
+  text: E a imitar a vida.
+- id: L04
+  start: 16.0
+  text: No século dezoito, construíam-se pessoas de engrenagens.
+- id: L05
+  start: 22.0
+  text: O pato de Vaucanson parecia digerir;
+- id: L06
+  start: 27.0
+  text: 'o Escritor de Jaquet-Droz escrevia com cames: discos que guiavam a pena.'
+- id: L07
+  start: 34.0
+  text: La Mettrie via o homem como máquina.
+- id: L08
+  start: 39.0
+  text: Paley via nela um relojoeiro.
+- id: L09
+  start: 45.0
+  text: Lazare Carnot talvez tenha procurado o limite das máquinas de vapor.
+  spec: true
+- id: L10
+  start: 53.0
+  text: Se uma máquina imita a vida, o que é a vida?
+  spec: true
+  no_sub: true
+- id: L11
+  start: 59.0
+  text: E quem a montou?
+  spec: true
+  no_sub: true
+- id: L12
+  start: 66.0
+  text: Enquanto isso, uma máquina sem elegância mudava o mundo.
+- id: L13
+  start: 73.0
+  text: A máquina a vapor avançou antes da teoria.
+  spec: true
+- id: L14
+  start: 79.0
+  text: Watt aperfeiçoou-a; as fábricas adoptaram-na.
+- id: L15
+  start: 85.0
+  text: Em 1824, Sadi Carnot perguntou quanto pode render o calor.
+- id: L16
+  start: 94.0
+  text: «A potência motriz do calor é independente dos agentes empregados para a realizar».
+  no_sub: true
+- id: L17
+  start: 111.0
+  text: Carnot passou da prática à pergunta pelo limite.
+- id: L18
+  start: 118.0
+  text: Não procurava o melhor motor, mas o teto de todas.
+- id: L19
+  start: 124.0
+  text: A resposta vinha da diferença entre quente e frio.
+- id: L20
+  start: 131.0
+  text: Do quente ao frio, nem toda a energia serve.
+- id: L21
+  start: 138.0
+  text: Clapeyron desenhou esse limite como uma curva fechada.
+- id: L22
+  start: 145.0
+  text: O calórico estava errado; o resultado, não.
+- id: L23
+  start: 151.0
+  text: Descrevia a forma, não o mecanismo.
+  spec: true
+- id: L24
+  start: 166.0
+  text: Joule mostrou que calor e trabalho se trocam.
+- id: L25
+  start: 172.0
+  text: Thomson viu a energia a dissipar-se.
+- id: L26
+  start: 178.0
+  text: 'Clausius deu-lhe um nome, em 1865: entropia.'
+- id: L27
+  start: 187.0
+  text: «A energia do mundo é constante. A entropia do mundo tende para um máximo».
+  no_sub: true
+- id: L28
+  start: 196.0
+  text: 'Uma lei com um sentido: o do tempo.'
+  spec: true
+  no_sub: true
+- id: L29
+  start: 211.0
+  text: A lei não se limita às máquinas.
+- id: L30
+  start: 218.0
+  text: Vale para as estrelas e para o universo.
+- id: L31
+  start: 224.0
+  text: Thomson viu nisso uma tendência universal.
+- id: L32
+  start: 230.0
+  text: Boltzmann contou os modos como a energia se distribui.
+- id: L33
+  start: 248.0
+  text: Da máquina a vapor aos limites da matéria.
+  no_sub: true
+- id: L34
+  start: 253.0
+  text: A termodinâmica mostra o que é possível — e o que não é.
+  no_sub: true
+- id: L35
+  start: 259.0
+  text: O mesmo perguntamos à informação e às ideias.
+  no_sub: true
+- id: L36
+  start: 266.0
+  text: Que limites tem uma máquina que pensa?
+  spec: true
+  no_sub: true
+- id: L37
+  start: 272.0
+  text: Há um limite para o silício e para o neurónio?
+  spec: true
+  no_sub: true
+- id: L38
+  start: 278.0
+  text: E se informação e física fossem o mesmo?
+  spec: true
+  no_sub: true
+- id: L39
+  start: 284.0
+  text: Talvez o universo, ao construir-se, seja o modo de se conhecer.
+  spec: true
+  no_sub: true
+- id: L40
+  start: 291.0
+  text: Falta o Carnot da máquina que pensa.
+  no_sub: true
+shots:
+- id: S00
+  start: 0.0
+  end: 3.0
+  kind: title
+  trans: cut
+  title: A SETA DO TEMPO
+  subtitle: notas sobre o limite das máquinas
+- id: S01
+  start: 3.0
+  end: 7.0
+  kind: full
+  trans_dur: 0.9
+  sub: light
+  asset: cmb
+  motion:
+    z0: 1.1
+    z1: 1.0
+    fx0: 0.5
+    fy0: 0.48
+    fx1: 0.52
+    fy1: 0.5
+  label:
+    name: Radiação cósmica de fundo
+    note: ~13,8 mil milhões de anos
+  label_light: true
+  foot: NASA / WMAP Science Team · domínio público
+- id: S02
+  start: 7.0
+  end: 10.5
+  kind: clock
+  asset: clock
+  crop:
+  - 0.02
+  - 0.01
+  - 0.98
+  - 0.97
+  label:
+    name: Pendule Lepaute
+    note: Paris, séc. XVIII
+  foot: Musée du Louvre / J.-A. Lepaute · domínio público
+- id: S03
+  start: 10.5
+  end: 13.5
+  kind: diptych
+  left:
+    asset: guillotine
+    crop:
+    - 0.0
+    - 0.0
+    - 1.0
+    - 1.0
+    caption: Paris, 1792
+  right:
+    asset: ship
+    crop:
+    - 0.01
+    - 0.01
+    - 0.99
+    - 0.99
+    caption: o mundo, em gravura
+  foot: 'guilhotina: Musée Carnavalet / Paris Musées · CC0 · navio: Rijksmuseum · CC0'
+- id: S04
+  start: 13.5
+  end: 16.5
+  kind: full
+  sub: light
+  asset: deepfield
+  motion:
+    z0: 1.0
+    z1: 1.1
+    fx0: 0.48
+    fy0: 0.52
+    fx1: 0.52
+    fy1: 0.48
+  foot: NASA / ESA · domínio público
+- id: S05
+  start: 16.5
+  end: 19.0
+  kind: full
+  trans_dur: 0.8
+  sub: light
+  asset: earth
+  motion:
+    z0: 1.1
+    z1: 1.0
+    fx0: 0.5
+    fy0: 0.5
+    fx1: 0.5
+    fy1: 0.5
+  label:
+    name: Terra
+    note: Apollo 17, 1972
+  label_light: true
+  foot: NASA / Apollo 17 · domínio público
+- id: S06
+  start: 19.0
+  end: 25.0
+  kind: plate
+  trans_dur: 0.8
+  asset: vaucanson_toys
+  crop:
+  - 0.02
+  - 0.01
+  - 0.98
+  - 0.99
+  layout: plate-right
+  plate_h: 820
+  pan:
+  - 0.0
+  - 1.0
+  label:
+    name: Brinquedos mecânicos
+    note: Vaucanson, séc. XVIII
+  foot: gravura, séc. XVIII · domínio público
+- id: S07
+  start: 25.0
+  end: 30.0
+  kind: dossier
+  asset: vaucanson_duck2
+  crop:
+  - 0.02
+  - 0.02
+  - 0.98
+  - 0.98
+  fac: vaucanson_1742_p22_imitation
+  fac_caption: Vaucanson, An Account of the Mechanism of an Automaton, 1742, p. 22
+  fac_translation: «Só pretendo imitar o mecanismo dessa acção.»
+  label:
+    name: Vaucanson
+    note: o pato digeridor, c. 1739
+  foot: Vaucanson, 1742, p. 22 · domínio público · trad. própria
+- id: S08
+  start: 30.0
+  end: 37.0
+  kind: full
+  trans_dur: 0.8
+  sub: light
+  asset: jaquetdroz_writer
+  crop:
+  - 0.02
+  - 0.02
+  - 0.98
+  - 0.98
+  motion:
+    z0: 1.04
+    z1: 1.0
+    fx0: 0.5
+    fy0: 0.46
+    fx1: 0.5
+    fy1: 0.5
+  label:
+    name: Jaquet-Droz · O Escritor
+  label_light: true
+  foot: 'foto do Escritor: Gre regiment · CC BY-SA 4.0'
+- id: S09
+  start: 37.0
+  end: 42.0
+  kind: dossier
+  asset: lamettrie
+  crop:
+  - 0.04
+  - 0.02
+  - 0.96
+  - 0.98
+  fac: lamettrie_1748_p7_quote
+  fac_caption: J. O. de La Mettrie, L’Homme machine, 1748 (original de 1747), p. 7
+  fac_translation: «O homem é uma máquina tão composta que não se pode definir de imediato.»
+  label:
+    name: La Mettrie
+    note: L’Homme machine, 1747
+  foot: 'retrato: Rijksmuseum · CC0 · La Mettrie, 1748 (1747), p. 7 · trad. própria'
+- id: S10
+  start: 42.0
+  end: 48.0
+  kind: dossier
+  asset: paley
+  crop:
+  - 0.01
+  - 0.01
+  - 0.99
+  - 0.99
+  fac: paley_1802_p3_watchmaker
+  fac_caption: W. Paley, Natural Theology, 1802, p. 3
+  fac_translation: '«O relógio devia ter um relojoeiro: alguém o fez para o fim que serve.»'
+  label:
+    name: William Paley
+    note: Natural Theology, 1802
+  foot: 'pintura: George Romney · NPG 3659 · PD-Art · Paley, 1802, p. 3 · trad. própria'
+- id: S11
+  start: 48.0
+  end: 55.0
+  kind: collage
+  trans_dur: 0.8
+  asset: lazare_carnot
+  crop:
+  - 0.02
+  - 0.02
+  - 0.98
+  - 0.98
+  inset:
+    asset: lcarnot_1803_title
+    crop:
+    - 0.0
+    - 0.0
+    - 1.0
+    - 1.0
+    height: 380
+  inset2:
+    asset: lcarnot_1803_p255_choc
+    crop:
+    - 0.0
+    - 0.0
+    - 1.0
+    - 1.0
+    height: 150
+    caption: L. Carnot, Principes…, 1803, p. 255 · trad. própria
+  label:
+    name: Lazare Carnot
+    note: engenheiro e revolucionário, 1803
+  foot: 'retrato: Boilly · domínio público · Carnot, 1803, p. 255 · trad. própria'
+- id: S12
+  start: 55.0
+  end: 59.0
+  kind: full
+  sub: none
+  asset: jaquetdroz_writer
+  crop:
+  - 0.06
+  - 0.02
+  - 0.94
+  - 0.98
+  motion:
+    z0: 1.06
+    z1: 1.0
+    fx0: 0.5
+    fy0: 0.48
+    fx1: 0.5
+    fy1: 0.5
+  darken: 0.35
+  blur: 3.0
+  title: 'Se uma máquina imita a vida,
+
+    o que é a vida?'
+  title_align: left
+  spec: true
+  foot: CC BY-SA 4.0
+- id: S13
+  start: 59.0
+  end: 69.0
+  kind: title
+  trans: paper
+  trans_dur: 0.9
+  title: 'Se uma máquina imita a vida,
+
+    o que é a vida?'
+  title_size: 84
+  second: E quem a montou?
+  spec: true
+  ghost: jaquetdroz_writer
+- id: S14
+  start: 69.0
+  end: 76.0
+  kind: full
+  trans: paper
+  trans_dur: 0.9
+  sub: light
+  asset: watt_painting
+  crop:
+  - 0.02
+  - 0.02
+  - 0.98
+  - 0.98
+  motion:
+    z0: 1.02
+    z1: 1.08
+    fx0: 0.46
+    fy0: 0.5
+    fx1: 0.54
+    fy1: 0.5
+  foot: James Eckford Lauder, 1859 · domínio público
+- id: S15
+  start: 76.0
+  end: 82.0
+  kind: full
+  sub: light
+  asset: watt_painting
+  crop:
+  - 0.3
+  - 0.2
+  - 0.88
+  - 0.95
+  motion:
+    z0: 1.0
+    z1: 1.1
+    fx0: 0.55
+    fy0: 0.45
+    fx1: 0.45
+    fy1: 0.55
+  foot: James Eckford Lauder, 1859 · domínio público
+- id: S16
+  start: 82.0
+  end: 88.0
+  kind: plate
+  trans: wipe
+  trans_dur: 0.8
+  asset: watt
+  crop:
+  - 0.02
+  - 0.02
+  - 0.98
+  - 0.98
+  layout: plate-right
+  plate_h: 780
+  label:
+    name: James Watt (1736–1819)
+  foot: 'retrato: Henry Howard · domínio público'
+- id: S17
+  start: 88.0
+  end: 97.0
+  kind: plate
+  asset: carnot_1824_title
+  crop:
+  - 0.0
+  - 0.0
+  - 1.0
+  - 1.0
+  layout: plate-left
+  plate_h: 820
+  label:
+    name: Sadi Carnot
+    note: Réflexions, 1824
+  foot: Sadi Carnot · domínio público
+- id: S18
+  start: 97.0
+  end: 113.0
+  kind: quote
+  trans_dur: 0.9
+  asset: carnot_1824_p38_quote
+  crop:
+  - 0.0
+  - 0.0
+  - 1.0
+  - 1.0
+  highlight:
+  - 0.16
+  - 0.24
+  - 0.95
+  - 0.63
+  caption: S. Carnot, Réflexions…, 1824, p. 38
+  quote: '«A potência motriz do calor é independente dos agentes
+
+    empregados para a realizar».'
+- id: S19
+  start: 113.0
+  end: 120.0
+  kind: plate
+  trans: paper
+  trans_dur: 0.9
+  asset: sadi_carnot
+  crop:
+  - 0.02
+  - 0.0
+  - 0.98
+  - 1.0
+  layout: plate-right
+  plate_h: 800
+  label:
+    name: Sadi Carnot (1796–1832)
+  foot: litografia de L.-L. Boilly · domínio público
+- id: S20
+  start: 120.0
+  end: 127.0
+  kind: title
+  trans: scale
+  trans_dur: 0.8
+  title: Qual é o limite?
+  title_size: 96
+  subtitle: não o melhor motor — o teto de todas as máquinas
+  kicker: a pergunta de Carnot
+- id: S21
+  start: 127.0
+  end: 134.0
+  kind: quote
+  asset: carnot_1824_p38_quote
+  crop:
+  - 0.0
+  - 0.0
+  - 1.0
+  - 1.0
+  highlight:
+  - 0.16
+  - 0.24
+  - 0.95
+  - 0.63
+  caption: S. Carnot, Réflexions…, 1824, p. 38
+  quote: '«A potência motriz do calor é independente dos agentes
+
+    empregados para a realizar».'
+- id: S22
+  start: 134.0
+  end: 141.0
+  kind: bars
+  trans: wipe
+  trans_dur: 0.8
+  foot: esquema · sem equações
+- id: S23
+  start: 141.0
+  end: 148.0
+  kind: plate
+  asset: clapeyron_1837_fig1
+  crop:
+  - 0.0
+  - 0.0
+  - 1.0
+  - 1.0
+  layout: center
+  plate_h: 660
+  label:
+    name: Clapeyron
+    note: a curva P–V, 1837
+  foot: fig. 1, Scientific Memoirs, 1837 · domínio público
+- id: S24
+  start: 148.0
+  end: 154.0
+  kind: medallion
+  asset: clapeyron
+  crop:
+  - 0.06
+  - 0.02
+  - 0.94
+  - 0.62
+  label:
+    name: Émile Clapeyron (1799–1864)
+  foot: 'retrato: autor e data não confirmados · domínio público'
+- id: S25
+  start: 154.0
+  end: 169.0
+  kind: curve
+  spec: true
+  foot: desenho programático · sem equações
+- id: S26
+  start: 169.0
+  end: 175.0
+  kind: dossier
+  trans: paper
+  trans_dur: 0.8
+  asset: joule2
+  crop:
+  - 0.02
+  - 0.02
+  - 0.98
+  - 0.98
+  fac: joule_1843_p839_equivalent
+  fac_caption: J. P. Joule, On the Mechanical Equivalent of Heat, 1843, p. 839
+  fac_translation: «Entre os dois há sempre uma relação constante.»
+  label:
+    name: James Prescott Joule (1818–1889)
+  foot: Popular Science Monthly · domínio público · Joule, 1843, p. 839 · trad. própria
+- id: S27
+  start: 175.0
+  end: 181.0
+  kind: plate
+  trans: cut
+  asset: kelvin2
+  crop:
+  - 0.02
+  - 0.02
+  - 0.98
+  - 0.98
+  layout: plate-left
+  plate_h: 800
+  label:
+    name: William Thomson (1824–1907)
+  foot: 'foto: Russell & Sons, 1906 · sem restrições conhecidas'
+- id: S28
+  start: 181.0
+  end: 189.0
+  kind: plate
+  trans: wipe
+  trans_dur: 0.8
+  asset: clausius
+  crop:
+  - 0.02
+  - 0.02
+  - 0.98
+  - 0.98
+  layout: plate-right
+  plate_h: 800
+  label:
+    name: Rudolf Clausius (1822–1888)
+  foot: AIP Emilio Segrè Visual Archives · CC0
+- id: S29
+  start: 189.0
+  end: 199.0
+  kind: quote
+  trans: paper
+  trans_dur: 0.8
+  asset: clausius_quote
+  crop:
+  - 0.512
+  - 0.79
+  - 0.978
+  - 0.958
+  highlight:
+  - 0.0
+  - 0.5
+  - 1.0
+  - 1.0
+  plate_y: 200
+  caption: R. Clausius, Annalen der Physik, 1865, p. 400
+  quote: '«A energia do mundo é constante.
+
+    A entropia do mundo tende para um máximo».'
+- id: S30
+  start: 199.0
+  end: 205.0
+  kind: arrow
+  caption: o sentido do tempo
+  spec: true
+  foot: sobre Clausius, 1865
+- id: S31
+  start: 205.0
+  end: 211.0
+  kind: particles
+  trans: paper
+  trans_dur: 0.9
+  caption: a mistura não se desfaz
+  foot: esquema programático
+- id: S32
+  start: 211.0
+  end: 221.0
+  kind: full
+  trans: blur
+  trans_dur: 0.8
+  sub: light
+  asset: deepfield
+  motion:
+    z0: 1.0
+    z1: 1.12
+    fx0: 0.48
+    fy0: 0.5
+    fx1: 0.52
+    fy1: 0.5
+  foot: NASA / ESA · domínio público
+- id: S33
+  start: 221.0
+  end: 227.0
+  kind: plate
+  asset: cmb
+  crop:
+  - 0.04
+  - 0.04
+  - 0.96
+  - 0.96
+  layout: center
+  plate_h: 500
+  label:
+    name: Radiação cósmica de fundo
+    note: uma imagem observável, não uma fotografia do Big Bang
+  foot: NASA / WMAP · domínio público
+- id: S34
+  start: 227.0
+  end: 233.0
+  kind: quote
+  asset: thomson_1852_p304
+  crop:
+  - 0.045
+  - 0.2
+  - 0.955
+  - 0.842
+  highlight:
+  - 0.0
+  - 0.0
+  - 1.0
+  - 0.22
+  plate_y: 90
+  caption: W. Thomson, Philosophical Magazine, 1852, p. 304
+  quote: '«Uma tendência universal da natureza
+
+    para a dissipação da energia mecânica».'
+- id: S35
+  start: 233.0
+  end: 247.0
+  kind: boltzmann
+  trans: paper
+  trans_dur: 0.9
+  asset: boltzmann4
+  crop:
+  - 0.02
+  - 0.02
+  - 0.98
+  - 0.98
+  label:
+    name: Ludwig Boltzmann (1844–1906)
+  fac: boltzmann_1896_p115_wahrscheinlichkeit
+  fac_caption: L. Boltzmann, Vorlesungen über Gastheorie, 1896, p. 115
+  fac_translation: «Esta fórmula é agora obtida por simples contagem.»
+  formula: S = k log W
+  formula_note: notação de Planck
+  foot: 'foto: 1902 · domínio público · Boltzmann, 1896, p. 115 · trad. própria'
+- id: S36
+  start: 247.0
+  end: 256.0
+  kind: recap
+  trans: scale
+  trans_dur: 0.8
+  line: 1
+  line_id: L33
+- id: S37
+  start: 256.0
+  end: 262.0
+  kind: recap
+  line: 2
+  line_id: L34
+- id: S38
+  start: 262.0
+  end: 269.0
+  kind: recap
+  line: 3
+  line_id: L35
+- id: S39
+  start: 269.0
+  end: 275.0
+  kind: question
+  trans: scale
+  trans_dur: 0.8
+  text: 'Que limites tem
+
+    uma máquina que pensa?'
+  line_id: L36
+  foot: 'Landauer, 1961: apagar um bit tem um custo mínimo'
+- id: S40
+  start: 275.0
+  end: 281.0
+  kind: question
+  text: 'Há um limite para o silício
+
+    e para o neurónio?'
+  line_id: L37
+- id: S41
+  start: 281.0
+  end: 287.0
+  kind: question
+  text: 'E se informação e física
+
+    fossem o mesmo?'
+  line_id: L38
+  foot: 'Shannon 1948 · Jaynes 1957 · Wheeler 1990 ·
+
+    Vopson 2022–23, hipótese contestada'
+- id: S42
+  start: 287.0
+  end: 294.0
+  kind: statement
+  trans: paper
+  trans_dur: 1.0
+  text: 'Talvez o universo, ao construir-se,
+
+    seja o modo de se conhecer.'
+  line_id: L39
+  spec: true
+- id: S43
+  start: 294.0
+  end: 298.0
+  kind: closing
+  trans: paper
+  trans_dur: 1.0
+  text: 'Falta o Carnot
+
+    da máquina que pensa.'
+  line_id: L40
+  subtitle: Um modelo que revela os limites e o potencial do pensamento — humano e artificial — e o que os distingue.
