@@ -26,7 +26,7 @@ O comando chama automaticamente `build/audio.py`, que:
 | `make_conto_pdf.py` | compõe `deliver/uc/CONTO.pdf` a partir de `CONTO.md` |
 | `fonts/` | Space Grotesk (`display`) + Inter, com licenças OFL |
 | `contact.py` | folhas de contacto de 30 s em `build/review/` |
-| `check_congruence.py` | cruza guião, tempos, planos, assets e atribuição; 138 verificações (v6) |
+| `check_congruence.py` | cruza guião, tempos, planos, assets e atribuição; 140 verificações (v6.1) |
 | `audio/timing.json` | ID, entrada relativa, duração, texto e colocação absoluta de cada frase (espeak-ng) |
 | `audio/timing_neural.json` | mesmos campos para a voz neural entregue; lido com `--timing` |
 | `config.yaml` | **obsoleto** (animático v0); mantido apenas como registo histórico |
@@ -82,13 +82,20 @@ ffmpeg -y -i build/animatic_v06_silent.mp4 -i build/audio/final_neural.wav \
     deliver/inercia/termollm_1080p25.mp4
 ```
 
-A taxa de cada frase é tentada por ordem `+0%, -4%, -8%, -12%, -16%, -20%`: escolhe-se a primeira que caiba no intervalo do guião. As 40 frases couberam a `+0%`, com 81,8 s de fala em 298 s, sem sobreposições e última frase a terminar em 295,51 s (com `OFFSET`). O render final: 298,0 s, 1920×1080@25, H.264 VAAPI QP 25 / AAC 192 kb/s estéreo 48 kHz, 34,5 MiB, −15,9 LUFS / −1,5 dBTP. A variante rule-based usa o mesmo vídeo silencioso com `build/audio/final.wav` e o `timing.json` por omissão.
+A taxa de cada frase é tentada por ordem `+0%, -4%, -8%, -12%, -16%, -20%`: escolhe-se a primeira que caiba no intervalo do guião. As 40 frases couberam a `+0%`, com 126,6 s de fala em 298 s, sem sobreposições e última frase a terminar em 296,64 s (com `OFFSET`). O render final: 298,0 s, 1920×1080@25, H.264 VAAPI QP 25 / AAC 192 kb/s estéreo 48 kHz, 34,6 MiB, −15,9 LUFS / −1,5 dBTP. A variante rule-based usa o mesmo vídeo silencioso com `build/audio/final.wav` e o `timing.json` por omissão.
+
+## Revisão v6.1 (28 nov. 2026)
+
+- `synthesize()` já não usa `silenceremove` do ffmpeg: o silêncio é recortado em Python por envelope RMS (20 ms, −45 dB, 50 ms de silêncio garantidos em cada extremo), para não cortar consoantes finais. Fala real: 126,6 s; as 40 linhas terminam com os últimos 30 ms a −240 dB.
+- `recap_card` usa largura 1500 px (linha 2 sem quebra); barra de S43 centrada em `W//2`; barra do título com alpha dependente de `a`; S20 sem `spec`.
+- Crop de Clausius alargado em S29 e `draw_arrow`; `highlight` cobre as duas leis. Joule e Clapeyron regenerados/cortados; inset2 de S11 passa a 150 px.
+- 140 verificações de congruência, 0 falhas (inclui cauda < −55 dB e soma das durações).
 
 ## Revisão v6 (28 nov. 2026)
 
 - Sistema editorial: `#F4F1EA` / `#171717` / `#6C6860` / `#D04A2B`, Space Grotesk + Inter; sem moldura, cabeça corrente, marcas `EST.`/`FACS.`/`FIG.`/`Q.` nem assinaturas. Uma legenda de duas linhas e um crédito de rodapé por plano.
 - Função única `transition_frame(prev, cur, a, kind)` usada por `transition_at` no render e nos stills: `wipe` em S16/S22/S28, `scale` em S20/S36/S39, `blur` em S32; `paper` nos cartões de capítulo e `cut` em S00/S27.
-- Voz Duarte com processamento limpo; L09 e L13 reformuladas; 327 palavras; 138 verificações, 0 falhas.
+- Voz Duarte com processamento limpo; L09 e L13 reformuladas; 327 palavras; 140 verificações, 0 falhas.
 
 ## Substituições sem reeditar a imagem
 

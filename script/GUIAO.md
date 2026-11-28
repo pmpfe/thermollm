@@ -1,6 +1,6 @@
-# GUIÃO FINAL — v6 (28 nov. 2026)
+# GUIÃO FINAL — v6.1 (28 nov. 2026)
 
-> **Nota de versão — v6 (28 nov. 2026):** revisão pedida pelo realizador: sistema visual editorial moderno (sem moldura nem etiquetas excessivas), voz neural `pt-PT-DuarteNeural` com ritmo natural, expressões sobre o vapor reformuladas e novas transições discretas. Mudaram 2 falas (L09 e L13); os 40 IDs, os stamps, os tempos e a montagem (44 planos, 298,0 s) não mudaram. Ver `QA.md`, secção «v6 — editorial moderno e voz natural».
+> **Nota de versão — v6.1 (28 nov. 2026):** mantém o sistema visual editorial, as falas L09/L13 e a voz `pt-PT-DuarteNeural`. A revisão v6.1 corrigiu a cauda das 40 falas (recorte por envelope RMS, sem truncar consoantes), passando a fala total de 81,8 s para 126,6 s; os 40 IDs, os stamps, os tempos e a montagem (44 planos, 298,0 s) não mudaram. Ver `QA.md`, secção «v6.1 — cauda da voz e detalhes de composição».
 
 **Título:** A Seta do Tempo — notas sobre o limite das máquinas
 **Duração:** 4:58 (limite 5:00; margem 2 s). A montagem começa com um cartão de título de 3 s; todas as entradas desta tabela são relativas ao início da narração e são deslocadas +3 s no filme.
@@ -137,7 +137,7 @@ Não se diz: «Carnot descobriu a segunda lei», «Boltzmann escreveu S = k log 
 | Piper `pt_PT-tugao-medium` (VITS) | `voice_samples/sample_piper.wav` | 8,5 s | rejeitada: genAI, além de rápida (≈184 ppm) |
 | edge-tts `pt-PT-RaquelNeural` | `voice_samples/edge_raquel.mp3` | 13,0 s | comparada no CHECKPOINT 1 e usada em v0.5–v5; substituída em v6 |
 | edge-tts `pt-PT-RaquelNeural` (v5) | `voice_samples/sample_neural_raquel.mp3` | 14,7 s | voz principal até v5; termos por confirmar |
-| edge-tts `pt-PT-DuarteNeural` (v6) | `voice_samples/edge_duarte.mp3` | 11,5 s | **voz entregue** — 40 frases a `+0%`, 81,8 s de fala; termos por confirmar |
+| edge-tts `pt-PT-DuarteNeural` (v6) | `voice_samples/edge_duarte.mp3` | 11,5 s | **voz entregue** — 40 frases a `+0%`, 126,6 s de fala; termos por confirmar |
 
 A variante principal continua a ser `build/voice_neural.py`: `edge-tts` com `pt-PT-DuarteNeural` e a taxa mais rápida (natural) que caiba em cada intervalo do guião (`+0%`, `-4%`, … até `-20%`). Em v6 as legendas voltaram a ser actualizadas com as frases novas — o renderizador lê `build/audio/timing_neural.json` quando se passa `--timing`, e `build/audio/timing.json` regera com `build/audio.py --force` para a variante rule-based. A variante rule-based usa `espeak-ng -v pt -s 128 -p 44 -g 1` e um dicionário de **respelling apenas à entrada do espeak-ng** (p. ex. «Joule» → «Djul»); as legendas e este guião mantêm a grafia correcta. Em ambas, o áudio de cada frase é um ficheiro separado, colocado na linha temporal pelos tempos da tabela acima mais `OFFSET`; substituir por voz humana é trocar os ficheiros em `build/audio/lines/` (ou `lines_neural/`), sem alterar a montagem.
 

@@ -9,13 +9,17 @@ Uso: python3 build/check_congruence.py
 
 import csv
 import json
+import math
 import re
 import sys
 from pathlib import Path
 
+import numpy as np
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "build"))
 from timeline import SHOTS, NO_SUB, OFFSET, TOTAL  # noqa: E402
+import audio as A  # noqa: E402
 
 errors = []
 notes = []
@@ -246,6 +250,22 @@ def main():
           "última frase neural termina antes de 298 s")
     check(any(r.get("rate", "").lstrip("+") == "0%" for r in nlines),
           "pelo menos uma frase neural a 0%/ +0%")
+
+    tails, file_durations = [], []
+    for r in nlines:
+        x, sr = A.read_wav(ROOT / r["file"])
+        seg = x[-int(0.03 * sr):]
+        db = 20 * math.log10(float(np.sqrt(np.mean(seg ** 2))) + 1e-12)
+        tails.append((r["id"], db))
+        file_durations.append(len(x) / sr)
+    check(all(db < -55 for _, db in tails),
+          "as 40 linhas neurais terminam em silêncio (últimos 30 ms < −55 dB)"
+          + (f" (pior: {max(tails, key=lambda t: t[1])})" if not all(
+              db < -55 for _, db in tails) else ""))
+    total_declared = sum(r["duration"] for r in nlines)
+    check(abs(total_declared - sum(file_durations)) < 0.05,
+          "total de fala no timing_neural.json = soma das durações dos WAV "
+          f"({total_declared:.1f} s)")
 
     check("perguntou ao vapor" not in guide.lower() and
           "aplicado a sua mecânica ao vapor" not in guide.lower(),

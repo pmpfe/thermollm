@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Voz neural entregue para «A Seta do Tempo» (v0.6).
+"""Voz neural entregue para «A Seta do Tempo» (v0.6.1).
 
-Gera as 40 frases com edge-tts (Azure neural, pt-PT Raquel/Duarte), ajustando
-a taxa de fala de cada frase ao intervalo já reservado no guião. As saídas
-não alteram a linha temporal usada pelo renderizador:
+Gera as 40 frases com edge-tts 7.3.1 (Azure neural, pt-PT-DuarteNeural),
+ajustando a taxa de fala de cada frase ao intervalo já reservado no guião.
+O silêncio é recortado em Python por envelope RMS (20 ms, limiar −45 dB,
+margem de 50 ms de silêncio em cada extremo), sem `silenceremove` do ffmpeg,
+para não cortar consoantes finais. As saídas não alteram a linha temporal
+usada pelo renderizador:
 
     build/audio/lines_neural/LNN.wav   voz seca, 48 kHz mono
     build/audio/final_neural.wav       mistura normalizada, 298 s
@@ -77,20 +80,40 @@ def synthesize(text, voice, rate, dest):
                 raise
             print(f"    nova tentativa ({exc.__class__.__name__})", file=sys.stderr)
             time.sleep(1.5 + attempt)
-    af = ("silenceremove=start_periods=1:start_duration=0.08:start_threshold=-52dB,"
-          "areverse,silenceremove=start_periods=1:start_duration=0.08:"
-          "start_threshold=-52dB,areverse,"
-          "highpass=f=80,lowpass=f=12000,"
+    # Sem `silenceremove` no ffmpeg: a remoção de silêncio é feita em Python
+    # com envelope RMS, para não truncar consoantes finais. O filtro de áudio
+    # apenas limpa e dá presença suave à voz neural.
+    af = ("highpass=f=80,lowpass=f=12000,"
           "equalizer=f=3200:t=q:w=0.9:g=1.2,"
           "acompressor=threshold=0.12:ratio=1.8:attack=8:release=120")
+    filtered = dest.with_suffix(".filtered.wav")
     subprocess.run(
         ["ffmpeg", "-y", "-loglevel", "error", "-i", str(mid),
-         "-af", af, "-ar", str(A.SR), "-ac", "1", str(dest)],
+         "-af", af, "-ar", str(A.SR), "-ac", "1", str(filtered)],
         check=True,
     )
     mid.unlink(missing_ok=True)
-    x, sr = A.read_wav(dest)
+    x, sr = A.read_wav(filtered)
     assert sr == A.SR
+    # Envelope RMS de 20 ms: primeira/última janelas acima de −45 dB, com
+    # margem de 50 ms de cada lado. Garante silêncio no início e no fim.
+    block = int(0.02 * sr)
+    n = len(x) // block
+    if n:
+        rms = np.sqrt(np.mean(x[:n * block].reshape(n, block) ** 2, axis=1))
+        active = np.flatnonzero(rms > 10 ** (-45 / 20))
+        if active.size:
+            # A síntese pode terminar com fala até à última amostra: cortar às
+            # janelas activas e acrescentar 50 ms de silêncio em cada extremo
+            # é mais seguro do que confiar no silêncio original do mp3.
+            margin = int(0.05 * sr)
+            i0 = int(active[0]) * block
+            i1 = (int(active[-1]) + 1) * block
+            x = np.concatenate([np.zeros(margin, dtype=np.float32),
+                                x[i0:i1],
+                                np.zeros(margin, dtype=np.float32)])
+    A.write_wav(dest, x)
+    filtered.unlink(missing_ok=True)
     return len(x) / A.SR
 
 

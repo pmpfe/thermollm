@@ -139,7 +139,7 @@ SHOTS = [
       inset=dict(asset="lcarnot_1803_title.png", crop=(0.00, 0.00, 1.00, 1.00),
                  height=380),
       inset2=dict(asset="lcarnot_1803_p255_choc.png",
-                  crop=(0.00, 0.00, 1.00, 1.00), height=110,
+                  crop=(0.00, 0.00, 1.00, 1.00), height=150,
                   caption="L. Carnot, Principes…, 1803, p. 255 · trad. própria"),
       label=dict(name="Lazare Carnot",
                  note="engenheiro e revolucionário, 1803"),
@@ -213,7 +213,7 @@ SHOTS = [
       title_size=96,
       subtitle="não o melhor motor — o teto de todas as máquinas",
       kicker="a pergunta de Carnot",
-      spec=True, sub="none", trans="scale", trans_dur=0.8),
+      sub="none", trans="scale", trans_dur=0.8),
 
     S("S21", 127.0, 134.0, "quote", asset="carnot_1824_p38_quote.png",
       crop=(0.00, 0.00, 1.00, 1.00),
@@ -271,8 +271,8 @@ SHOTS = [
        sub="dark", trans="wipe", trans_dur=0.8),
 
     S("S29", 189.0, 199.0, "quote", asset="clausius_quote.png",
-      crop=(0.525, 0.790, 0.965, 0.958),
-      highlight=(0.00, 0.62, 1.00, 1.00),
+      crop=(0.512, 0.790, 0.978, 0.958),
+      highlight=(0.00, 0.50, 1.00, 1.00),
       plate_y=200,
       caption="R. Clausius, Annalen der Physik, 1865, p. 400",
       quote="«A energia do mundo é constante.\nA entropia do mundo tende para um máximo».",

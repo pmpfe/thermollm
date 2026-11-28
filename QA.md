@@ -1,6 +1,6 @@
 # QA — Afirmações factuais, fontes e estado
 
-**Última actualização:** 28 nov. 2026 (v6).
+**Última actualização:** 28 nov. 2026 (v6.1).
 **Legenda:** ✅ CONFIRMADO · ⚠️ CONFIRMADO COM NUANCE · ❓ NÃO CONFIRMADO · 💭 INTERPRETAÇÃO/ESPECULAÇÃO
 
 ## v6 — editorial moderno e voz natural
@@ -13,17 +13,32 @@ Pedido do realizador: uma solução de design menos clássica/vintage que concil
 | Papel e chapas | Sem textura fibrosa, luz móvel e vinheta de fundo; grão fino ±1,5 e gradiente vertical de 1 %. Duotone neutro (`#1A1816` / `#F6F2EA` / `#867E74`), sem `texture_multiply` nem bordo sépia; sombra suave (alpha 38, blur 24, dy 10) só para separar chapas. Vinheta leve (18) nos planos cheios. | `build/render.py`; stills | ✅ |
 | Remoções | `engrave_page`, `paste_running_head`, `figure_mark`, `label_block` e assinaturas renderizadas foram eliminados; S35 passa a bloco tipográfico `S = k log W` (56 px) + «notação de Planck» (15 px), sem pedra escura. | verificações em `build/check_congruence.py` | ✅ |
 | Legendas | Um bloco por plano: `name` em Space Grotesk Medium 31 px + `note` em Inter 21 px, com barra de acento 28×3 px acima; sem `kicker`/`dates` no label. Um único crédito por plano, Inter 13 px a ~55 % de opacidade, y≈1042. Legendas faladas em Inter 34 px, com losango pequeno nas frases especulativas. | `build/timeline.py`; stills | ✅ |
-| Voz | `edge-tts` 7.3.1 com `pt-PT-DuarteNeural`, taxas `+0% → -20%` (todas as 40 frases ficaram a `+0%`); highpass 80, lowpass 12000, presença suave a 3,2 kHz e compressão leve, sem efeitos robóticos. Fala real: **81,8 s** em 298 s; 40 frases, sem sobreposições, última termina em 295,51 s (com `OFFSET`). | `build/audio/timing_neural.json`; `final_neural.wav` | ✅ (valor real abaixo da estimativa inicial de ~131 s: Duarte a 0 % é mais rápido; não se abrandou artificialmente) |
+| Voz | `edge-tts` 7.3.1 com `pt-PT-DuarteNeural`, taxas `+0% → -20%` (todas as 40 frases ficaram a `+0%`); highpass 80, lowpass 12000, presença suave a 3,2 kHz e compressão leve, sem efeitos robóticos. Fala real: **126,6 s** em 298 s; 40 frases, sem sobreposições, última termina em 296,64 s (com `OFFSET`). | `build/audio/timing_neural.json`; `final_neural.wav` | ✅ (valor real abaixo da estimativa inicial de ~131 s: Duarte a 0 % é mais rápido; não se abrandou artificialmente) |
 | Reserva espeak-ng | Regenerada com as frases novas: 327 palavras, 179,5 s de fala. | `build/audio/timing.json`; `build/audio.py --force` | ✅ |
 | Transições | `transition_frame(prev, cur, a, kind)` partilhada pelo render e por `--stills`: `cut` (S00, S27), `paper` (S13, S14, S19, S26, S29, S31, S35, S42, S43), `wipe` (S16, S22, S28), `scale` (S20, S36, S39), `blur` (S32). Desvio documentado: S28 usa `wipe` em vez de `cut`, para cumprir o mínimo de duas varreduras; S27 mantém o corte seco. | verificações em `build/check_congruence.py`; stills de 69,3 / 82,3 / 120,3 / 134,3 / 169,3 / 181,3 / 211,3 s | ✅ |
 | Expressões | L09 passa a «Lazare Carnot talvez tenha procurado o limite das máquinas de vapor.» [E]; L13 passa a «A máquina a vapor avançou antes da teoria.» [I]. Sem «perguntou ao vapor» nem «aplicado a sua mecânica ao vapor». A nota de S11 é factual («engenheiro e revolucionário, 1803»); a especulação fica na legenda falada. | `script/GUIAO.md`; verificações | ✅ |
 | Narração | 327 palavras: 302 (92,4 %) nas cenas 0–5 + recap e 25 (7,6 %) nas perguntas de IA/informação. | `script/GUIAO.md`; `build/audio.py` | ✅ |
-| Render e entrega | 298,0 s, 1920×1080@25, H.264 VAAPI QP 25 / AAC 192 kb/s estéreo 48 kHz, 34,5 MiB, −15,9 LUFS / −1,5 dBTP (ebur128). Fotogramas codificados inspeccionados em 63,0 / 169,5 / 240,5 / 250,5 / 296,5 s: sem moldura, cabeça corrente, `FIG.`, letras cortadas ou fórmula sobre a assinatura da fotografia. | `deliver/inercia/termollm_1080p25.mp4`; `ffprobe` | ✅ |
-| Áudio entregue | Correlação 1,0 com `final_neural.wav` e 0,04 com a reserva espeak-ng; última frase a 295,51 s. | `ffmpeg` + NumPy | ✅ |
-| Congruência | `python3 build/check_congruence.py`: 138 verificações, 0 falhas. Ajustes: S08 consulta L06 + STORYBOARD; `people` exige `label.name`; S11 consulta L09. Novas verificações de funções removidas, labels, transições, fontes, `timing_neural.json`, expressões e recap exacto. | `build/check_congruence.py` | ✅ |
+| Render e entrega | 298,0 s, 1920×1080@25, H.264 VAAPI QP 25 / AAC 192 kb/s estéreo 48 kHz, 34,6 MiB, −15,9 LUFS / −1,5 dBTP (ebur128). Fotogramas codificados inspeccionados em 63,0 / 169,5 / 240,5 / 250,5 / 296,5 s: sem moldura, cabeça corrente, `FIG.`, letras cortadas ou fórmula sobre a assinatura da fotografia. | `deliver/inercia/termollm_1080p25.mp4`; `ffprobe` | ✅ |
+| Áudio entregue | Correlação 1,0 com `final_neural.wav` e 0,04 com a reserva espeak-ng; última frase a 296,64 s. | `ffmpeg` + NumPy | ✅ |
+| Congruência | `python3 build/check_congruence.py`: 140 verificações, 0 falhas. Ajustes: S08 consulta L06 + STORYBOARD; `people` exige `label.name`; S11 consulta L09. Novas verificações de funções removidas, labels, transições, fontes, `timing_neural.json`, expressões e recap exacto. | `build/check_congruence.py` | ✅ |
 | Termos da voz neural | Licença de uso e compatibilidade com a regra «sem genAI» da Mostra Wild continuam por confirmar; a variante espeak-ng permanece pronta. | `research/06_inercia.md` | ❓ confirmar antes de submeter |
 
-**Ressalva v6 mantida:** a voz entregue é a neural, como pedido pelo realizador; os termos edge-tts/Azure e a regra «sem genAI» da Mostra Wild **não estão confirmados**. Em caso de dúvida, submeter a variante espeak-ng.
+### v6.1 — cauda da voz e detalhes de composição (28 nov. 2026)
+
+Revisão do v6 após ver os stills e analisar o áudio; os 44 planos, os tempos, `OFFSET`, `TOTAL`, os 40 IDs, as falas L09/L13, a paleta e a tipografia não mudaram.
+
+| Item | Correcção | Verificação | Estado |
+|---|---|---|---|
+| Cauda da voz | Retirado o `silenceremove` de cauda do ffmpeg, que truncava consoantes finais. O corte passa a ser feito em Python por envelope RMS (20 ms, limiar −45 dB) com 50 ms de silêncio garantidos em cada extremo. | As 40 linhas `lines_neural/LNN.wav` terminam com últimos 30 ms a −240 dB (silêncio digital); Verificação nova em `check_congruence.py` | ✅ |
+| Duração da fala | Total real passou de 81,8 s para **126,6 s**; as 40 frases continuam a `+0%`, sem sobreposições, última a 296,64 s. | `timing_neural.json`; soma das durações dos WAV igual à soma declarada | ✅ |
+| Recap S36–S38 | Largura de `text_layer` de 1440 → 1500 px: a linha 2 já não quebra, ficando «— e o que não é.» na mesma linha. | still 253,0 s | ✅ |
+| Fecho S43 | Barra de acento centrada em `W//2` em vez de usar `lay.width` (1500). | still 296,5 s | ✅ |
+| Cartão S20 | Removido `spec=True` (losango a mais); mantidos kicker e barra. Alpha da barra do título multiplicado por `a`, para não aparecer solta durante a transição. | stills 120,3 e 123,5 s | ✅ |
+| Clausius S29/S30 | Crop alargado para `(0.512, 0.790/0.8775, 0.978, 0.958)`; `draw_arrow` começa abaixo da linha parcial superior e o `highlight` passa a abranger as duas leis. | stills 195,0 e 202,0 s | ✅ |
+| Fac-símiles | Joule regenerado a partir do scan original com margem superior (primeira linha inteira); Clapeyron cortado abaixo da última linha completa (sem linha parcial); inset2 de S11 passou de 110 para 150 px (frase inteira). | stills 51,0 / 145,0 / 172,5 s | ✅ |
+| Congruência | `python3 build/check_congruence.py`: 140 verificações, 0 falhas (duas novas: caudal < −55 dB e soma das durações). | `build/check_congruence.py` | ✅ |
+
+**Ressalva v6.1 mantida:** a voz entregue é a neural, como pedido pelo realizador; os termos edge-tts/Azure e a regra «sem genAI» da Mostra Wild **não estão confirmados**. Em caso de dúvida, submeter a variante espeak-ng.
 
 | # | Afirmação | Onde aparece | Fonte | Estado |
 |---:|---|---|---|---|

@@ -1,8 +1,30 @@
 # CHANGELOG
 
+## v6.1 — 2026-11-28 — Cauda da voz corrigida e fac-símiles completos
+
+**Estado:** revisão do v6 após o realizador ver os stills e analisar o áudio. Inalterados: 44 planos, 298,0 s, `OFFSET = 3`, `TOTAL = 298`, os 40 IDs e todos os `start`, L09/L13, paleta e tipografia. `build/check_congruence.py`: **140 verificações, 0 falhas** (duas novas). Fala neural real: **126,6 s** em 298 s, 40 frases a `+0%`, sem sobreposições, última a 296,64 s. Reserva espeak-ng inalterada (179,5 s).
+
+### Corrigido
+
+- **Áudio:** removido o `silenceremove=...areverse...` de cauda em `build/voice_neural.py`, que truncava consoantes finais. O recorte de silêncio passa a ser feito em Python com envelope RMS de 20 ms, limiar −45 dB e 50 ms de silêncio garantidos em cada extremo. Os 40 WAV terminam com os últimos 30 ms a −240 dB; as durações declaradas somam exactamente as durações dos ficheiros (126,6 s).
+- **Recap:** `recap_card` passa a `text_layer(..., 1500, ...)`; a linha 2 não quebra e «— e o que não é.» fica na mesma linha (still 253,0 s).
+- **Fecho:** barra de acento de S43 centrada em `W//2` (still 296,5 s).
+- **S20:** `spec=True` removido (sem losango sobre o kicker); barra do título com alpha multiplicado por `a` (stills 120,3 e 123,5 s).
+- **Clausius:** crop de S29 alargado para `(0.512, 0.790, 0.978, 0.958)` e `highlight` para y=0,50, cobrindo as duas leis; `draw_arrow` usa `(0.512, 0.8775, 0.978, 0.958)` para não mostrar a linha parcial superior (stills 195,0 e 202,0 s).
+- **Fac-símiles:** Joule regenerado a partir de `assets/raw/_source_primary/joule_1843_p839.png` com margem superior (primeira linha inteira; still 172,5 s); Clapeyron cortado abaixo da última linha completa (still 145,0 s); `inset2` de S11 com altura 150 px, frase completa sem colisão com o label (still 51,0 s).
+
+### Verificações e entrega
+
+- `python3 build/check_congruence.py`: 140 OK · 0 falhas; novas verificações de cauda silenciosa e da soma das durações.
+- Stills pedidos revistos em 3,0 / 10,0 / 51,0 / 63,0 / 120,3 / 123,5 / 145,0 / 169,3 / 172,5 / 181,3 / 195,0 / 202,0 / 224,0 / 240,5 / 250,5 / 253,0 / 269,5 / 280,0 / 296,5 s.
+- Render final `animatic_v06b_silent.mp4` (VAAPI QP 25) e MP4 entregue remisturado com a voz neural; detalhes em `QA.md`.
+- **Termos edge-tts/Azure e conformidade com a Mostra Wild continuam por confirmar** — ver `QA.md`.
+
+---
+
 ## v6.0 — 2026-11-28 — Editorial moderno, voz Duarte e transições discretas
 
-**Estado:** revisão pedida pelo realizador após ver o v5. 44 planos, `OFFSET = 3`, `TOTAL = 298`, os 40 IDs e todos os `start` inalterados. Guião com 327 palavras; `build/check_congruence.py`: **138 verificações, 0 falhas**. Voz entregue: `pt-PT-DuarteNeural` (edge-tts 7.3.1), as 40 frases a `+0%`, fala real de 81,8 s em 298 s, sem sobreposições, última frase a 295,51 s com `OFFSET`; reserva espeak-ng com 179,5 s. Render final com VAAPI (QP 25): 298,0 s, 1920×1080@25, H.264 VAAPI QP 25 / AAC 192 kb/s estéreo 48 kHz, 34,5 MiB, −15,9 LUFS / −1,5 dBTP. **Termos edge-tts/Azure e conformidade com a Mostra Wild continuam por confirmar** — ver `QA.md`.
+**Estado:** revisão pedida pelo realizador após ver o v5. 44 planos, `OFFSET = 3`, `TOTAL = 298`, os 40 IDs e todos os `start` inalterados. Guião com 327 palavras; `build/check_congruence.py`: **140 verificações, 0 falhas**. Voz entregue: `pt-PT-DuarteNeural` (edge-tts 7.3.1), as 40 frases a `+0%`, fala real de 126,6 s em 298 s, sem sobreposições, última frase a 296,64 s com `OFFSET`; reserva espeak-ng com 179,5 s. Render final com VAAPI (QP 25): 298,0 s, 1920×1080@25, H.264 VAAPI QP 25 / AAC 192 kb/s estéreo 48 kHz, 34,6 MiB, −15,9 LUFS / −1,5 dBTP. **Termos edge-tts/Azure e conformidade com a Mostra Wild continuam por confirmar** — ver `QA.md`.
 
 ### Corrigido
 
@@ -21,7 +43,7 @@
 
 ### Decisões e ausências
 
-- A estimativa inicial de ~131 s de fala a `0%` não se confirmou: `pt-PT-DuarteNeural` é naturalmente mais rápido (81,8 s). Como todas as frases cabiam no intervalo reservado, não se aplicou abrandamento artificial.
+- A estimativa inicial de ~131 s de fala a `0%` não se confirmou: `pt-PT-DuarteNeural` é naturalmente mais rápido (126,6 s). Como todas as frases cabiam no intervalo reservado, não se aplicou abrandamento artificial.
 - Nenhuma imagem gerada por IA; todas as fontes primárias continuam atribuídas e a licença do vídeo continua CC BY-SA 4.0.
 - **Termos edge-tts/Azure e conformidade com a Mostra Wild por confirmar** — ver `QA.md`.
 

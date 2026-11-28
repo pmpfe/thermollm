@@ -514,7 +514,7 @@ def draw_particles(frame, local, dur, rng):
 
 
 def draw_arrow(frame, local, dur):
-    bg = duotone("clausius_quote.png", crop=(0.525, 0.872, 0.965, 0.958))
+    bg = duotone("clausius_quote.png", crop=(0.512, 0.8775, 0.978, 0.958))
     s = 1600 / bg.width
     bg = bg.resize((1600, int(bg.height * s)), Image.Resampling.LANCZOS)
     bg = ImageEnhance.Brightness(bg).enhance(0.72)
@@ -970,7 +970,8 @@ class Renderer:
         if shot["trans"] != "cut":
             a *= min(1.0, max(0.0, (local - shot["trans_dur"] * 0.45) / 0.35))
         x, ty = 120, 340 if shot.get("second") else 360
-        d.rectangle((x, ty - 30, x + 28, ty - 27), fill=ACCENT + (255,))
+        d.rectangle((x, ty - 30, x + 28, ty - 27),
+                    fill=ACCENT + (int(255 * a),))
         if kick is not None:
             paste_soft(frame, kick, x, ty - 74, a)
         paste_soft(frame, title, x, ty, a)
@@ -1001,7 +1002,7 @@ class Renderer:
             num = text_layer(f"{i+1:02d}", 15, "sans", GRAY, 70,
                              weight="Medium")
             paste_soft(frame, num, 140, y + 12, 0.9)
-            lay = text_layer(text, 52, "display", INK, 1440, line_height=1.2,
+            lay = text_layer(text, 52, "display", INK, 1500, line_height=1.2,
                              weight="Regular")
             a = 0.16
             if i + 1 < shot["line"]:
@@ -1050,8 +1051,7 @@ class Renderer:
         lay = text_layer(shot["text"], 84, "display", INK, 1500,
                          align="center", line_height=1.18, weight="Medium")
         ty = 350
-        d.rectangle(((W - lay.width) // 2, ty - 32,
-                     (W - lay.width) // 2 + 28, ty - 29),
+        d.rectangle((W // 2 - 14, ty - 32, W // 2 + 14, ty - 29),
                     fill=ACCENT + (int(255 * a),))
         paste_soft(frame, lay, (W - lay.width) // 2, ty, a)
         sub = shot.get("subtitle")

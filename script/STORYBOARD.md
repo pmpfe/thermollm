@@ -1,6 +1,6 @@
-# STORYBOARD v6.0 — A Seta do Tempo
+# STORYBOARD v6.1 — A Seta do Tempo
 
-> **Nota de versão — v6 (28 nov. 2026):** revisão pedida pelo realizador. Os 44 planos, os tempos, `OFFSET = 3`, `TOTAL = 298` e os 40 IDs não mudaram. Mudaram L09 e L13; o sistema visual passa a editorial moderno (Space Grotesk + Inter), sem moldura, cabeça corrente, marcas de chapa/figura nem assinaturas renderizadas; a voz entregue é `pt-PT-DuarteNeural`; há três transições novas e discretas. Ver `QA.md`, secção «v6 — editorial moderno e voz natural».
+> **Nota de versão — v6.1 (28 nov. 2026):** revisão pedida pelo realizador. Os 44 planos, os tempos, `OFFSET = 3`, `TOTAL = 298` e os 40 IDs não mudaram. Mudaram L09 e L13; o sistema visual passa a editorial moderno (Space Grotesk + Inter), sem moldura, cabeça corrente, marcas de chapa/figura nem assinaturas renderizadas; a voz entregue é `pt-PT-DuarteNeural` com cauda corrigida (126,6 s de fala); há três transições novas e discretas. Em v6.1: recap sem quebra, barra de S43 centrada, S20 sem losango, crops de Clausius alargados e fac-símiles de Joule/Clapeyron e S11 sem linhas cortadas. Ver `QA.md`, secção «v6.1 — cauda da voz e detalhes de composição».
 
 1920×1080, 25 fps, **298,0 s** (4:58). A montagem abre com um cartão de título de 3 s; todas as entradas do guião são deslocadas por `OFFSET = 3,0 s`. Fonte de verdade: `build/timeline.py` (planos) + `build/audio/timing_neural.json` (falas da voz entregue, passada com `--timing`) ou `build/audio/timing.json` (reserva espeak-ng). Atribuição em `assets/ATTRIBUTION.csv`.
 

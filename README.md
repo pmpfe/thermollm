@@ -6,7 +6,7 @@ Vídeo-ensaio de 4:58 em português europeu, para a **Inércia 2026** (tema: TEM
 
 ## Estado
 
-**v6 (28 nov. 2026) — editorial moderno e voz natural.** Guião de 327 palavras, 44 planos, 298,0 s a 1080p25, H.264/AAC estéreo 34,5 MiB, −15,9 LUFS / −1,5 dBTP. Sistema visual editorial (fundo `#F4F1EA`, Space Grotesk + Inter, recortes vintage apenas como conteúdo), sem moldura, cabeça corrente, marcas FIG./EST. nem assinaturas; uma legenda de duas linhas e um crédito por plano. Voz entregue: `pt-PT-DuarteNeural` (edge-tts 7.3.1, 40 frases a `+0%`, 81,8 s de fala, sem sobreposições); reserva espeak-ng com 179,5 s. Transições `cut`/`paper`/`wipe`/`scale`/`blur` numa função única. `build/check_congruence.py`: 138 verificações, 0 falhas. **Os termos da voz neural e a conformidade com a regra «sem genAI» da Mostra Wild precisam de confirmação — ver `QA.md`.**
+**v6.1 (28 nov. 2026) — editorial moderno, voz com cauda corrigida e fac-símiles completos.** Guião de 327 palavras, 44 planos, 298,0 s a 1080p25, H.264/AAC estéreo 34,6 MiB, −15,9 LUFS / −1,5 dBTP. Sistema visual editorial (fundo `#F4F1EA`, Space Grotesk + Inter, recortes vintage apenas como conteúdo), sem moldura, cabeça corrente, marcas FIG./EST. nem assinaturas; uma legenda de duas linhas e um crédito por plano. Voz entregue: `pt-PT-DuarteNeural` (edge-tts 7.3.1, 40 frases a `+0%`, 126,6 s de fala, sem sobreposições); reserva espeak-ng com 179,5 s. Transições `cut`/`paper`/`wipe`/`scale`/`blur` numa função única. `build/check_congruence.py`: 140 verificações, 0 falhas. Em v6.1 o corte de silêncio da voz passou a ser feito por envelope RMS em Python (sem truncar consoantes finais) e os fac-símiles de Joule/Clapeyron e o inset de S11 foram refeitos sem linhas cortadas. **Os termos da voz neural e a conformidade com a regra «sem genAI» da Mostra Wild precisam de confirmação — ver `QA.md`.**
 
 ## Estrutura
 
@@ -42,7 +42,7 @@ deliver/
 - Ver `research/asset_upgrade_v3.md` para os 9 assets substituídos, fontes, licenças e riscos de crop.
 - Ver `assets/ATTRIBUTION.csv` para todas as licenças.
 - As citações originais e as novas fontes primárias estão em `research/02_documentos.md` e na secção v5 de `QA.md`, com tradução PT-PT nossa.
-- Correr `python3 build/check_congruence.py` (138 verificações, 0 falhas).
+- Correr `python3 build/check_congruence.py` (140 verificações, 0 falhas).
 
 ## Comandos de render e voz
 
@@ -74,4 +74,4 @@ python3 build/render.py --stills 38.0,51.0,63.0,116.5,123.5,250.5,296.5 \
 
 A Inércia 2026 não permite genAI fora da Mostra de genAI. Decisão original (CHECKPOINT 1): **Mostra Wild**, narração com espeak-ng (síntese de formantes por regras). Em v0.5, a pedido do realizador, a variante principal passou a usar edge-tts; em v6, também a pedido do realizador, a voz entregue é `pt-PT-DuarteNeural` com ritmo natural; a variante rule-based continua disponível. **Termos de uso e conformidade não confirmados:** ver `QA.md` antes de submeter. Licença do vídeo: **CC BY-SA 4.0** (por causa da fotografia CC BY-SA do Escritor de Jaquet-Droz). Ver `research/06_inercia.md`.
 
-O áudio é estéreo, normalizado a −16 LUFS e −1,5 dBTP; a narração é deliberadamente esparsa (81,8 s de fala em 298 s na variante Duarte; 179,5 s na variante espeak-ng), com pausas preenchidas por um leito sintético determinístico.
+O áudio é estéreo, normalizado a −16 LUFS e −1,5 dBTP; a narração é deliberadamente esparsa (126,6 s de fala em 298 s na variante Duarte; 179,5 s na variante espeak-ng), com pausas preenchidas por um leito sintético determinístico.

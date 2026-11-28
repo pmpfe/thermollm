@@ -7,12 +7,12 @@ LICENÇA: CC BY-SA 4.0 (indicada aqui, como permite o regulamento)
 
 FERRAMENTAS E IA
 - Imagem e animação: Python 3, Pillow, NumPy, ffmpeg; desenho programático, sem modelos generativos.
-- Narração (variante principal entregue): edge-tts 7.3.1, voz pt-PT-DuarteNeural, taxa adaptada por frase ao intervalo do guião (`+0%` a `-20%`); 327 palavras, 81,8 s de fala em 298 s, 40 frases sem sobreposições, última a terminar em 295,51 s (com OFFSET).
+- Narração (variante principal entregue): edge-tts 7.3.1, voz pt-PT-DuarteNeural, taxa adaptada por frase ao intervalo do guião (`+0%` a `-20%`); 327 palavras, 126,6 s de fala em 298 s, 40 frases sem sobreposições, última a terminar em 296,64 s (com OFFSET).
 - Narração (variante rule-based, reserva, sem modelos generativos): espeak-ng 1.52, voz pt (`-s 128 -p 44 -g 1`), 179,5 s de fala, regenerável com `build/audio.py --force`.
-- Tratamento de voz: highpass 80 Hz, lowpass 12 kHz, presença suave a 3,2 kHz, compressão leve e reverberação por convolução com uma resposta ao impulso sintética; sem efeitos robóticos.
+- Tratamento de voz: highpass 80 Hz, lowpass 12 kHz, presença suave a 3,2 kHz, compressão leve e reverberação por convolução com uma resposta ao impulso sintética; sem efeitos robóticos. O silêncio é recortado em Python por envelope RMS (20 ms, −45 dB, 50 ms garantidos em cada extremo), sem truncar consoantes finais (v6.1).
 - Som ambiente: síntese aditiva (somas de senos e ruído determinístico), gerada por código.
-- Mistura: estéreo, 48 kHz, −16 LUFS (medido: −15,9 LUFS), pico verdadeiro −1,5 dBTP; vídeo H.264 VAAPI QP 25 1080p25 / AAC 192 kb/s, 298,0 s, 34,5 MiB.
-- Nenhuma imagem foi gerada por IA. Os novos fac-símiles são recortes de digitalizações de domínio público do Internet Archive (Vaucanson 1742, La Mettrie 1748, Paley 1802, Lazare Carnot 1803, Joule 1843, Boltzmann 1896), com original, tradução própria e página no ecrã; ver `assets/ATTRIBUTION.csv` e `QA.md` v6 (com histórico v5).
+- Mistura: estéreo, 48 kHz, −16 LUFS (medido: −15,9 LUFS), pico verdadeiro −1,5 dBTP; vídeo H.264 VAAPI QP 25 1080p25 / AAC 192 kb/s, 298,0 s, 34,6 MiB.
+- Nenhuma imagem foi gerada por IA. Os novos fac-símiles são recortes de digitalizações de domínio público do Internet Archive (Vaucanson 1742, La Mettrie 1748, Paley 1802, Lazare Carnot 1803, Joule 1843, Boltzmann 1896), com original, tradução própria e página no ecrã; em v6.1 os recortes de Joule e Clapeyron e o inset de S11 foram refeitos sem linhas cortadas; ver `assets/ATTRIBUTION.csv` e `QA.md` v6.1.
 - Os termos de uso da voz neural e a sua compatibilidade com a regra «sem genAI» da Mostra Wild não estão confirmados; em caso de dúvida, submeter a variante espeak-ng (ver QA.md).
 
 ORIGINALIDADE
