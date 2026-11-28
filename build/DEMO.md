@@ -1,6 +1,6 @@
 # Demo-engine — spec YAML
 
-O demo-engine separa **conteúdo/intenção** de **_layout/tempos calculados_. O
+O demo-engine separa **conteúdo/intenção** de _layout/tempos calculados_. O
 ficheiro `demo/seta-do-tempo.yaml` é legível por pessoas e descreve o filme;
 `build/demo.py` valida-o, aplica defaults, resolve tempos e produz a mesma
 estrutura `SHOTS` que `build/render.py` já consome. O motor — não o YAML —
