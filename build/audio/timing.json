@@ -96,12 +96,12 @@
     {
       "id": "L09",
       "start": 45.0,
-      "text": "Lazare Carnot talvez tenha aplicado a sua mecânica ao vapor.",
-      "words": 10,
-      "tts": "Lazár Karnó talvez tenha aplicado a sua mecânica ao vapor.",
+      "text": "Lazare Carnot talvez tenha procurado o limite das máquinas de vapor.",
+      "words": 11,
+      "tts": "Lazár Karnó talvez tenha procurado o limite das máquinas de vapor.",
       "file": "build/audio/lines/L09.wav",
-      "duration": 5.67,
-      "end": 50.67,
+      "duration": 5.919,
+      "end": 50.919,
       "placed": 48.0
     },
     {
@@ -140,12 +140,12 @@
     {
       "id": "L13",
       "start": 73.0,
-      "text": "O vapor vinha à frente da teoria.",
-      "words": 7,
-      "tts": "O vapor vinha à frente da teoria.",
+      "text": "A máquina a vapor avançou antes da teoria.",
+      "words": 8,
+      "tts": "A máquina a vapor avançou antes da teoria.",
       "file": "build/audio/lines/L13.wav",
-      "duration": 3.246,
-      "end": 76.246,
+      "duration": 4.067,
+      "end": 77.067,
       "placed": 76.0
     },
     {

@@ -133,17 +133,19 @@ def main():
     check(s20.get("kind") == "title" and not s20.get("asset")
           and "sadi_carnot.jpg" not in str(s20),
           "S20: cartão «Qual é o limite?», sem retrato nem asset")
-    s08_note = " ".join(str(by_id["S08"].get("label", {}).get("note", "")).split())
-    check(all(w in s08_note.lower() for w in ("cames", "saliências", "programa")),
-          "S08: nota explica as cames, as saliências e o programa")
+    l06 = dict(rows)["L06"].lower()
+    storyboard = (ROOT / "script/STORYBOARD.md").read_text(encoding="utf-8")
+    check("cames" in l06 and "pena" in l06 and
+          "saliências" in storyboard and "programa" in storyboard,
+          "S08: guião L06 e STORYBOARD explicam cames, saliências e programa")
     check("Jaquet-Droz" in (by_id["S08"].get("foot", "") + " " +
                             by_id["S08"].get("label", {}).get("name", "")),
           "S08: Jaquet-Droz mantido no rodapé/nome")
     people = ("S06", "S07", "S09", "S10", "S11", "S16", "S19",
               "S23", "S24", "S26", "S27", "S28", "S35")
     missing = [sid for sid in people
-               if not str(by_id[sid].get("label", {}).get("note", "")).strip()]
-    check(not missing, "todos os personagens têm nota de contribuição"
+               if not str(by_id[sid].get("label", {}).get("name", "")).strip()]
+    check(not missing, "todos os personagens têm nome no label"
           + (f" (faltam: {', '.join(missing)})" if missing else ""))
     s43_sub = str(by_id["S43"].get("subtitle", ""))
     check(all(w in s43_sub.lower() for w in ("limites", "humano", "artificial")),
@@ -185,8 +187,9 @@ def main():
     s11 = by_id["S11"]
     check(any(a.endswith("lcarnot_1803_title.png") for a in assets_in(s11))
           and s11.get("inset", {}).get("crop") == (0.00, 0.00, 1.00, 1.00)
-          and "vapor" in str(s11.get("label", {}).get("note", "")).lower(),
-          "S11: folha de 1803 inteira e nota sobre o vapor")
+          and "máquinas de vapor" in dict(rows)["L09"].lower()
+          and "talvez" in dict(rows)["L09"].lower(),
+          "S11: folha de 1803 inteira e L09 sobre o limite das máquinas de vapor")
     novos = (
         "derived/lamettrie_1748_p7_quote.png",
         "derived/paley_1802_p3_watchmaker.png",
@@ -198,6 +201,60 @@ def main():
     for name in novos:
         check((ROOT / "assets" / name).exists() and name in attr,
               f"novo asset existe e tem licença: {name}")
+
+    # v6 — sistema editorial, transições e voz natural.
+    for gone in ("engrave_page(", "paste_running_head(", "figure_mark(",
+                 "label_block("):
+        check(gone not in render_src,
+              f"renderizador 0.6 sem {gone[:-1]}")
+    check("signature(" not in render_src and
+          not any("signature" in s for s in SHOTS),
+          "nenhuma assinatura renderizada")
+
+    bad_labels = [s["id"] for s in SHOTS
+                  if {"signature", "kicker", "dates"} & set(s.get("label", {}))]
+    check(not bad_labels, "labels sem signature/kicker/dates"
+          + (f" ({', '.join(bad_labels)})" if bad_labels else ""))
+
+    allowed = {"cut", "dissolve", "paper", "wipe", "scale", "blur"}
+    trans = [s["trans"] for s in SHOTS]
+    check(set(trans) <= allowed,
+          "todas as transições pertencem a "
+          "{cut, dissolve, paper, wipe, scale, blur}")
+    for kind, minimum in (("wipe", 2), ("scale", 2), ("blur", 1)):
+        check(trans.count(kind) >= minimum,
+              f"pelo menos {minimum} transição(ões) {kind} "
+              f"({trans.count(kind)})")
+    check(render_src.count("transition_frame(") >= 2 and
+          "def transition_at(" in render_src,
+          "transition_frame usada por transition_at no render e nos stills")
+
+    check('"display":' in render_src and
+          (ROOT / "build/fonts/SpaceGrotesk.ttf").exists() and
+          (ROOT / "build/fonts/OFL-SpaceGrotesk.txt").exists(),
+          "Space Grotesk registada como FONTS['display'], com ficheiro e OFL")
+
+    neural = json.loads((ROOT / "build/audio/timing_neural.json").read_text(
+        encoding="utf-8"))
+    nlines = neural["lines"]
+    check(neural.get("voice") == "pt-PT-DuarteNeural",
+          "timing_neural.json declara pt-PT-DuarteNeural")
+    check(len(nlines) == 40, "timing_neural.json tem 40 frases")
+    check(not [1 for a, b in zip(nlines, nlines[1:]) if b["start"] < a["end"]],
+          "voz neural sem sobreposições")
+    check(nlines[-1]["end"] + neural["offset"] <= TOTAL,
+          "última frase neural termina antes de 298 s")
+    check(any(r.get("rate", "").lstrip("+") == "0%" for r in nlines),
+          "pelo menos uma frase neural a 0%/ +0%")
+
+    check("perguntou ao vapor" not in guide.lower() and
+          "aplicado a sua mecânica ao vapor" not in guide.lower(),
+          "guião sem «perguntou ao vapor» nem «aplicado a sua mecânica ao vapor»")
+    l09, l13 = dict(rows)["L09"], dict(rows)["L13"]
+    check("máquinas de vapor" in l09.lower() and "talvez" in l09.lower(),
+          "L09 fala de máquinas de vapor com «talvez»")
+    check("máquina a vapor" in l13.lower() and "antes da teoria" in l13.lower(),
+          "L13: «A máquina a vapor avançou antes da teoria»")
 
     for tag, msg in notes:
         print(f"  ✓ {msg}")

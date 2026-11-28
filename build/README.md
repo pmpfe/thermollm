@@ -6,7 +6,7 @@
 python3 build/render.py
 ```
 
-Gera `build/animatic_v04.mp4`: 1920×1080, 25 fps, 298,0 s (4:58), H.264/AAC, áudio estéreo a −16 LUFS / −1,5 dBTP (variante espeak-ng). A variante com voz neural usa os comandos abaixo, com `--timing build/audio/timing_neural.json`. Em v5 o guião tem 325 palavras e as verificações de congruência são 128.
+Gera `build/animatic_v06.mp4`: 1920×1080, 25 fps, 298,0 s, H.264/AAC, áudio estéreo a −16 LUFS / −1,5 dBTP (variante espeak-ng). A variante entregue usa a voz neural com `--timing build/audio/timing_neural.json`. Em v6 o guião tem 327 palavras e as verificações de congruência são 138 (0 falhas).
 
 O comando chama automaticamente `build/audio.py`, que:
 1. gera as 40 frases com espeak-ng (`-v pt -s 128 -p 44 -g 1`) a partir de `script/GUIAO.md`;
@@ -22,11 +22,11 @@ O comando chama automaticamente `build/audio.py`, que:
 | `timeline.py` | fonte única: 44 planos, cenas, `OFFSET = 3,0`, `TOTAL = 298,0`, `NO_SUB`, `SPEC_LINES` |
 | `render.py` | composição quadro a quadro (PIL/NumPy) + ffmpeg |
 | `audio.py` | voz espeak-ng, reverberação, ambiente, mistura e normalização |
-| `voice_neural.py` | voz edge-tts da variante principal (texto sempre do guião, sem `TTS_TEXT`) |
+| `voice_neural.py` | voz edge-tts `pt-PT-DuarteNeural` da variante entregue (texto sempre do guião, sem `TTS_TEXT`) |
 | `make_conto_pdf.py` | compõe `deliver/uc/CONTO.pdf` a partir de `CONTO.md` |
-| `fonts/` | EB Garamond + Inter, com licenças OFL |
+| `fonts/` | Space Grotesk (`display`) + Inter, com licenças OFL |
 | `contact.py` | folhas de contacto de 30 s em `build/review/` |
-| `check_congruence.py` | cruza guião, tempos, planos, assets e atribuição; 128 verificações (v5) |
+| `check_congruence.py` | cruza guião, tempos, planos, assets e atribuição; 138 verificações (v6) |
 | `audio/timing.json` | ID, entrada relativa, duração, texto e colocação absoluta de cada frase (espeak-ng) |
 | `audio/timing_neural.json` | mesmos campos para a voz neural entregue; lido com `--timing` |
 | `config.yaml` | **obsoleto** (animático v0); mantido apenas como registo histórico |
@@ -37,9 +37,9 @@ O comando chama automaticamente `build/audio.py`, que:
 ```bash
 python3 build/render.py --seconds 12 --no-audio                 # teste rápido
 python3 build/render.py --start 87 --seconds 2 --no-audio
-python3 build/render.py --stills 38.0,51.0,63.0,85.0,116.5,123.5,169.5,183.0,250.5,269.5,296.5 \
-    --no-audio --timing build/audio/timing_neural.json            # fotogramas v5
-python3 build/contact.py --video build/animatic_v04.mp4         # folhas de 30 s
+python3 build/render.py --stills 3.0,10.0,25.5,63.0,69.3,120.3,169.3,181.3,240.5,250.5,269.5,296.5 \
+    --no-audio --timing build/audio/timing_neural.json            # fotogramas v6
+python3 build/contact.py --video build/animatic_v06_silent.mp4  # folhas de 30 s
 python3 build/check_congruence.py                               # guião ↔ imagem ↔ áudio
 ```
 
@@ -71,30 +71,30 @@ python3 build/check_congruence.py                               # guião ↔ ima
 ```bash
 pip install edge-tts
 python3 build/audio.py --force                      # timing.json com as frases novas
-python3 build/voice_neural.py --voice pt-PT-RaquelNeural --force
+PYTHONPATH=<dir-com-edge-tts-7.3.1> python3 build/voice_neural.py --voice pt-PT-DuarteNeural --force
 # Codificação por hardware (VAAPI, disponível nesta máquina):
 python3 build/render.py --no-audio --hw --crf 25 \
     --timing build/audio/timing_neural.json \
-    --out build/animatic_v05_silent.mp4
+    --out build/animatic_v06_silent.mp4
 # Sem hardware: --preset veryfast --crf 25 (muito mais rápido que slow).
-ffmpeg -y -i build/animatic_v05_silent.mp4 -i build/audio/final_neural.wav \
+ffmpeg -y -i build/animatic_v06_silent.mp4 -i build/audio/final_neural.wav \
     -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest \
     deliver/inercia/termollm_1080p25.mp4
 ```
 
-A taxa de cada frase é escolhida de −42 % a −18 %, a mais lenta que caiba no
-intervalo do guião; a linha temporal não muda e as legendas vêm do `timing`
-da voz entregue. Foram 176,7 s de fala em 298 s, sem sobreposições e com a
-última frase a terminar dentro de 298 s. O render final foi medido em 298,0 s,
-1920×1080@25, H.264 VAAPI QP 25 / AAC 192 kb/s estéreo, 61,8 MiB, −15,8 LUFS /
-−1,9 dBTP. A variante rule-based usa o mesmo vídeo silencioso com
-`build/audio/final.wav` e o `timing.json` por omissão.
+A taxa de cada frase é tentada por ordem `+0%, -4%, -8%, -12%, -16%, -20%`: escolhe-se a primeira que caiba no intervalo do guião. As 40 frases couberam a `+0%`, com 81,8 s de fala em 298 s, sem sobreposições e última frase a terminar em 295,51 s (com `OFFSET`). O render final: 298,0 s, 1920×1080@25, H.264 VAAPI QP 25 / AAC 192 kb/s estéreo 48 kHz, 34,5 MiB, −15,9 LUFS / −1,5 dBTP. A variante rule-based usa o mesmo vídeo silencioso com `build/audio/final.wav` e o `timing.json` por omissão.
+
+## Revisão v6 (28 nov. 2026)
+
+- Sistema editorial: `#F4F1EA` / `#171717` / `#6C6860` / `#D04A2B`, Space Grotesk + Inter; sem moldura, cabeça corrente, marcas `EST.`/`FACS.`/`FIG.`/`Q.` nem assinaturas. Uma legenda de duas linhas e um crédito de rodapé por plano.
+- Função única `transition_frame(prev, cur, a, kind)` usada por `transition_at` no render e nos stills: `wipe` em S16/S22/S28, `scale` em S20/S36/S39, `blur` em S32; `paper` nos cartões de capítulo e `cut` em S00/S27.
+- Voz Duarte com processamento limpo; L09 e L13 reformuladas; 327 palavras; 138 verificações, 0 falhas.
 
 ## Substituições sem reeditar a imagem
 
 - **Voz humana:** gravar `build/audio/lines/L01.wav` … `L40.wav` com os tempos de `build/audio/timing.json`; correr `build/audio.py` sem `--force` não apaga os ficheiros existentes; depois `render.py`.
 - **Logótipo da UC:** nenhum é usado. Se for acrescentado, é um único plano em `timeline.py` e não altera tempos.
-- **Imagens:** trocar o ficheiro em `assets/raw/` mantendo o nome; a duotonização sépia é aplicada automaticamente. No v3 foram substituídos 9 ficheiros — ver `research/asset_upgrade_v3.md` — e os originais v2 ficam em `assets/*/_previous_v2/`.
+- **Imagens:** trocar o ficheiro em `assets/raw/` mantendo o nome; a duotonização neutra é aplicada automaticamente. No v3 foram substituídos 9 ficheiros — ver `research/asset_upgrade_v3.md` — e os originais v2 ficam em `assets/*/_previous_v2/`.
 - **Recortes de fac-símiles:** o campo `crop` em `timeline.py` usa fracções 0–1 e não destrói o original.
 - **Tempos:** editar `timeline.py`; as entradas da narração vêm do guião e são deslocadas por `OFFSET`.
 
@@ -103,6 +103,6 @@ da voz entregue. Foram 176,7 s de fala em 298 s, sem sobreposições e com a
 - Imagens e animações: nenhum modelo generativo é usado em nenhuma fase do build.
 - A variante principal usa edge-tts; **termos de uso e regra «sem genAI» da Mostra Wild por confirmar** (`QA.md`). Para submissão estrita, usar a variante espeak-ng.
 - Shaders programáticos: relógio 3 s, curva P–V ~4 s, partículas 6 s = 13 s (limite: 20 s).
-- A paleta é aplicada por duotonização: marfim, sépia, tinta e um único acento (`#9C3B2E`).
+- A paleta é aplicada por duotonização neutra (`#1A1816` / `#F6F2EA` / `#867E74`) com um único acento (`#D04A2B`).
 - Facto vs especulação: `spec=True` desenha o losango `◇` e usa itálico.
-- Grão fino e quase estático; a textura do papel já fornece o detalhe e o bitrate mantém-se controlado.
+- Fundo quase liso com grão fino (±1,5) e gradiente vertical de 1 %; sem luz móvel nem vinheta de fundo.

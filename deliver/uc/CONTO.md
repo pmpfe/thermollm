@@ -1,6 +1,6 @@
 # A seta do tempo — notas sobre o limite das máquinas
 
-*Texto de apoio para a unidade curricular Termodinâmica e Teoria Cinética (FCUL/LEBB). Serve de base à narração do vídeo; não é uma transcrição literal.*
+*Texto de apoio para a unidade curricular Termodinâmica e Teoria Cinética (FCUL/LEBB). Serve de base à narração do vídeo (v6, 28 nov. 2026); não é uma transcrição literal.*
 
 ## 1. Antes da teoria, as máquinas
 
@@ -14,7 +14,7 @@ Esta é a mudança de perspectiva que o vídeo quer mostrar. Carnot deixou de pe
 
 ## 3. Nome e rigor
 
-Joule mostrou a equivalência entre calor e trabalho: no resumo de 1843 escreve que «entre os dois há sempre uma relação constante» (p. 839). William Thomson (1824–1907) escreveu em 1852 sobre a tendência universal para a dissipação da energia mecânica. Clausius cunhou o termo *entropia* em 1865 e resumiu: «Die Energie der Welt ist constant. Die Entropie der Welt strebt einem Maximum zu.» — a energia do mundo é constante; a entropia do mundo tende para um máximo. A entropia não é «desordem»: mede a dispersão da energia e o número de microestados acessíveis. Boltzmann deu-lhe a leitura estatística; em 1896 escrevia que a fórmula da distribuição é obtida «por simples contagem» (p. 115). A célebre fórmula na sua lápide, `S = k log W`, usa uma notação popularizada por Planck.
+Joule mostrou a equivalência entre calor e trabalho: no resumo de 1843 escreve que «entre os dois há sempre uma relação constante» (p. 839). William Thomson (1824–1907) escreveu em 1852 sobre a tendência universal para a dissipação da energia mecânica. Clausius cunhou o termo *entropia* em 1865 e resumiu: «Die Energie der Welt ist constant. Die Entropie der Welt strebt einem Maximum zu.» — a energia do mundo é constante; a entropia do mundo tende para um máximo. A entropia não é «desordem»: mede a dispersão da energia e o número de microestados acessíveis. Boltzmann deu-lhe a leitura estatística; em 1896 escrevia que a fórmula da distribuição é obtida «por simples contagem» (p. 115). A célebre fórmula `S = k log W`, associada à sua interpretação estatística, usa uma notação popularizada por Planck (não é a notação original de Boltzmann).
 
 ## 4. Consequência cósmica e pergunta final
 

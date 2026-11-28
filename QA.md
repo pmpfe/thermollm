@@ -1,7 +1,29 @@
 # QA — Afirmações factuais, fontes e estado
 
-**Última actualização:** 26 nov. 2026 (v5).
+**Última actualização:** 28 nov. 2026 (v6).
 **Legenda:** ✅ CONFIRMADO · ⚠️ CONFIRMADO COM NUANCE · ❓ NÃO CONFIRMADO · 💭 INTERPRETAÇÃO/ESPECULAÇÃO
+
+## v6 — editorial moderno e voz natural
+
+Pedido do realizador: uma solução de design menos clássica/vintage que concilie os recortes de museu com um tratamento livre e moderno; retirar a moldura e o excesso de etiquetas; trocar a voz por uma neural com ritmo natural; rever as expressões sobre o vapor; variar as transições sem as tornar épicas. Os 44 planos, os 298,0 s, `OFFSET = 3`, os 40 IDs, as entradas do guião, o português europeu, as fontes primárias, a licença CC BY-SA 4.0 e a ressalva sobre os termos edge-tts/Mostra Wild mantêm-se.
+
+| Decisão | O que mudou | Verificação | Estado |
+|---|---|---|---|
+| Sistema visual | Fundo `#F4F1EA`, tinta `#171717`, cinza `#6C6860`, acento `#D04A2B`, marfim `#FAF7F0`; Space Grotesk em `FONTS["display"]` (`build/fonts/SpaceGrotesk.ttf` + `OFL-SpaceGrotesk.txt`) e Inter para notas/legendas/rodapés. EB Garamond só dentro dos fac-símiles (imagens). | `build/render.py`; stills de 3,0 / 10,0 / 25,5 / 51,0 / 63,0 / 123,5 / 240,5 / 296,5 s | ✅ |
+| Papel e chapas | Sem textura fibrosa, luz móvel e vinheta de fundo; grão fino ±1,5 e gradiente vertical de 1 %. Duotone neutro (`#1A1816` / `#F6F2EA` / `#867E74`), sem `texture_multiply` nem bordo sépia; sombra suave (alpha 38, blur 24, dy 10) só para separar chapas. Vinheta leve (18) nos planos cheios. | `build/render.py`; stills | ✅ |
+| Remoções | `engrave_page`, `paste_running_head`, `figure_mark`, `label_block` e assinaturas renderizadas foram eliminados; S35 passa a bloco tipográfico `S = k log W` (56 px) + «notação de Planck» (15 px), sem pedra escura. | verificações em `build/check_congruence.py` | ✅ |
+| Legendas | Um bloco por plano: `name` em Space Grotesk Medium 31 px + `note` em Inter 21 px, com barra de acento 28×3 px acima; sem `kicker`/`dates` no label. Um único crédito por plano, Inter 13 px a ~55 % de opacidade, y≈1042. Legendas faladas em Inter 34 px, com losango pequeno nas frases especulativas. | `build/timeline.py`; stills | ✅ |
+| Voz | `edge-tts` 7.3.1 com `pt-PT-DuarteNeural`, taxas `+0% → -20%` (todas as 40 frases ficaram a `+0%`); highpass 80, lowpass 12000, presença suave a 3,2 kHz e compressão leve, sem efeitos robóticos. Fala real: **81,8 s** em 298 s; 40 frases, sem sobreposições, última termina em 295,51 s (com `OFFSET`). | `build/audio/timing_neural.json`; `final_neural.wav` | ✅ (valor real abaixo da estimativa inicial de ~131 s: Duarte a 0 % é mais rápido; não se abrandou artificialmente) |
+| Reserva espeak-ng | Regenerada com as frases novas: 327 palavras, 179,5 s de fala. | `build/audio/timing.json`; `build/audio.py --force` | ✅ |
+| Transições | `transition_frame(prev, cur, a, kind)` partilhada pelo render e por `--stills`: `cut` (S00, S27), `paper` (S13, S14, S19, S26, S29, S31, S35, S42, S43), `wipe` (S16, S22, S28), `scale` (S20, S36, S39), `blur` (S32). Desvio documentado: S28 usa `wipe` em vez de `cut`, para cumprir o mínimo de duas varreduras; S27 mantém o corte seco. | verificações em `build/check_congruence.py`; stills de 69,3 / 82,3 / 120,3 / 134,3 / 169,3 / 181,3 / 211,3 s | ✅ |
+| Expressões | L09 passa a «Lazare Carnot talvez tenha procurado o limite das máquinas de vapor.» [E]; L13 passa a «A máquina a vapor avançou antes da teoria.» [I]. Sem «perguntou ao vapor» nem «aplicado a sua mecânica ao vapor». A nota de S11 é factual («engenheiro e revolucionário, 1803»); a especulação fica na legenda falada. | `script/GUIAO.md`; verificações | ✅ |
+| Narração | 327 palavras: 302 (92,4 %) nas cenas 0–5 + recap e 25 (7,6 %) nas perguntas de IA/informação. | `script/GUIAO.md`; `build/audio.py` | ✅ |
+| Render e entrega | 298,0 s, 1920×1080@25, H.264 VAAPI QP 25 / AAC 192 kb/s estéreo 48 kHz, 34,5 MiB, −15,9 LUFS / −1,5 dBTP (ebur128). Fotogramas codificados inspeccionados em 63,0 / 169,5 / 240,5 / 250,5 / 296,5 s: sem moldura, cabeça corrente, `FIG.`, letras cortadas ou fórmula sobre a assinatura da fotografia. | `deliver/inercia/termollm_1080p25.mp4`; `ffprobe` | ✅ |
+| Áudio entregue | Correlação 1,0 com `final_neural.wav` e 0,04 com a reserva espeak-ng; última frase a 295,51 s. | `ffmpeg` + NumPy | ✅ |
+| Congruência | `python3 build/check_congruence.py`: 138 verificações, 0 falhas. Ajustes: S08 consulta L06 + STORYBOARD; `people` exige `label.name`; S11 consulta L09. Novas verificações de funções removidas, labels, transições, fontes, `timing_neural.json`, expressões e recap exacto. | `build/check_congruence.py` | ✅ |
+| Termos da voz neural | Licença de uso e compatibilidade com a regra «sem genAI» da Mostra Wild continuam por confirmar; a variante espeak-ng permanece pronta. | `research/06_inercia.md` | ❓ confirmar antes de submeter |
+
+**Ressalva v6 mantida:** a voz entregue é a neural, como pedido pelo realizador; os termos edge-tts/Azure e a regra «sem genAI» da Mostra Wild **não estão confirmados**. Em caso de dúvida, submeter a variante espeak-ng.
 
 | # | Afirmação | Onde aparece | Fonte | Estado |
 |---:|---|---|---|---|
@@ -74,13 +96,13 @@
 |---|---|---|
 | Categoria Inércia | Mostra Wild, sem genAI | `research/06_inercia.md` |
 | Narração | espeak-ng `pt`, formantes por regras; nenhum modelo generativo | `script/voice_samples/README.md` |
-| Vozes neurais | comparadas no CHECKPOINT 1; em v0.5 a Raquel (edge-tts) passa a ser a voz da variante principal, a pedido do realizador | `script/voice_samples/README.md`; `build/voice_neural.py` |
+| Vozes neurais | comparadas no CHECKPOINT 1; em v6 a Duarte (edge-tts) é a voz da variante entregue, a pedido do realizador | `script/voice_samples/README.md`; `build/voice_neural.py` |
 | Licença | CC BY-SA 4.0 | `deliver/inercia/info.txt` |
 | Fig. 1 Clapeyron | tradução de 1837, declarada no ecrã | `QA.md` 14 + rodapé no vídeo |
 | Recorte Carnot | 13 palavras no ecrã (`build/timeline.py`) | rampa de fac-símile |
 | Logótipo UC | nenhum; retirado também o placeholder | `script/GUIAO.md` |
 | Cartão de título | 3 s, sem narração; desloca todas as entradas | `build/timeline.py` |
-| Voz (principal) | edge-tts `pt-PT-RaquelNeural`, taxa adaptada por frase; ver nota de conformidade abaixo | `build/voice_neural.py` |
+| Voz (principal) | edge-tts `pt-PT-DuarteNeural`, taxa adaptada por frase (`+0%` a `-20%`); ver nota de conformidade abaixo | `build/voice_neural.py` |
 | Voz (reserva rule-based) | espeak-ng, `-s 128 -p 44 -g 1`, sem modelos generativos | `build/audio.py` |
 | Grão | fino e quase estático, para não inflacionar o bitrate | `build/render.py` |
 
@@ -113,7 +135,7 @@ Refazimento visual e de atribuição após a tag `v2`; guião, tempos e voz não
 | Guilhotina | recorte CC0 retira a legenda gravada; a legenda desenhada continua «Paris, 1792» | ✅ |
 | Congruência | `python3 build/check_congruence.py`: 92 verificações, 0 falhas | ✅ |
 | Guião e montagem | 44 planos, `OFFSET = 3`, `TOTAL = 298`, 40 frases e citações inalterados | ✅ |
-| Voz | principal `pt-PT-RaquelNeural` (edge-tts), reserva espeak-ng; sem alteração de tempos | ✅, com a ressalva abaixo |
+| Voz | entregue `pt-PT-DuarteNeural` (edge-tts) em v6; reserva espeak-ng; sem alteração de tempos | ✅, com a ressalva abaixo |
 | Render v3 | 298,0 s, 1920×1080@25, H.264 VAAPI QP 25, estéreo 48 kHz, −15,9 LUFS / −2,4 dBTP, 62 MB; folhas de contacto de 30 s revistas | ✅ |
 
 **Ressalva mantida:** os termos de uso da voz neural edge-tts/Azure e a compatibilidade com a regra «sem genAI» da Mostra Wild **não estão confirmados**; em caso de dúvida, submeter a variante espeak-ng.

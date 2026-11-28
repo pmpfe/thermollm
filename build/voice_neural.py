@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Voz neural opcional para «A Seta do Tempo» (v0.5).
+"""Voz neural entregue para «A Seta do Tempo» (v0.6).
 
 Gera as 40 frases com edge-tts (Azure neural, pt-PT Raquel/Duarte), ajustando
 a taxa de fala de cada frase ao intervalo já reservado no guião. As saídas
@@ -33,10 +33,10 @@ from timeline import OFFSET, TOTAL  # noqa: E402
 
 AUDIO = A.AUDIO
 LINES = AUDIO / "lines_neural"
-DEFAULT_VOICE = "pt-PT-RaquelNeural"
-# Da taxa mais lenta à mais rápida: escolhe-se a primeira que cabe no
-# intervalo reservado, para manter o ritmo deliberadamente pausado.
-RATES = ["-42%", "-38%", "-34%", "-30%", "-26%", "-22%", "-18%"]
+DEFAULT_VOICE = "pt-PT-DuarteNeural"
+# Da taxa mais natural à mais lenta: escolhe-se a primeira que caiba no
+# intervalo reservado. Sem efeitos robóticos; só se abranda quando necessário.
+RATES = ["+0%", "-4%", "-8%", "-12%", "-16%", "-20%"]
 
 # Sem ajustes de pontuação: desde v4 o sintetizador usa sempre o texto exacto
 # do guião, que também serve de legenda.
@@ -45,7 +45,7 @@ RATES = ["-42%", "-38%", "-34%", "-30%", "-26%", "-22%", "-18%"]
 def parse_args():
     ap = argparse.ArgumentParser()
     ap.add_argument("--voice", default=DEFAULT_VOICE,
-                    choices=["pt-PT-RaquelNeural", "pt-PT-DuarteNeural"])
+                    choices=["pt-PT-DuarteNeural", "pt-PT-RaquelNeural"])
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--no-normalize", action="store_true")
     return ap.parse_args()
@@ -80,10 +80,9 @@ def synthesize(text, voice, rate, dest):
     af = ("silenceremove=start_periods=1:start_duration=0.08:start_threshold=-52dB,"
           "areverse,silenceremove=start_periods=1:start_duration=0.08:"
           "start_threshold=-52dB,areverse,"
-          "highpass=f=72,lowpass=f=10000,"
-          "equalizer=f=240:t=q:w=1.0:g=-1.6,"
-          "equalizer=f=3100:t=q:w=1.1:g=1.6,"
-          "acompressor=threshold=0.11:ratio=2.2:attack=6:release=110")
+          "highpass=f=80,lowpass=f=12000,"
+          "equalizer=f=3200:t=q:w=0.9:g=1.2,"
+          "acompressor=threshold=0.12:ratio=1.8:attack=8:release=120")
     subprocess.run(
         ["ffmpeg", "-y", "-loglevel", "error", "-i", str(mid),
          "-af", af, "-ar", str(A.SR), "-ac", "1", str(dest)],
@@ -126,7 +125,7 @@ def generate_rows(rows, voice, force):
                     break
                 tmp.unlink(missing_ok=True)
             if choice is None:
-                # Nem a taxa mais lenta cabe: usa o último resultado.
+                # Nem a taxa mais lenta cabe: usa o último resultado (raro).
                 tmp = LINES / f"_try_{row['id']}.wav"
                 dur = synthesize(row["text"],
                                  voice, RATES[-1], tmp)

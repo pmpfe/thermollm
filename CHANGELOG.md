@@ -1,5 +1,32 @@
 # CHANGELOG
 
+## v6.0 — 2026-11-28 — Editorial moderno, voz Duarte e transições discretas
+
+**Estado:** revisão pedida pelo realizador após ver o v5. 44 planos, `OFFSET = 3`, `TOTAL = 298`, os 40 IDs e todos os `start` inalterados. Guião com 327 palavras; `build/check_congruence.py`: **138 verificações, 0 falhas**. Voz entregue: `pt-PT-DuarteNeural` (edge-tts 7.3.1), as 40 frases a `+0%`, fala real de 81,8 s em 298 s, sem sobreposições, última frase a 295,51 s com `OFFSET`; reserva espeak-ng com 179,5 s. Render final com VAAPI (QP 25): 298,0 s, 1920×1080@25, H.264 VAAPI QP 25 / AAC 192 kb/s estéreo 48 kHz, 34,5 MiB, −15,9 LUFS / −1,5 dBTP. **Termos edge-tts/Azure e conformidade com a Mostra Wild continuam por confirmar** — ver `QA.md`.
+
+### Corrigido
+
+- **Design:** substituída a «página de atlas» por um sistema editorial: `#F4F1EA`, `#171717`, `#6C6860`, `#D04A2B`, marfim `#FAF7F0`; Space Grotesk para títulos/nomes/números/recap/fecho e Inter para notas, legendas e rodapés. EB Garamond ficou apenas dentro dos fac-símiles (imagens). Adicionados `build/fonts/SpaceGrotesk.ttf` e `OFL-SpaceGrotesk.txt`, registados como `FONTS["display"]`.
+- **Sem moldura nem ruído gráfico:** removidos `engrave_page`, `paste_running_head`, `figure_mark`, `label_block` e todas as assinaturas renderizadas. Cada plano passa a ter no máximo uma legenda de duas linhas (nome 31 px + nota 21 px, barra de acento 28×3) e um único crédito de rodapé (Inter 13 px, y≈1042). Papel quase liso (grão ±1,5, gradiente de 1 %), duotone neutro, sombra suave nas chapas; sem textura multiplicada nem bordo sépia.
+- **Expressões:** L09 passa a «Lazare Carnot talvez tenha procurado o limite das máquinas de vapor.» [E] e L13 a «A máquina a vapor avançou antes da teoria.» [I]. A nota de S11 é factual («engenheiro e revolucionário, 1803») e a especulação fica só na legenda falada. Não há «perguntou ao vapor» nem «aplicado a sua mecânica ao vapor».
+- **Voz:** trocada a `pt-PT-RaquelNeural` (taxas lentas) por `pt-PT-DuarteNeural`, com taxas `+0%, -4%, -8%, -12%, -16%, -20%`; todas as frases cabem a `+0%`. Processamento limpo (highpass 80, lowpass 12000, presença suave a 3,2 kHz, compressão leve), sem efeitos robóticos.
+- **Texto e voz de reserva:** 327 palavras (302 nas cenas 0–5 + recap; 25 nas perguntas de IA). `build/audio.py --force` regerou `timing.json` e a variante espeak-ng com as frases novas.
+
+### Adicionado
+
+- `transition_frame(prev, cur, a, kind)` única, usada por `transition_at` tanto no render principal como em `--stills`: `wipe` (margem suave de 180 px), `scale` (1,04→1,00 com contrazoom da imagem que sai) e `blur` (pico de 6 px a meio). Aplicação: `wipe` em S16/S22/S28, `scale` em S20/S36/S39, `blur` em S32; `paper` nos cartões de capítulo e `cut` em S00/S27. S28 usa `wipe` em vez do `cut` inicialmente previsto, para haver pelo menos duas varreduras.
+- Bloco tipográfico moderno em S35 (`S = k log W` em Space Grotesk 56 px + «notação de Planck» em Inter 15 px), sem lápide de pedra. Dossiers com retrato à direita, fac-símile e tradução à esquerda, e fonte primária no rodapé numa só linha.
+- Verificações novas de congruência: funções visuais removidas, ausência de `signature`/`kicker`/`dates` nos labels, conjunto e contagens de transições, `FONTS["display"]` e ficheiros Space Grotesk/OFL, `timing_neural.json` (voz, 40 frases, sobreposições, fim, taxa `0%`), expressões proibidas e recap exacto.
+- Stills revistos em 3,0 / 10,0 / 25,5 / 38,0 / 51,0 / 63,0 / 69,3 / 85,0 / 116,5 / 120,3 / 123,5 / 141,5 / 169,3 / 169,5 / 181,3 / 183,0 / 190,0 / 215,0 / 240,5 / 250,5 / 269,5 / 280,0 / 296,5 s, mais 82,3 / 134,3 / 211,3 / 253,0 s. Corrigidos: colisão do contador do relógio com a legenda, legenda centrada de Clapeyron sobre o fac-símile, fórmula de Boltzmann sobre a assinatura da fotografia e entrada tardia do texto nos cartões com transição.
+
+### Decisões e ausências
+
+- A estimativa inicial de ~131 s de fala a `0%` não se confirmou: `pt-PT-DuarteNeural` é naturalmente mais rápido (81,8 s). Como todas as frases cabiam no intervalo reservado, não se aplicou abrandamento artificial.
+- Nenhuma imagem gerada por IA; todas as fontes primárias continuam atribuídas e a licença do vídeo continua CC BY-SA 4.0.
+- **Termos edge-tts/Azure e conformidade com a Mostra Wild por confirmar** — ver `QA.md`.
+
+---
+
 ## v5.0 — 2026-11-26 — Fontes primárias, legibilidade e recap dos limites
 
 **Estado:** revisão pedida pelo realizador após ver o v4. 44 planos, `OFFSET = 3`, `TOTAL = 298`, os 40 IDs e todos os `start` inalterados. Guião com 325 palavras; `build/check_congruence.py`: 128 verificações, 0 falhas. Voz principal mantida: `pt-PT-RaquelNeural` (edge-tts 7.3.1), 40 frases, 176,7 s de fala em 298 s, sem sobreposições; reserva espeak-ng com 178,4 s. Render final com VAAPI (QP 25): 298,0 s, 1920×1080@25, H.264/AAC estéreo 48 kHz a 192 kb/s, 61,8 MiB, −15,8 LUFS / −1,9 dBTP; vídeo re-renderizado e remisturado depois da correcção final dos recortes.
