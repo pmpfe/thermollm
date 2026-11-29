@@ -17,6 +17,7 @@ A voz espeak-ng continua a ser a opção rule-based em build/audio.py.
 
 Uso:  PYTHONPATH=<dir-com-edge-tts> python3 build/voice_neural.py
       python3 build/voice_neural.py --voice pt-PT-DuarteNeural
+      python3 build/voice_neural.py --spec demo/seta-do-tempo.yaml --force
 """
 
 import argparse
@@ -47,8 +48,12 @@ RATES = ["+0%", "-4%", "-8%", "-12%", "-16%", "-20%"]
 
 def parse_args():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--voice", default=DEFAULT_VOICE,
+    # None distingue "não passado" do valor por omissão: com --spec, a voz vem
+    # de audio.voice; sem --spec, mantém-se DEFAULT_VOICE como antes.
+    ap.add_argument("--voice", default=None,
                     choices=["pt-PT-DuarteNeural", "pt-PT-RaquelNeural"])
+    ap.add_argument("--spec", help="YAML com 'script:' (falas) e 'audio:' "
+                                   "(voice/rates)")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--no-normalize", action="store_true")
     return ap.parse_args()
@@ -117,7 +122,8 @@ def synthesize(text, voice, rate, dest):
     return len(x) / A.SR
 
 
-def generate_rows(rows, voice, force):
+def generate_rows(rows, voice, force, rates=None):
+    rates = list(rates) if rates else RATES
     LINES.mkdir(parents=True, exist_ok=True)
     try:
         import edge_tts  # noqa: F401
@@ -139,7 +145,7 @@ def generate_rows(rows, voice, force):
             x, _ = A.read_wav(out)
             choice = ("existente", len(x) / A.SR)
         else:
-            for rate in RATES:
+            for rate in rates:
                 tmp = LINES / f"_try_{row['id']}.wav"
                 dur = synthesize(row["text"], voice, rate, tmp)
                 if dur <= slot:
@@ -151,9 +157,9 @@ def generate_rows(rows, voice, force):
                 # Nem a taxa mais lenta cabe: usa o último resultado (raro).
                 tmp = LINES / f"_try_{row['id']}.wav"
                 dur = synthesize(row["text"],
-                                 voice, RATES[-1], tmp)
+                                 voice, rates[-1], tmp)
                 tmp.replace(out)
-                choice = (RATES[-1], dur)
+                choice = (rates[-1], dur)
         row["rate"] = choice[0]
         row["duration"] = round(choice[1], 3)
         row["end"] = round(row["start"] + row["duration"], 3)
@@ -165,7 +171,16 @@ def generate_rows(rows, voice, force):
 
 def main():
     args = parse_args()
-    rows = generate_rows(A.parse_guide(), args.voice, args.force)
+    if args.spec:
+        rows = A.rows_from_spec(args.spec)
+        settings = A.spec_audio_settings(args.spec)
+        voice = args.voice or settings["voice"] or DEFAULT_VOICE
+        rates = settings["rates"] or RATES
+    else:
+        rows = A.parse_guide()
+        voice = args.voice or DEFAULT_VOICE
+        rates = RATES
+    rows = generate_rows(rows, voice, args.force, rates)
     n = int(TOTAL * A.SR)
     narr = np.zeros(n, dtype=np.float32)
     ir = A.make_ir()
@@ -198,7 +213,7 @@ def main():
         A.normalize(AUDIO / "mixed_neural.wav", final)
 
     (AUDIO / "timing_neural.json").write_text(
-        json.dumps({"total": TOTAL, "offset": OFFSET, "voice": args.voice,
+        json.dumps({"total": TOTAL, "offset": OFFSET, "voice": voice,
                     "engine": "edge-tts", "lines": rows},
                    ensure_ascii=False, indent=2),
         encoding="utf-8",

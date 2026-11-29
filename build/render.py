@@ -47,10 +47,26 @@ W, H, FPS = 1920, 1080, 25
 SUB_BASE = 1000
 SUB_CLEAR = 14
 FOOT_Y = 1042
+MARGIN_X = 108
+
+# Tamanhos de texto ligados a design.sizes (ver apply_design).
+SIZE_NAME = 31
+SIZE_NOTE = 21
+SIZE_SPOKEN = 34
+SIZE_FOOTER = 13
+SIZE_RECAP = 52
 
 
 def rgb(t):
-    return tuple(int(t[i:i + 2], 16) for i in (1, 3, 5))
+    """#RRGGBB (ou #RGB) → tuplo RGB; erro explícito para valores inválidos."""
+    if not isinstance(t, str) or not t.startswith("#"):
+        raise ValueError(f"cor inválida {t!r}: esperado '#RRGGBB'")
+    h = t[1:]
+    if len(h) == 3:
+        h = "".join(c * 2 for c in h)
+    if len(h) != 6 or any(c not in "0123456789abcdefABCDEF" for c in h):
+        raise ValueError(f"cor inválida {t!r}: esperado '#RRGGBB'")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
 # ── fontes ─────────────────────────────────────────────────────────────────
@@ -62,6 +78,100 @@ FONTS = {
 # Os nomes antigos são aliases: nenhum texto renderizado usa EB Garamond.
 _LEGACY_KIND = {"serif": "display", "italic": "sans_italic"}
 _font_cache = {}
+
+# Valores de origem (sem --spec); servem também para repor omissões ao aplicar
+# uma design parcial numa mesma sessão.
+_DESIGN_DEFAULTS = {
+    "PAPER": PAPER, "IVORY": IVORY, "INK": INK, "GRAY": GRAY, "ACCENT": ACCENT,
+    "DUO_BLACK": DUO_BLACK, "DUO_WHITE": DUO_WHITE, "DUO_MID": DUO_MID,
+    "SUB_BASE": SUB_BASE, "SUB_CLEAR": SUB_CLEAR, "FOOT_Y": FOOT_Y,
+    "MARGIN_X": MARGIN_X,
+    "SIZE_NAME": SIZE_NAME, "SIZE_NOTE": SIZE_NOTE,
+    "SIZE_SPOKEN": SIZE_SPOKEN, "SIZE_FOOTER": SIZE_FOOTER,
+    "SIZE_RECAP": SIZE_RECAP,
+    "FONTS": dict(FONTS),
+}
+
+_PALETTE_VARS = {
+    "paper": "PAPER", "ink": "INK", "gray": "GRAY", "accent": "ACCENT",
+    "ivory": "IVORY", "duo_black": "DUO_BLACK", "duo_white": "DUO_WHITE",
+    "duo_mid": "DUO_MID",
+}
+_SAFE_VARS = {
+    "sub_base": "SUB_BASE", "sub_clear": "SUB_CLEAR", "foot_y": "FOOT_Y",
+    "margin_x": "MARGIN_X",
+}
+_SIZE_VARS = {
+    "name": "SIZE_NAME", "note": "SIZE_NOTE", "spoken_subtitle": "SIZE_SPOKEN",
+    "footer": "SIZE_FOOTER", "recap": "SIZE_RECAP",
+}
+
+
+def _clear_design_caches():
+    """Descarta tudo o que foi desenhado com a design anterior."""
+    _font_cache.clear()
+    _shadow_cache.clear()
+    for cached in (text_layer, flat_paper, duotone_cached, duotone_width,
+                   ghost_layer, arrow_background):
+        cached.cache_clear()
+
+
+def _font_path(value, kind):
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"design.fonts.{kind}: caminho de fonte inválido {value!r}")
+    p = Path(value).expanduser()
+    if not p.is_absolute():
+        candidates = (ROOT / p, ROOT / "build/fonts" / p)
+        p = next((c for c in candidates if c.is_file()), candidates[-1])
+    if not p.is_file():
+        raise ValueError(
+            f"design.fonts.{kind}: fonte {value!r} não encontrada "
+            f"(procurada em build/fonts/ e na raiz do projecto)")
+    return p
+
+
+def apply_design(spec):
+    """Aplica a secção `design:` do YAML antes de qualquer composição.
+
+    Chaves ausentes usam os defaults do módulo; valores inválidos falham com
+    mensagem explícita. O duotone (duo_black/duo_white/duo_mid) é opcional.
+    """
+    globals().update({k: (dict(v) if isinstance(v, dict) else v)
+                      for k, v in _DESIGN_DEFAULTS.items()})
+
+    design = spec.get("design") or {}
+    if not isinstance(design, dict):
+        raise ValueError("design: esperado um mapeamento")
+
+    palette = design.get("palette") or {}
+    for key, var in _PALETTE_VARS.items():
+        if key in palette and palette[key] is not None:
+            try:
+                globals()[var] = rgb(palette[key])
+            except ValueError as exc:
+                raise ValueError(f"design.palette.{key}: {exc}") from exc
+
+    fonts = design.get("fonts") or {}
+    for kind, value in fonts.items():
+        if kind not in FONTS:
+            raise ValueError(
+                f"design.fonts.{kind}: tipo desconhecido "
+                f"(esperado um de {', '.join(sorted(FONTS))})")
+        if value is not None:
+            FONTS[kind] = _font_path(value, kind)
+
+    for group, mapping in (("safe", _SAFE_VARS), ("sizes", _SIZE_VARS)):
+        values = design.get(group) or {}
+        for key, var in mapping.items():
+            if key in values and values[key] is not None:
+                try:
+                    globals()[var] = int(values[key])
+                except (TypeError, ValueError) as exc:
+                    raise ValueError(
+                        f"design.{group}.{key}: número inteiro inválido "
+                        f"{values[key]!r}") from exc
+
+    _clear_design_caches()
 
 
 def font(size, kind="sans", weight=None):
@@ -295,7 +405,7 @@ def plate_shadow(w, h, blur=24, alpha=38, dx=0, dy=10):
         layer = Image.new("RGBA", (w + 2 * pad, h + 2 * pad), (0, 0, 0, 0))
         ImageDraw.Draw(layer).rectangle(
             (pad + dx, pad + dy, pad + dx + w, pad + dy + h),
-            fill=(23, 23, 23, alpha))
+            fill=INK + (alpha,))
         _shadow_cache[key] = (layer.filter(ImageFilter.GaussianBlur(blur)), pad)
     return _shadow_cache[key]
 
@@ -307,8 +417,10 @@ def paste_plate(frame, plate, x, y, shadow=True):
     frame.alpha_composite(plate.convert("RGBA"), (x, y))
 
 
-def caption_block(label, max_width=720, name_size=31, mode="dark"):
+def caption_block(label, max_width=720, name_size=None, mode="dark"):
     """No máximo duas linhas: nome (display Medium) + nota (Inter)."""
+    if name_size is None:
+        name_size = SIZE_NAME
     light = mode == "light"
     c_name = IVORY if light else INK
     c_note = IVORY if light else GRAY
@@ -320,7 +432,7 @@ def caption_block(label, max_width=720, name_size=31, mode="dark"):
         size -= 2
     nl = text_layer(name, size, "display", c_name, max_width,
                     weight="Medium") if name else None
-    nt = text_layer(note, 21, "sans_italic" if spec else "sans", c_note,
+    nt = text_layer(note, SIZE_NOTE, "sans_italic" if spec else "sans", c_note,
                     max_width, line_height=1.24) if note else None
     gap = 8 if nl is not None and nt is not None else 0
     width = max([p.width for p in (nl, nt) if p is not None] or [10])
@@ -356,8 +468,10 @@ def caption_layer(text, size=18, color=GRAY, tracking=1, italic=False):
                       1400, tracking=tracking)
 
 
-def paste_footer(frame, text, mode="dark", size=13, max_width=1650):
+def paste_footer(frame, text, mode="dark", size=None, max_width=1650):
     """Uma única linha de crédito/licença, a ~55 % de opacidade, sem filete."""
+    if size is None:
+        size = SIZE_FOOTER
     if not text:
         return
     text = " ".join(str(text).split())
@@ -367,9 +481,9 @@ def paste_footer(frame, text, mode="dark", size=13, max_width=1650):
     if mode == "light":
         halo = layer.copy()
         halo.putalpha(halo.getchannel("A").point(lambda v: int(v * 0.55)))
-        frame.alpha_composite(halo.filter(ImageFilter.GaussianBlur(5)), (108, FOOT_Y))
+        frame.alpha_composite(halo.filter(ImageFilter.GaussianBlur(5)), (MARGIN_X, FOOT_Y))
     layer.putalpha(layer.getchannel("A").point(lambda v: int(v * alpha / 255)))
-    frame.alpha_composite(layer, (108, FOOT_Y))
+    frame.alpha_composite(layer, (MARGIN_X, FOOT_Y))
 
 
 def scene_of(t):
@@ -384,7 +498,7 @@ def scene_of(t):
 def subtitle_layer(text, mode, spec=False):
     color = IVORY if mode == "light" else INK
     halo = INK if mode == "light" else IVORY
-    f = font(34, "sans_italic" if spec else "sans")
+    f = font(SIZE_SPOKEN, "sans_italic" if spec else "sans")
     maxw = 1240
     lines = []
     cur = ""
@@ -397,7 +511,7 @@ def subtitle_layer(text, mode, spec=False):
             cur = word
     if cur:
         lines.append(cur)
-    lh = int(34 * 1.26)
+    lh = int(SIZE_SPOKEN * 1.26)
     left = 26 if spec else 0
     lw = int(max(f.getlength(l) for l in lines)) + 40 + left
     lh_total = lh * len(lines) + 16
@@ -669,7 +783,9 @@ class Renderer:
                                            cool=cool, contrast=contrast)
         return self.plates[key]
 
-    def label(self, label, max_width=720, name_size=31, mode="dark", key=None):
+    def label(self, label, max_width=720, name_size=None, mode="dark", key=None):
+        if name_size is None:
+            name_size = SIZE_NAME
         key = key or (tuple(sorted(label.items())), max_width, name_size, mode)
         if key not in self.labels:
             self.labels[key] = caption_block(label, max_width, name_size, mode)
@@ -749,9 +865,9 @@ class Renderer:
                     diamond(ImageDraw.Draw(frame), tx - 30, ty + 20, 6)
             if shot.get("label"):
                 mode = "light" if shot.get("label_light") else "dark"
-                lb = self.label(shot["label"], 620, 31, mode)
+                lb = self.label(shot["label"], 620, SIZE_NAME, mode)
                 ly = max(120, safe - lb.height - 18)
-                paste_soft(frame, lb, 108, ly, lab_a)
+                paste_soft(frame, lb, MARGIN_X, ly, lab_a)
             footer = shot.get("foot", "")
             paste_footer(frame, footer, "light")
 
@@ -763,15 +879,15 @@ class Renderer:
                             height=ph, cool=shot.get("cool", False))
             if lay == "plate-right":
                 px, py = 1080, max(80, (H - pl.height) // 2 - 10)
-                lb = self.label(shot["label"], 760, 31)
+                lb = self.label(shot["label"], 760, SIZE_NAME)
                 lx, ly = 130, py + (pl.height - lb.height) // 2
             elif lay == "plate-left":
                 px, py = 220, max(80, (H - pl.height) // 2 - 10)
-                lb = self.label(shot["label"], 700, 31)
+                lb = self.label(shot["label"], 700, SIZE_NAME)
                 lx, ly = px + pl.width + 100, py + (pl.height - lb.height) // 2
             else:  # center
                 px, py = (W - pl.width) // 2, max(60, (H - pl.height) // 2 - 130)
-                lb = self.label(shot["label"], 1100, 31)
+                lb = self.label(shot["label"], 1100, SIZE_NAME)
                 lx, ly = (W - lb.width) // 2, min(safe - lb.height - 8,
                                                   py + pl.height + 30)
             dx = int(4 * math.sin(t * 0.31))
@@ -785,7 +901,7 @@ class Renderer:
             pl = self.plate(shot["asset"], shot.get("crop"), height=ph)
             px, py = 150, max(90, (H - pl.height) // 2 - 20)
             paste_plate(frame, pl, px, py)
-            lb = self.label(shot["label"], 620, 31)
+            lb = self.label(shot["label"], 620, SIZE_NAME)
             paste_soft(frame, lb, 1130, 625, lab_a)
             big_b, small_b, col_b = year_counter(local, dur)
             bl = text_layer(big_b, 160, "display", col_b, 700, align="left",
@@ -826,7 +942,7 @@ class Renderer:
                                 height=ins2.get("height", 110))
                 paste_plate(frame, p2, 160, y)
                 y += p2.height + 30
-            lb = self.label(shot["label"], 760, 31)
+            lb = self.label(shot["label"], 760, SIZE_NAME)
             paste_soft(frame, lb, 160, y, lab_a)
             paste_footer(frame, shot.get("foot"), "dark")
 
@@ -839,7 +955,7 @@ class Renderer:
             paste_plate(frame, im, mx, my)
             d = ImageDraw.Draw(frame)
             d.rectangle((mx, my - 22, mx + 28, my - 19), fill=ACCENT + (255,))
-            lb = self.label(shot["label"], 820, 31)
+            lb = self.label(shot["label"], 820, SIZE_NAME)
             paste_soft(frame, lb, 150, 300, lab_a)
             paste_footer(frame, shot.get("foot"), "dark")
 
@@ -900,7 +1016,7 @@ class Renderer:
             pl = self.plate(shot["asset"], shot.get("crop"), height=ph)
             px, py = 1100, 100
             paste_plate(frame, pl, px, py)
-            lb = self.label(shot["label"], 760, 31)
+            lb = self.label(shot["label"], 760, SIZE_NAME)
             ly = 150
             paste_soft(frame, lb, 150, ly, lab_a)
             if shot.get("fac"):
@@ -950,7 +1066,7 @@ class Renderer:
         pl = self.plate(shot["asset"], shot.get("crop"), height=ph)
         px, py = 1230, 130
         paste_plate(frame, pl, px, py)
-        lb = self.label(shot["label"], 760, 31)
+        lb = self.label(shot["label"], 760, SIZE_NAME)
         ly = 140
         paste_soft(frame, lb, 150, ly, lab_a)
         fac = self.plate(shot["fac"], shot.get("fac_crop"), width=880)
@@ -1021,7 +1137,7 @@ class Renderer:
             num = text_layer(f"{i+1:02d}", 15, "sans", GRAY, 70,
                              weight="Medium")
             paste_soft(frame, num, 140, y + 12, 0.9)
-            lay = text_layer(text, 52, "display", INK, 1500, line_height=1.2,
+            lay = text_layer(text, SIZE_RECAP, "display", INK, 1500, line_height=1.2,
                              weight="Regular")
             a = 0.16
             if i + 1 < shot["line"]:
@@ -1167,6 +1283,8 @@ def main():
         # O YAML declara o conteúdo; o motor produz a mesma estrutura SHOTS.
         from demo import load_spec, shots_from_spec
         spec = load_spec(args.spec)
+        # A design tem de ser aplicada antes de qualquer Renderer/composição.
+        apply_design(spec)
         globals()["SHOTS"] = shots_from_spec(spec)
         globals()["OFFSET"] = float(spec["demo"]["offset"])
         globals()["TOTAL"] = float(spec["demo"]["duration"])

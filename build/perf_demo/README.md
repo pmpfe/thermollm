@@ -1,0 +1,98 @@
+# Harness de verificação da configurabilidade total
+
+`check_demo_engine.py` prova, sem vídeos completos e sem síntese de voz, que
+cada secção do YAML do demo-engine chega realmente ao output consumido pelo
+motor.  É um harness de **configuração**, não de performance — para benchmark
+usar `build/perf/`.  Não usa skia.
+
+## Uso
+
+```bash
+python3 build/perf_demo/check_demo_engine.py --quick   # 2 stills, smoke test
+python3 build/perf_demo/check_demo_engine.py --all     # suite completa
+python3 build/perf_demo/check_demo_engine.py --all --keep   # conserva o /tmp
+```
+
+Saída: uma linha por verificação com `✓` / `✗` / `·` (SKIP) e contagem final.
+O exit code é `1` se houver algum `✗`, `0` caso contrário.
+
+## O que é testado
+
+| ID | Secção | Verificação |
+|----|--------|-------------|
+| V0/V1 | baseline | `validate --spec` aceita a spec original; `validate --source` passa |
+| V2/V3 | baseline | still de `demo.py build --stills` == still de `render.py --spec --stills` (MD5) — só em `--all` |
+| V4/V5 | validação | `validate --spec` aceita spec editada; `validate --source` a rejeita |
+| Q1 | quick | uma única spec combinada (shots+design+assets) altera o still a 5,0 s |
+| C1/C1b | shots | `label.name` de S01 muda o still a 5,0 s; `trans` de S01 → `wipe` muda o still a 3,4 s |
+| C2/C2b/C2c | design | `palette.accent`+`sizes.recap`+`fonts.display` a 5,0 s; `sizes.recap` isolado em S36 (250,0 s); `fonts.display` isolado |
+| S3/S4 | script | `voice_neural.py --spec` e `audio.py --spec` expõem a fala L01 editada, sem chamar `main()` (logo sem síntese) |
+| C4/C4b | assets | trocar `shots[S01].asset` de `cmb` para `deepfield`, e trocar `assets.cmb.render`, muda o still; se o pixel não mudar, cai-se para a verificação de que o loader resolve o novo caminho |
+| D5/D7 | demo | `demo.py build --stills` referencia o `silent_output` temporário no log e não grava vídeo |
+| D6 | demo | `output` só é usado no mux final; com `--stills` é reportado como SKIP (esperado) |
+| D8/D9 | demo | alteração **controlada** de `offset` (3→4) com todos os planos e falas deslocados +1 s: a renderização reage; a validação estrutural ainda não aceita o deslocamento (limitação documentada abaixo) |
+| X6/X7 | segurança | `export --out <spec editada>` falha sem `--force` e não altera o ficheiro; com `--force` sobrescreve |
+
+## Interfaces assumidas (acordadas com os outros executores)
+
+```
+python3 build/demo.py validate --spec <yaml>
+python3 build/demo.py validate --source --spec <yaml>
+python3 build/demo.py build --spec <yaml> --stills <t> --no-voice --no-audio --jobs 1
+python3 build/render.py --spec <yaml> --stills <t> --no-audio --timing build/audio/timing_neural.json
+python3 build/voice_neural.py --spec <yaml>
+python3 build/audio.py --spec <yaml>
+```
+
+O harness não invoca `voice_neural.py` nem `audio.py` com `--spec` directamente:
+faz `--help` (para provar que a flag existe) e importa o módulo num subprocesso
+para ler as linhas (`rows_from_spec` / `load_rows` / `parse_guide` /
+`A.rows_from_spec(args.spec)`).  Assim nenhuma voz é sintetizada e nenhum ficheiro
+de áudio é reescrito.
+
+## Segurança dos artefactos existentes
+
+* `tempfile.mkdtemp(prefix="thermollm-config-", dir="/tmp/opencode")` guarda
+  todas as specs editadas, logs e stills de resultado.  A pasta é removida no
+  fim (use `--keep` para a conservar).
+* `build/review/stills/` é copiado integralmente para o temporário no início e
+  **reposto no fim**, mesmo se uma verificação levantar excepção.
+  Por isso o harness não deve ser executado em paralelo com outro processo que
+  escreva nessa pasta.
+* Não são alterados `demo.py`, `render.py`, `voice_neural.py`, `audio.py`,
+  YAML, docs, assets, MP4s nem nenhum ficheiro fora de `build/perf_demo/`.
+
+## Limitações conhecidas
+
+1. **`duration`/`offset`:** a validação estrutural exige que o primeiro plano
+   comece em 0 e que a spec seja igual a `timeline.py`.  Deslocar todos os
+   planos +1 s mantém a contiguidade dos 44 planos, mas viola esses invariantes;
+   por isso D8 é reportado como SKIP/limitação em vez de forçar uma edição que
+   quebraria a spec.  O efeito no render (D9) é verificado na mesma.
+2. **`output` final:** com `--stills` não há mux, logo não há como provar o
+   path de entrega sem gravar vídeo.  D6 é SKIP por desenho.
+3. **Stills:** o renderizador escreve numa pasta fixa; a comparação é por MD5
+   dos JPEGs gerados, com estatística de diferença de pixels apenas para
+   diagnóstico.  O grão é determinístico, pelo que MD5s iguais significam
+   realmente o mesmo frame.
+4. **Fontes:** `fonts.display` é testado com `EBGaramond.ttf`, que existe em
+   `build/fonts/`; uma spec que aponte para um ficheiro inexistente deve falhar
+   no renderizador (comportamento de erro, não de configurabilidade).
+
+## Estado observado na primeira execução (29/11/2026)
+
+Registo factual, não previsão:
+
+* `--quick`: **10 ✓ / 1 ✗ / 6 SKIP** (exactly 2 stills).
+* `--all`: **19 ✓ / 1 ✗ / 2 SKIP**.
+
+A única falha em ambos foi **D5**: o `demo.py build --stills` ainda não imprime
+o `silent_output` editado, apesar de o passar ao renderizador (o still é gerado
+normalmente e o caminho aparece na linha de comando interna, mas não no stdout).
+Os 2 SKIPs de `--all` são as limitações D6 e D8 acima.  A integridade da pasta
+`build/review/stills` foi confirmada por MD5 de todos os ficheiros antes e
+depois das duas execuções (checksums idênticos).
+
+Depois da integração completa dos outros executores, espera-se que **D5** passe
+assim que `cmd_build` imprimir o caminho silencioso em modo `--stills`; todos os
+demais casos já passam no estado observado.

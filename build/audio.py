@@ -77,6 +77,83 @@ def parse_guide():
     return rows
 
 
+def _load_spec(path):
+    """Carrega o YAML da spec. O import é lazy para não exigir PyYAML no
+    caminho sem `--spec` (comportamento idêntico ao anterior).
+    """
+    try:
+        import yaml
+    except ImportError:
+        sys.exit("PyYAML não instalado: pip install pyyaml")
+    p = Path(path)
+    try:
+        data = yaml.safe_load(p.read_text(encoding="utf-8"))
+    except OSError as exc:
+        sys.exit(f"Não foi possível ler a spec {p}: {exc}")
+    except yaml.YAMLError as exc:
+        sys.exit(f"YAML inválido em {p}: {exc}")
+    if not isinstance(data, dict):
+        sys.exit(f"Spec {p} inválida: esperado um mapeamento no topo")
+    return data
+
+
+def rows_from_spec(path):
+    """Falas da secção `script:` do YAML, no mesmo esquema de `parse_guide()`.
+
+    Valida IDs `LNN` únicos, `start` numérico >= 0 e texto não vazio. A ordem
+    do YAML é preservada. Função pura: não lê nem escreve áudio.
+    """
+    data = _load_spec(path)
+    script = data.get("script")
+    if not isinstance(script, list):
+        sys.exit(f"Spec {path}: falta a secção 'script:' (lista de falas)")
+
+    rows = []
+    seen = set()
+    for i, item in enumerate(script, 1):
+        if not isinstance(item, dict):
+            sys.exit(f"Spec {path}: fala #{i} não é um mapeamento")
+        ident = str(item.get("id", "")).strip()
+        if not re.fullmatch(r"L\d\d", ident):
+            sys.exit(f"Spec {path}: fala #{i} tem id inválido {ident!r} "
+                     "(esperado LNN, p.ex. L01)")
+        if ident in seen:
+            sys.exit(f"Spec {path}: id duplicado {ident} (fala #{i})")
+        seen.add(ident)
+
+        start = item.get("start")
+        if isinstance(start, bool) or not isinstance(start, (int, float)):
+            sys.exit(f"Spec {path}: {ident} tem 'start' não numérico "
+                     f"({start!r})")
+        if start < 0:
+            sys.exit(f"Spec {path}: {ident} tem 'start' negativo ({start})")
+
+        text = item.get("text")
+        if not isinstance(text, str) or not text.strip():
+            sys.exit(f"Spec {path}: {ident} tem 'text' vazio")
+        rows.append({"id": ident, "start": start, "text": text,
+                     "words": len(text.split())})
+    return rows
+
+
+def spec_audio_settings(path):
+    """Voz e taxas da secção `audio:` do YAML (valores ausentes -> None)."""
+    audio_cfg = _load_spec(path).get("audio") or {}
+    if not isinstance(audio_cfg, dict):
+        sys.exit(f"Spec {path}: secção 'audio:' não é um mapeamento")
+    voice = audio_cfg.get("voice")
+    if voice is not None and (not isinstance(voice, str) or not voice.strip()):
+        sys.exit(f"Spec {path}: 'audio.voice' inválido ({voice!r})")
+    rates = audio_cfg.get("rates")
+    if rates is not None:
+        if (not isinstance(rates, list) or not rates
+                or any(not isinstance(r, str) or not r.strip() for r in rates)):
+            sys.exit(f"Spec {path}: 'audio.rates' deve ser uma lista não vazia "
+                     f"de strings ({rates!r})")
+        rates = [r.strip() for r in rates]
+    return {"voice": voice, "rates": rates}
+
+
 def read_wav(path):
     with wave.open(str(path)) as w:
         assert w.getnchannels() == 1, f"esperado mono em {path}"
@@ -204,12 +281,14 @@ def normalize(src, dst):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--spec", help="YAML com as falas em 'script:'")
     ap.add_argument("--force", action="store_true", help="regenera a voz")
     ap.add_argument("--no-normalize", action="store_true")
     args = ap.parse_args()
 
     AUDIO.mkdir(parents=True, exist_ok=True)
-    rows = generate_lines(parse_guide(), args.force)
+    rows = generate_lines(
+        rows_from_spec(args.spec) if args.spec else parse_guide(), args.force)
     n = int(TOTAL * SR)
     narr = np.zeros(n, dtype=np.float32)
     ir = make_ir()

@@ -7,19 +7,21 @@ o motor calcula os tempos, aplica defaults e produz a mesma estrutura
 
 Comandos:
     python3 build/demo.py export            # timeline.py + GUIAO.md -> YAML
-    python3 build/demo.py validate          # checa o YAML
+    python3 build/demo.py export --force    # sobrescreve um YAML editado
+    python3 build/demo.py validate          # validação estrutural do YAML
+    python3 build/demo.py validate --source # exige round-trip com timeline.SHOTS
     python3 build/demo.py resolve           # lockfile com defaults/tempos
     python3 build/demo.py build             # voz + áudio + render + mux
     python3 build/demo.py build --stills 3.0,63.0
 
-O YAML é a fonte de verdade quando `render.py --spec CAMINHO` é usado.
+O YAML é a fonte de verdade: `validate` não exige igualdade com `timeline.py`
+(só `--source` o faz) e `build` passa `--spec` a todos os subprocessos.
 Sem `--spec`, o renderizador continua a importar `timeline.py` (fallback).
 """
 
 import argparse
 import csv
 import json
-import os
 import re
 import subprocess
 import sys
@@ -250,10 +252,21 @@ def make_spec():
     }
 
 
-def load_yaml(path=None):
+def path_in_root(path=None):
+    """Caminho absoluto; relativos são interpretados a partir de ROOT."""
     path = Path(path) if path else SPEC_PATH
-    if not path.is_absolute():
-        path = ROOT / path
+    return path if path.is_absolute() else ROOT / path
+
+
+def display_path(path):
+    try:
+        return str(Path(path).relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
+def load_yaml(path=None):
+    path = path_in_root(path)
     if not path.exists():
         raise SystemExit(f"YAML não encontrado: {path}")
     return yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -263,14 +276,15 @@ def load_spec(path=None):
     return load_yaml(path)
 
 
-def write_yaml(spec, path=None):
-    path = Path(path) if path else SPEC_PATH
-    if not path.is_absolute():
-        path = ROOT / path
-    path.parent.mkdir(parents=True, exist_ok=True)
-    text = yaml.safe_dump(spec, allow_unicode=True, sort_keys=False,
+def yaml_text(spec):
+    return yaml.safe_dump(spec, allow_unicode=True, sort_keys=False,
                           default_flow_style=False, width=110)
-    path.write_text(text, encoding="utf-8")
+
+
+def write_yaml(spec, path=None):
+    path = path_in_root(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(yaml_text(spec), encoding="utf-8")
     return path
 
 
@@ -304,18 +318,25 @@ def deep_diff(a, b, path=""):
 # ── comandos ───────────────────────────────────────────────────────────────
 def cmd_export(args):
     spec = make_spec()
-    path = write_yaml(spec, args.out)
+    text = yaml_text(spec)
     diff = deep_diff(T.SHOTS, shots_from_spec(spec))
     if diff:
         print("ERRO no round-trip:", diff, file=sys.stderr)
         return 1
-    print(f"YAML: {path.relative_to(ROOT)}")
+    path = path_in_root(args.out)
+    if path.exists() and path.read_text(encoding="utf-8") != text and not args.force:
+        print(f"ERRO: {display_path(path)} difere do YAML gerado a partir de "
+              "timeline.py; recusado sobrescrever sem --force", file=sys.stderr)
+        return 1
+    write_yaml(spec, args.out)
+    print(f"YAML: {display_path(path)}")
     print(f"round-trip OK: {len(T.SHOTS)} planos, "
           f"{len(spec['script'])} falas, {len(spec['assets'])} assets")
     return 0
 
 
 def cmd_validate(args):
+    """Validação estrutural; `--source` acrescenta a comparação com timeline.py."""
     spec = load_spec(args.spec)
     problems = []
 
@@ -325,17 +346,28 @@ def cmd_validate(args):
 
     shots = shots_from_spec(spec)
     demo = spec["demo"]
-    check(len(shots) == 44, f"esperados 44 planos, encontrados {len(shots)}")
-    ids = [s["id"] for s in shots]
-    check(len(ids) == len(set(ids)), "IDs de plano repetidos")
-    check(all(shots[i]["end"] == shots[i + 1]["start"]
-              for i in range(len(shots) - 1)), "planos não contíguos")
-    check(shots[0]["start"] == 0.0, "o primeiro plano não começa em 0")
-    check(abs(shots[-1]["end"] - demo["duration"]) < 1e-6,
-          "o último plano não termina na duração declarada")
-    check(abs(demo["offset"] - T.OFFSET) < 1e-6, "OFFSET diferente de 3")
-    check(demo["video"]["width"] == 1920 and demo["video"]["height"] == 1080
-          and demo["video"]["fps"] == 25, "vídeo deve ser 1920×1080@25")
+    duration = float(demo["duration"])
+    offset = float(demo["offset"])
+
+    # Números derivados da própria spec: só limites estruturais são fixos.
+    check(len(shots) >= 1, f"spec sem planos ({len(shots)})")
+    if shots:
+        ids = [s["id"] for s in shots]
+        check(len(ids) == len(set(ids)), "IDs de plano repetidos")
+        check(all(s["end"] > s["start"] for s in shots),
+              "plano com início posterior ao fim")
+        check(all(shots[i]["end"] == shots[i + 1]["start"]
+                  for i in range(len(shots) - 1)), "planos não contíguos")
+        check(shots[0]["start"] == 0.0, "o primeiro plano não começa em 0")
+        check(abs(shots[-1]["end"] - duration) < 1e-6,
+              "o último plano não termina na duração declarada")
+    check(duration > 0, "duração declarada deve ser positiva")
+    check(offset >= 0, "offset não pode ser negativo")
+    video = demo.get("video", {})
+    for key in ("width", "height", "fps"):
+        value = video.get(key)
+        check(isinstance(value, (int, float)) and not isinstance(value, bool)
+              and value > 0, f"vídeo.{key} deve ser positivo")
 
     check(all(s["trans"] in ALLOWED_TRANS for s in shots),
           "transição fora do conjunto permitido")
@@ -382,40 +414,48 @@ def cmd_validate(args):
                   f"{shot['id']}: nota do label demasiado longa")
 
     script = spec.get("script", [])
-    check(len(script) == 40, f"esperadas 40 falas, encontradas {len(script)}")
+    check(len(script) >= 1, f"spec sem falas ({len(script)})")
     sids = [r["id"] for r in script]
     check(len(sids) == len(set(sids)), "IDs de fala repetidos")
-    check({r["id"] for r in script if r.get("spec")} == T.SPEC_LINES,
-          "conjunto de falas especulativas diferente do guião")
-    check({r["id"] for r in script if r.get("no_sub")} == T.NO_SUB,
-          "conjunto de falas sem legenda diferente do guião")
+    # Os conjuntos do guião só garantem que os IDs marcados existem no script;
+    # não são impostos como lista fixa de falas `spec`/`no_sub`.
+    for flag, marked in (("spec", T.SPEC_LINES), ("no_sub", T.NO_SUB)):
+        missing = sorted(marked - set(sids))
+        check(not missing,
+              f"{flag}: IDs marcados no guião ausentes do script ({', '.join(missing)})")
+
+    timing_lines = {}
+    timing_path = path_in_root(spec["audio"]["timing"])
+    if timing_path.exists():
+        data = json.loads(timing_path.read_text(encoding="utf-8"))
+        timing_lines = {r["id"]: r for r in data.get("lines", [])}
     for row in script:
-        at = row["start"] + demo["offset"]
+        at = row["start"] + offset
         holder = [s["id"] for s in shots if s["start"] <= at < s["end"]]
         check(len(holder) == 1,
               f"{row['id']}: entrada ({at:.2f} s) não cai num único plano")
-        if row["id"] in T.NO_SUB:
-            continue
         check(bool(str(row.get("text", "")).strip()),
               f"{row['id']}: texto vazio")
-        timing_path = ROOT / spec["audio"]["timing"]
-        if timing_path.exists():
-            data = json.loads(timing_path.read_text(encoding="utf-8"))
-            real = next((r for r in data["lines"] if r["id"] == row["id"]), None)
-            if real:
-                check(real["end"] + demo["offset"] <= demo["duration"] + 1e-6,
-                      f"{row['id']}: fim da fala depois de 298 s")
+        real = timing_lines.get(row["id"])
+        if real:
+            check(real["end"] + offset <= duration + 1e-6,
+                  f"{row['id']}: fim da fala depois da duração declarada "
+                  f"({duration:g} s)")
 
-    diff = deep_diff(T.SHOTS, shots)
-    check(diff is None, f"round-trip com timeline.SHOTS: {diff or 'OK'}")
+    source = getattr(args, "source", False)
+    if source:
+        diff = deep_diff(T.SHOTS, shots)
+        check(diff is None, f"round-trip com timeline.SHOTS: {diff or 'OK'}")
 
     if problems:
         for msg in problems:
             print("  ✗", msg)
         print(f"{len(problems)} problema(s) encontrado(s)")
         return 1
-    print("  ✓ YAML válido: 44 planos contíguos, 40 falas, assets e transições OK")
-    print("  ✓ round-trip exacto com timeline.SHOTS")
+    print(f"  ✓ YAML válido: {len(shots)} planos contíguos, {len(script)} falas, "
+          "assets e transições OK")
+    if source:
+        print("  ✓ round-trip exacto com timeline.SHOTS")
     return 0
 
 
@@ -459,16 +499,15 @@ def cmd_build(args):
         return rc
     spec = load_spec(args.spec)
     demo = spec["demo"]
-    env = dict(os.environ)
+    spec_arg = display_path(path_in_root(args.spec))
     if not args.no_voice:
         subprocess.run([sys.executable, str(ROOT / "build/voice_neural.py"),
-                        "--force", "--voice", spec["audio"]["voice"]],
-                       check=True, env=env)
+                        "--spec", spec_arg, "--force"], check=True)
     if not args.no_audio:
-        subprocess.run([sys.executable, str(ROOT / "build/audio.py"), "--force"],
-                       check=True)
+        subprocess.run([sys.executable, str(ROOT / "build/audio.py"),
+                        "--spec", spec_arg, "--force"], check=True)
     silent = ROOT / demo["silent_output"]
-    spec_arg = str(args.spec or SPEC_PATH.relative_to(ROOT))
+    print("Render silencioso:", display_path(silent))
     if args.jobs > 1:
         cmd = [sys.executable, str(ROOT / "build/render_parallel.py"),
                "--jobs", str(args.jobs), "--spec", spec_arg,
@@ -511,9 +550,13 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("export", help="gera o YAML a partir de timeline.py + GUIAO.md")
     p.add_argument("--out", default=str(SPEC_PATH.relative_to(ROOT)))
+    p.add_argument("--force", action="store_true",
+                   help="sobrescreve mesmo que o destino tenha sido editado")
     p.set_defaults(func=cmd_export)
-    p = sub.add_parser("validate", help="valida o YAML")
+    p = sub.add_parser("validate", help="validação estrutural do YAML")
     p.add_argument("--spec", default=str(SPEC_PATH.relative_to(ROOT)))
+    p.add_argument("--source", action="store_true",
+                   help="exige também round-trip exacto com timeline.SHOTS")
     p.set_defaults(func=cmd_validate)
     p = sub.add_parser("resolve", help="escreve build/demo.resolved.json")
     p.add_argument("--spec", default=str(SPEC_PATH.relative_to(ROOT)))
