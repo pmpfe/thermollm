@@ -32,6 +32,13 @@ O exit code é `1` se houver algum `✗`, `0` caso contrário.
 | D6 | demo | `output` só é usado no mux final; com `--stills` é reportado como SKIP (esperado) |
 | D8/D9 | demo | alteração **controlada** de `offset` (3→4) com todos os planos e falas deslocados +1 s: a renderização reage; a validação estrutural ainda não aceita o deslocamento (limitação documentada abaixo) |
 | X6/X7 | segurança | `export --out <spec editada>` falha sem `--force` e não altera o ficheiro; com `--force` sobrescreve |
+| F1 | YAML estático | indentação de 2 espaços consistente (níveis contíguos 0, 2, 4, …), sem tabs na indentação |
+| F2 | YAML estático | nenhuma linha com mais de 140 caracteres; as que excedem são listadas por número de linha |
+| F3 | YAML estático | no máximo 700 linhas (meta do compactador: ~500–600) |
+| F4 | YAML estático | nenhum asset com `render` redundante (igual a `file`) |
+| F5 | YAML estático | `yaml.safe_load` devolve 44 planos, 40 falas, 46 assets e as secções `demo`, `design`, `audio`, `assets`, `defaults`, `script`, `shots` |
+| F6 | YAML estático | `demo.py export --out <temporário> --force` produz texto idêntico ao YAML actual (emissor compacto estável) |
+| G1 | tokens | todas as chaves numéricas existentes em `design.typography` e/ou `design.layout` são alteradas num spec temporário e pelo menos um still deve mudar; SKIP explícito se as secções ainda não existirem |
 
 ## Interfaces assumidas (acordadas com os outros executores)
 
@@ -49,6 +56,20 @@ faz `--help` (para provar que a flag existe) e importa o módulo num subprocesso
 para ler as linhas (`rows_from_spec` / `load_rows` / `parse_guide` /
 `A.rows_from_spec(args.spec)`).  Assim nenhuma voz é sintetizada e nenhum ficheiro
 de áudio é reescrito.
+
+## Contrato dos nomes de tokens
+
+`design_keys.json` é o contrato dos nomes de tokens: é ele que fixa a grafia
+das chaves de `design` (incluindo `typography` e `layout`) usadas pelo motor e
+pelos executores.  O harness não lê esse ficheiro nem assume nomes de chaves:
+G1 descobre as folhas numéricas presentes em `design.typography` e
+`design.layout` directamente no YAML e altera todas elas por igual.  Assim,
+quando as secções forem adicionadas, o caso passa a exercer qualquer token novo
+sem exigir alteração aqui; enquanto não existirem, G1 reporta SKIP com a razão.
+
+Os casos F1–F6 são estáticos (leitura do YAML mais um `export` para o
+temporário) e correm tanto em `--quick` como em `--all`.  G1 precisa de render,
+por isso só corre em `--all`; em `--quick` é reportado como SKIP.
 
 ## Segurança dos artefactos existentes
 
@@ -96,3 +117,9 @@ depois das duas execuções (checksums idênticos).
 Depois da integração completa dos outros executores, espera-se que **D5** passe
 assim que `cmd_build` imprimir o caminho silencioso em modo `--stills`; todos os
 demais casos já passam no estado observado.
+
+Numa execução posterior reportada pelo dono do processo, o resultado foi
+**20 ✓ / 0 ✗ / 2 SKIP**.  Esses números são históricos e não incluem F1–F6 nem
+G1, que foram acrescentados em seguida: estes só devem ser avaliados com
+`--all` depois de integrado o YAML compacto.  Nenhum resultado novo é registado
+aqui sem uma execução real do harness.

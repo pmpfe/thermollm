@@ -10,6 +10,10 @@ output realmente consumido pelo motor:
     assets:  ponteiro do plano e campo `render` do registo
     shots:   label.name e transição
     export:  não sobrescreve uma spec editada sem --force
+    yaml:    indentação de 2 espaços, linhas <= 140, <= 700 linhas, assets sem
+             `render` redundante, forma após safe_load e emissor compacto estável
+    tokens:  qualquer chave numérica de design.typography/design.layout alterada
+             deve mudar pelo menos um still (genérico; nomes não são assumidos)
     baseline: validate --source passa e os dois caminhos de still são idênticos
 
 Uso:
@@ -66,6 +70,13 @@ THRESHOLD_S = 5.0          # dentro de S01 (3.0–7.0 s), com label e legenda
 TRANSITION_S = 3.4         # dentro da transição de entrada de S01
 RECAP_S = 250.0            # dentro de S36 (247–256 s), kind: recap
 OFFSET_S = 4.4             # com offset+1, S01 passa a 4–8 s (transição)
+
+MAX_LINE = 140             # limite de comprimento de linha do YAML compacto
+MAX_LINES = 700            # o compactador pretende ~500–600 linhas
+EXPECTED_SECTIONS = ("demo", "design", "audio", "assets",
+                     "defaults", "script", "shots")
+EXPECTED_COUNTS = {"shots": 44, "script": 40, "assets": 46}
+TOKEN_SECTIONS = ("typography", "layout")
 
 # Código executado num subprocesso para inspecionar as linhas de fala sem
 # jamais chamar main() (que sintetizaria voz).  Prefere sempre o caminho de
@@ -287,6 +298,168 @@ def edited(base, mutator, work, name):
     return write_yaml(spec, work / name)
 
 
+def short_lines(items, limit=8):
+    return ", ".join("L%d" % i for i in items[:limit]) + (
+        " …" if len(items) > limit else "")
+
+
+def check_indent(res, lines):
+    """F1: cada nível é um múltiplo de 2 espaços e não há tabs na indentação."""
+    tabs, odd, levels = [], [], set()
+    for no, line in enumerate(lines, 1):
+        if not line.strip():
+            continue
+        leading = line[:len(line) - len(line.lstrip())]
+        if "\t" in leading:
+            tabs.append(no)
+        width = len(leading.replace("\t", ""))
+        levels.add(width)
+        if width % 2:
+            odd.append((no, width))
+    grid = set(range(0, max(levels) + 1, 2)) if levels else set()
+    gaps = sorted(grid - levels)
+    if tabs or odd or gaps:
+        parts = []
+        if tabs:
+            parts.append("tabs na indentação: %s" % short_lines(tabs))
+        if odd:
+            parts.append("indentação ímpar: %s" %
+                         ", ".join("L%d=%d" % p for p in odd[:8]))
+        if gaps:
+            parts.append("níveis de 2 espaços em falta: %s" % gaps)
+        res.bad("F1", "; ".join(parts))
+    else:
+        res.ok("F1", "indentação de 2 espaços consistente (níveis %s), sem tabs" %
+               sorted(levels))
+
+
+def check_line_length(res, lines):
+    """F2: nenhuma linha acima de MAX_LINE caracteres."""
+    long = [(no, len(line)) for no, line in enumerate(lines, 1)
+            if len(line) > MAX_LINE]
+    if long:
+        res.bad("F2", "%d linhas com > %d caracteres: %s" %
+                (len(long), MAX_LINE,
+                 ", ".join("L%d(%d)" % p for p in long[:10]) +
+                 (" …" if len(long) > 10 else "")))
+    else:
+        res.ok("F2", "nenhuma linha > %d caracteres (máx %d)" %
+               (MAX_LINE, max((len(line) for line in lines), default=0)))
+
+
+def check_line_count(res, lines):
+    """F3: o YAML compacto cabe em MAX_LINES linhas."""
+    n = len(lines)
+    if n > MAX_LINES:
+        res.bad("F3", "%d linhas (limite %d; faltam compactar %d)" %
+                (n, MAX_LINES, n - MAX_LINES))
+    else:
+        res.ok("F3", "%d linhas <= %d" % (n, MAX_LINES))
+
+
+def check_redundant_render(res, spec):
+    """F4: nenhum asset repete `render` igual a `file`."""
+    assets = spec.get("assets") if isinstance(spec, dict) else None
+    if not isinstance(assets, dict):
+        res.bad("F4", "secção assets não é um mapeamento")
+        return
+    redundant = [name for name, rec in assets.items()
+                 if isinstance(rec, dict) and "render" in rec
+                 and rec.get("file") is not None and rec["render"] == rec["file"]]
+    if redundant:
+        res.bad("F4", "%d assets com render redundante: %s%s" %
+                (len(redundant), ", ".join(redundant[:12]),
+                 " …" if len(redundant) > 12 else ""))
+    else:
+        res.ok("F4", "%d assets sem render redundante (igual a file)" % len(assets))
+
+
+def check_shape(res, spec):
+    """F5: contagens e secções esperadas após yaml.safe_load."""
+    if not isinstance(spec, dict):
+        res.bad("F5", "yaml.safe_load devolveu %s, não um mapeamento" %
+                type(spec).__name__)
+        return
+    problems = ["secção %s ausente" % sec for sec in EXPECTED_SECTIONS
+                if sec not in spec]
+    for key, expected in EXPECTED_COUNTS.items():
+        value = spec.get(key)
+        if not isinstance(value, (list, dict)):
+            problems.append("%s não é lista/mapeamento" % key)
+        elif len(value) != expected:
+            problems.append("%s=%d (esperado %d)" % (key, len(value), expected))
+    if problems:
+        res.bad("F5", "forma inesperada: " + "; ".join(problems))
+    else:
+        res.ok("F5", "safe_load: %d planos, %d falas, %d assets; secções %s" %
+               (len(spec["shots"]), len(spec["script"]), len(spec["assets"]),
+                ", ".join(EXPECTED_SECTIONS)))
+
+
+def check_export_stability(res, work):
+    """F6: `export` reproduz o texto do YAML actual sem alterações."""
+    out = Path(work) / "export_roundtrip.yaml"
+    rc, log = run([PY, DEMO, "export", "--out", out, "--force"])
+    if rc != 0 or not out.exists():
+        res.bad("F6", "export --out temporário falhou: rc=%d %s" %
+                (rc, log.strip()[-220:]))
+        return
+    original = Path(SPEC).read_text(encoding="utf-8")
+    emitted = out.read_text(encoding="utf-8")
+    n_orig, n_new = len(original.encode("utf-8")), len(emitted.encode("utf-8"))
+    if original == emitted:
+        res.ok("F6", "export reproduz o YAML actual byte a byte (%d bytes)" % n_orig)
+        return
+    a, b = original.splitlines(), emitted.splitlines()
+    first = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y),
+                 min(len(a), len(b)))
+    left = a[first] if first < len(a) else "<fim>"
+    right = b[first] if first < len(b) else "<fim>"
+    res.bad("F6", "emissor compacto instável: %d→%d linhas, %d→%d bytes; "
+            "L%d: %r vs %r" %
+            (len(a), len(b), n_orig, n_new, first + 1, left, right))
+
+
+def static_checks(res, spec, work):
+    """Casos sem render: só leitura do YAML e um export para temporário."""
+    print("\n── YAML estático: legibilidade, forma e emissor ───────────────")
+    lines = Path(SPEC).read_text(encoding="utf-8").splitlines()
+    check_indent(res, lines)
+    check_line_length(res, lines)
+    check_line_count(res, lines)
+    check_redundant_render(res, spec)
+    check_shape(res, spec)
+    check_export_stability(res, work)
+
+
+def numeric_leaves(node, prefix=()):
+    """Caminhos para todas as folhas numéricas (int/float, não bool)."""
+    found = []
+    if isinstance(node, dict):
+        items = node.items()
+    elif isinstance(node, (list, tuple)):
+        items = enumerate(node)
+    else:
+        return found
+    for key, value in items:
+        path = prefix + (key,)
+        if isinstance(value, bool):
+            continue
+        if isinstance(value, (int, float)):
+            found.append((path, value))
+        elif isinstance(value, (dict, list, tuple)):
+            found.extend(numeric_leaves(value, path))
+    return found
+
+
+def bump_number(value):
+    """Valor garantidamente diferente, sem depender do nome da chave."""
+    if isinstance(value, int):
+        return value + 9 if value >= 0 else value - 9
+    changed = round(value * 1.3 + 0.13, 6)
+    return changed if changed != value else round(value + 0.37, 6)
+
+
 def mutate_shots(spec):
     for shot in spec["shots"]:
         if shot["id"] == "S01":
@@ -347,6 +520,8 @@ def asset_resolves(spec_path, shot_id="S01", expected="deepfield.jpg"):
 def suite(work, guard, res, all_mode):
     base = load_yaml(SPEC)
     work = Path(work)
+
+    static_checks(res, base, work)
 
     print("\n── baseline ──────────────────────────────────────────────────────")
     rc, log = run([PY, DEMO, "validate", "--spec", SPEC])
@@ -457,6 +632,62 @@ def suite(work, guard, res, all_mode):
             else:
                 res.bad(cid, "%s NÃO alterou o still %.1f s (MD5 idêntico)" %
                         (label, seconds))
+
+    print("\n── sensibilidade genérica: design.typography / design.layout ───")
+    design = base.get("design") if isinstance(base, dict) else None
+    sections = {}
+    for name in TOKEN_SECTIONS:
+        node = design.get(name) if isinstance(design, dict) else None
+        paths = numeric_leaves(node) if isinstance(node, dict) else []
+        if paths:
+            sections[name] = paths
+    total_keys = sum(len(paths) for paths in sections.values())
+    design_map = design if isinstance(design, dict) else {}
+    if not sections:
+        missing = [name for name in TOKEN_SECTIONS
+                   if not isinstance(design_map.get(name), dict)]
+        detail = ("secções ausentes: %s" % ", ".join(missing) if missing else
+                  "secções existem mas não contêm chaves numéricas")
+        res.skip("G1", "%s; sensibilidade não testável ainda — correr --all "
+                 "após a integração" % detail)
+    elif not all_mode:
+        res.skip("G1", "quick usa só 2 stills; %d chaves numéricas em %s "
+                 "requerem --all" % (total_keys, "/".join(sections)))
+    else:
+        def mutate_tokens(spec):
+            for name, paths in sections.items():
+                node = spec["design"][name]
+                for path, original in paths:
+                    cur = node
+                    for key in path[:-1]:
+                        cur = cur[key]
+                    cur[path[-1]] = bump_number(original)
+
+        tokens_path = edited(base, mutate_tokens, work, "edit_tokens.yaml")
+        details, changed_any = [], False
+        for seconds in (THRESHOLD_S, TRANSITION_S, RECAP_S):
+            cand, rc, log, _ = guard.render("tokens@%.1f" % seconds,
+                                            tokens_path, seconds)
+            baseline = guard.results / ("base@%.1f.jpg" % seconds)
+            if not baseline.exists():
+                guard.render("base@%.1f" % seconds, SPEC, seconds)
+            if cand is None or rc != 0:
+                details.append("%.1fs: render falhou (%s)" %
+                               (seconds, log.strip()[-120:]))
+            elif not baseline.exists():
+                details.append("%.1fs: sem baseline" % seconds)
+            elif md5(cand) != md5(baseline):
+                changed_any = True
+                details.append("%.1fs: %s" %
+                               (seconds, pixel_delta(baseline, cand)))
+            else:
+                details.append("%.1fs: igual" % seconds)
+        if changed_any:
+            res.ok("G1", "%d chaves numéricas de %s alteradas → %s" %
+                   (total_keys, "/".join(sections), "; ".join(details)))
+        else:
+            res.bad("G1", "nenhum still mudou ao alterar todas as chaves "
+                    "numéricas: %s" % "; ".join(details))
 
     print("\n── script (sem síntese de voz) ──────────────────────────────────")
     script_path = edited(base, mutate_script, work, "edit_script.yaml")

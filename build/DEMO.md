@@ -47,7 +47,7 @@ ser verificado antes de qualquer escrita.
 | Secção | Conteúdo |
 |---|---|
 | `demo` | título, slug, ficheiro de entrega, `duration`, `offset`, vídeo (`width`, `height`, `fps`, `crf`, `preset`) |
-| `design` | paleta (`paper #F4F1EA`, `ink #171717`, `gray #6C6860`, `accent #D04A2B`, `ivory #FAF7F0`), fontes, margens seguras, tamanhos |
+| `design` | paleta (`paper #F4F1EA`, `ink #171717`, `gray #6C6860`, `accent #D04A2B`, `ivory #FAF7F0`), fontes, margens seguras, `sizes`, `typography` e `layout` (ver `DEMO_REFERENCE.md`) |
 | `audio` | motor/voz (`pt-PT-DuarteNeural`), taxas, ficheiros de timing, reserva espeak-ng, alvo LUFS/true peak |
 | `assets` | registo por id: `file` (caminho real), `render` (nome usado pelo renderizador), `license`, `credit` |
 | `defaults` | `trans`, `trans_dur`, `sub` e `kinds` (ex.: `dossier.plate_h: 540`, `title.sub: none`) |
@@ -143,13 +143,16 @@ reprocessar fac-símiles grandes em cada quadro (sem alterar o aspecto visual).
 
 - O YAML descreve conteúdo; não há ainda um registo de `kind` independente
   do Python (novos `kind` exigem código em `render.py`).
-- Os tokens de design (tamanhos/cores) são declarados, mas ainda não são
-  todos lidos pelo renderizador — o `render.py` usa as suas constantes; o
-  YAML serve como contrato legível e é validado no `export`.
+- Os tokens de design são lidos pelo renderizador: `palette`, `fonts`, `safe`,
+  `sizes`, `typography` e `layout` alteram o resultado. Ainda assim, alguns
+  afastamentos internos e tamanhos pouco reutilizados continuam como literais
+  no `render.py`; a lista completa das chaves e defaults está em
+  `build/perf_demo/design_keys.json` e a referência em `DEMO_REFERENCE.md`.
 - O concat por `-c copy` preserva todos os frames, mas cada chunk tem GOP
   independente: os pixels descodificados podem diferir ligeiramente do
   render sequencial (diferença média < 1,3/255 nos fotogramas comparados).
 - Sem Skia/MoviePy/Remotion: PIL/NumPy + ffmpeg continuam a ser o motor.
-- Próximas fases possíveis: kind registry declarativo, tokens de layout
-  opcionais, aceleração com Skia, e `--jobs` integrado no `render.py` em vez
-  do wrapper.
+- Próximas fases possíveis: kind registry declarativo, expor os últimos
+  afastamentos internos como tokens, aceleração híbrida com Skia (ver
+  `build/perf/PERF_PLAN.md`) e `--jobs` integrado no `render.py` em vez do
+  wrapper.

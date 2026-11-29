@@ -56,6 +56,75 @@ SIZE_SPOKEN = 34
 SIZE_FOOTER = 13
 SIZE_RECAP = 52
 
+# Tamanhos de tipografia ligados a design.typography (ver apply_design).
+TYPE_FULL_TITLE = 58
+TYPE_QUESTION = 74
+TYPE_STATEMENT = 64
+TYPE_CLOSING = 84
+TYPE_CLOSING_SUB = 30
+TYPE_CAPTION = 18
+TYPE_YEAR = 160
+TYPE_YEAR_NOTE = 20
+TYPE_FORMULA = 56
+TYPE_FORMULA_NOTE = 15
+TYPE_ARROW_LABEL = 38
+TYPE_QUOTE = 38
+TYPE_TITLE = 112
+TYPE_TITLE_SUB = 30
+TYPE_TITLE_KICKER = 14
+TYPE_TITLE_SECOND = 56
+TYPE_RECAP_INDEX = 15
+TYPE_BARS_LABEL = 18
+TYPE_CURVE_LABEL = 22
+TYPE_PARTICLE_NOTE = 30
+TYPE_FAC_TRANSLATION = 23
+TYPE_QUESTION_FOOT = 16
+
+# Âncoras de composição ligadas a design.layout (ver apply_design).
+LAYOUT_TITLE_Y = 700
+LAYOUT_TITLE_LEFT_X = 150
+LAYOUT_LABEL_MIN_Y = 120
+LAYOUT_LABEL_X = 150
+LAYOUT_QUESTION_X = 140
+LAYOUT_QUESTION_Y = 340
+LAYOUT_STATEMENT_Y = 400
+LAYOUT_CLOSING_Y = 350
+LAYOUT_CLOSING_SUB_MAX_Y = 820
+LAYOUT_RECAP_X = 220
+LAYOUT_RECAP_Y = 300
+LAYOUT_RECAP_INDEX_X = 140
+LAYOUT_RECAP_STEP = 170
+LAYOUT_PLATE_RIGHT_X = 1080
+LAYOUT_PLATE_RIGHT_LABEL_X = 130
+LAYOUT_PLATE_LEFT_X = 220
+LAYOUT_PLATE_CENTER_Y_OFFSET = 130
+LAYOUT_CLOCK_PLATE_X = 150
+LAYOUT_CLOCK_LABEL_X = 1130
+LAYOUT_CLOCK_LABEL_Y = 625
+LAYOUT_CLOCK_YEAR_Y = 300
+LAYOUT_DIPTYCH_X = 130
+LAYOUT_COLLAGE_INSET_X = 160
+LAYOUT_MEDALLION_X = 1060
+LAYOUT_MEDALLION_Y = 240
+LAYOUT_DOSSIER_PLATE_X = 1230
+LAYOUT_DOSSIER_PLATE_Y = 130
+LAYOUT_BOLTZMANN_PLATE_X = 1100
+LAYOUT_BOLTZMANN_PLATE_Y = 100
+LAYOUT_TITLE_CARD_X = 120
+LAYOUT_TITLE_CARD_Y = 360
+LAYOUT_TITLE_CARD_SECOND_Y = 340
+LAYOUT_ARROW_X0 = 300
+LAYOUT_ARROW_Y = 610
+LAYOUT_ARROW_LABEL_Y = 720
+LAYOUT_FULL_TITLE_WIDTH = 1500
+LAYOUT_QUESTION_WIDTH = 1450
+LAYOUT_STATEMENT_WIDTH = 1450
+LAYOUT_CLOSING_WIDTH = 1500
+LAYOUT_QUOTE_WIDTH = 1450
+LAYOUT_CAPTION_WIDTH = 1400
+LAYOUT_TITLE_WIDTH = 1600
+LAYOUT_YEAR_WIDTH = 700
+
 
 def rgb(t):
     """#RRGGBB (ou #RGB) → tuplo RGB; erro explícito para valores inválidos."""
@@ -105,6 +174,59 @@ _SIZE_VARS = {
     "name": "SIZE_NAME", "note": "SIZE_NOTE", "spoken_subtitle": "SIZE_SPOKEN",
     "footer": "SIZE_FOOTER", "recap": "SIZE_RECAP",
 }
+_TYPE_VARS = {
+    "full_title": "TYPE_FULL_TITLE", "question": "TYPE_QUESTION",
+    "statement": "TYPE_STATEMENT", "closing": "TYPE_CLOSING",
+    "closing_sub": "TYPE_CLOSING_SUB", "caption": "TYPE_CAPTION",
+    "year": "TYPE_YEAR", "year_note": "TYPE_YEAR_NOTE",
+    "formula": "TYPE_FORMULA", "formula_note": "TYPE_FORMULA_NOTE",
+    "arrow_label": "TYPE_ARROW_LABEL", "quote": "TYPE_QUOTE",
+    "title": "TYPE_TITLE", "title_sub": "TYPE_TITLE_SUB",
+    "title_kicker": "TYPE_TITLE_KICKER", "title_second": "TYPE_TITLE_SECOND",
+    "recap_index": "TYPE_RECAP_INDEX", "bars_label": "TYPE_BARS_LABEL",
+    "curve_label": "TYPE_CURVE_LABEL", "particle_note": "TYPE_PARTICLE_NOTE",
+    "fac_translation": "TYPE_FAC_TRANSLATION", "question_foot": "TYPE_QUESTION_FOOT",
+}
+_LAYOUT_VARS = {
+    "title_y": "LAYOUT_TITLE_Y", "title_left_x": "LAYOUT_TITLE_LEFT_X",
+    "label_min_y": "LAYOUT_LABEL_MIN_Y", "label_x": "LAYOUT_LABEL_X",
+    "question_x": "LAYOUT_QUESTION_X", "question_y": "LAYOUT_QUESTION_Y",
+    "statement_y": "LAYOUT_STATEMENT_Y", "closing_y": "LAYOUT_CLOSING_Y",
+    "closing_sub_max_y": "LAYOUT_CLOSING_SUB_MAX_Y",
+    "recap_x": "LAYOUT_RECAP_X", "recap_y": "LAYOUT_RECAP_Y",
+    "recap_index_x": "LAYOUT_RECAP_INDEX_X", "recap_step": "LAYOUT_RECAP_STEP",
+    "plate_right_x": "LAYOUT_PLATE_RIGHT_X",
+    "plate_right_label_x": "LAYOUT_PLATE_RIGHT_LABEL_X",
+    "plate_left_x": "LAYOUT_PLATE_LEFT_X",
+    "plate_center_y_offset": "LAYOUT_PLATE_CENTER_Y_OFFSET",
+    "clock_plate_x": "LAYOUT_CLOCK_PLATE_X",
+    "clock_label_x": "LAYOUT_CLOCK_LABEL_X",
+    "clock_label_y": "LAYOUT_CLOCK_LABEL_Y",
+    "clock_year_y": "LAYOUT_CLOCK_YEAR_Y",
+    "diptych_x": "LAYOUT_DIPTYCH_X",
+    "collage_inset_x": "LAYOUT_COLLAGE_INSET_X",
+    "medallion_x": "LAYOUT_MEDALLION_X", "medallion_y": "LAYOUT_MEDALLION_Y",
+    "dossier_plate_x": "LAYOUT_DOSSIER_PLATE_X",
+    "dossier_plate_y": "LAYOUT_DOSSIER_PLATE_Y",
+    "boltzmann_plate_x": "LAYOUT_BOLTZMANN_PLATE_X",
+    "boltzmann_plate_y": "LAYOUT_BOLTZMANN_PLATE_Y",
+    "title_card_x": "LAYOUT_TITLE_CARD_X",
+    "title_card_y": "LAYOUT_TITLE_CARD_Y",
+    "title_card_second_y": "LAYOUT_TITLE_CARD_SECOND_Y",
+    "arrow_x0": "LAYOUT_ARROW_X0", "arrow_y": "LAYOUT_ARROW_Y",
+    "arrow_label_y": "LAYOUT_ARROW_LABEL_Y",
+    "full_title_width": "LAYOUT_FULL_TITLE_WIDTH",
+    "question_width": "LAYOUT_QUESTION_WIDTH",
+    "statement_width": "LAYOUT_STATEMENT_WIDTH",
+    "closing_width": "LAYOUT_CLOSING_WIDTH",
+    "quote_width": "LAYOUT_QUOTE_WIDTH",
+    "caption_width": "LAYOUT_CAPTION_WIDTH",
+    "title_width": "LAYOUT_TITLE_WIDTH",
+    "year_width": "LAYOUT_YEAR_WIDTH",
+}
+# Repor omissões em chamadas repetidas de apply_design (tal como SIZE_*).
+_DESIGN_DEFAULTS.update({var: globals()[var] for var in
+                         (*_TYPE_VARS.values(), *_LAYOUT_VARS.values())})
 
 
 def _clear_design_caches():
@@ -135,6 +257,8 @@ def apply_design(spec):
 
     Chaves ausentes usam os defaults do módulo; valores inválidos falham com
     mensagem explícita. O duotone (duo_black/duo_white/duo_mid) é opcional.
+    `typography` e `layout` são mapas opcionais de inteiros: respectivamente
+    tamanhos > 0 e coordenadas >= 0; chaves desconhecidas são um erro.
     """
     globals().update({k: (dict(v) if isinstance(v, dict) else v)
                       for k, v in _DESIGN_DEFAULTS.items()})
@@ -170,6 +294,32 @@ def apply_design(spec):
                     raise ValueError(
                         f"design.{group}.{key}: número inteiro inválido "
                         f"{values[key]!r}") from exc
+
+    # Tipografia: inteiros positivos. Layout: coordenadas/comprimentos >= 0.
+    for group, mapping, minimum in (("typography", _TYPE_VARS, 1),
+                                    ("layout", _LAYOUT_VARS, 0)):
+        values = design.get(group)
+        if values is None:
+            values = {}
+        if not isinstance(values, dict):
+            raise ValueError(f"design.{group}: esperado um mapeamento")
+        unknown = sorted(set(values) - set(mapping))
+        if unknown:
+            raise ValueError(
+                f"design.{group}.{unknown[0]}: chave desconhecida "
+                f"(esperada uma de {', '.join(sorted(mapping))})")
+        for key, var in mapping.items():
+            if key not in values or values[key] is None:
+                continue
+            value = values[key]
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ValueError(
+                    f"design.{group}.{key}: número inteiro inválido {value!r}")
+            if value < minimum:
+                qual = "positivo" if minimum else ">= 0"
+                raise ValueError(
+                    f"design.{group}.{key}: valor {value} deve ser {qual}")
+            globals()[var] = value
 
     _clear_design_caches()
 
@@ -463,9 +613,11 @@ def caption_block(label, max_width=720, name_size=None, mode="dark"):
     return out
 
 
-def caption_layer(text, size=18, color=GRAY, tracking=1, italic=False):
+def caption_layer(text, size=None, color=GRAY, tracking=1, italic=False):
+    if size is None:
+        size = TYPE_CAPTION
     return text_layer(text, size, "sans_italic" if italic else "sans", color,
-                      1400, tracking=tracking)
+                      LAYOUT_CAPTION_WIDTH, tracking=tracking)
 
 
 def paste_footer(frame, text, mode="dark", size=None, max_width=1650):
@@ -541,7 +693,7 @@ def draw_bars(frame, t, local, dur):
     d.rectangle((x0, 300, x1, 470), fill=ACCENT + (255,))
     d.rectangle((x0, 620, x1, 790), fill=GRAY + (255,))
     for y, lab in ((300, "QUENTE"), (620, "FRIO")):
-        lay = text_layer(lab, 18, "sans", IVORY, 400, tracking=4,
+        lay = text_layer(lab, TYPE_BARS_LABEL, "sans", IVORY, 400, tracking=4,
                          uppercase=True, weight="Medium")
         frame.alpha_composite(lay, (x0 + 34, y + 26))
     u = eased(min(1.0, local / 2.2))
@@ -559,7 +711,7 @@ def draw_bars(frame, t, local, dur):
         if v > 0.98:
             d.polygon(((bx - 4, y_mid - 10), (bx - 4, y_mid + 10),
                        (bx + 12, y_mid)), fill=ACCENT + (255,))
-            lay = text_layer("TRABALHO", 18, "sans", ACCENT, 400, tracking=4,
+            lay = text_layer("TRABALHO", TYPE_BARS_LABEL, "sans", ACCENT, 400, tracking=4,
                              uppercase=True, weight="Medium")
             frame.alpha_composite(lay, (bx + 26, y_mid - 12))
 
@@ -601,7 +753,7 @@ def draw_curve(frame, local, dur):
     d.line((ox, oy, ox, oy + sy), fill=GRAY + (230,), width=2)
     for lab, pos in (("V", (ox + sx + 20, oy + sy - 24)),
                      ("P", (ox - 2, oy - 36))):
-        lay = text_layer(lab, 22, "sans", GRAY, 100, tracking=2,
+        lay = text_layer(lab, TYPE_CURVE_LABEL, "sans", GRAY, 100, tracking=2,
                          uppercase=True, weight="Medium")
         frame.alpha_composite(lay, pos)
     pts = [P(p) for p in CURVE]
@@ -648,7 +800,7 @@ def draw_particles(frame, local, dur, rng):
         d.line((960, 220, 960, 860), fill=GRAY + (int(150 * a),), width=3)
     if local > dur * 0.55:
         al = min(1.0, (local - dur * 0.55) / 1.0)
-        lay = text_layer("a mistura não se desfaz", 30, "sans_italic", INK, 1200)
+        lay = text_layer("a mistura não se desfaz", TYPE_PARTICLE_NOTE, "sans_italic", INK, 1200)
         lay = lay.copy()
         lay.putalpha(lay.getchannel("A").point(lambda v: int(v * al)))
         frame.alpha_composite(lay, (250, 900))
@@ -659,27 +811,27 @@ def draw_arrow(frame, local, dur):
     frame.alpha_composite(bg, ((W - bg.width) // 2, 190))
     d = ImageDraw.Draw(frame)
     u = eased(min(1.0, local / 2.6))
-    x0, x1, y = 300, 300 + int(1320 * u), 610
+    x0, x1, y = LAYOUT_ARROW_X0, LAYOUT_ARROW_X0 + int(1320 * u), LAYOUT_ARROW_Y
     d.line((x0, y, x1, y), fill=ACCENT + (255,), width=4)
     if u > 0.97:
         d.polygon(((x1 - 18, y - 12), (x1 - 18, y + 12), (x1, y)),
                   fill=ACCENT + (255,))
-    lay = text_layer("o sentido do tempo", 38, "sans_italic", INK, 1200)
-    frame.alpha_composite(lay, ((W - lay.width) // 2, 720))
+    lay = text_layer("o sentido do tempo", TYPE_ARROW_LABEL, "sans_italic", INK, 1200)
+    frame.alpha_composite(lay, ((W - lay.width) // 2, LAYOUT_ARROW_LABEL_Y))
     diamond(d, (W - lay.width) // 2 - 30, 744, 6)
 
 
 def formula_block(formula, note):
     """Bloco tipográfico moderno, sem pedra escura."""
-    f = font(56, "display", "Medium")
+    f = font(TYPE_FORMULA, "display", "Medium")
     tw = f.getlength(formula)
-    n = text_layer(note, 15, "sans", GRAY, 500, tracking=1)
-    out = Image.new("RGBA", (max(int(tw), n.width) + 8, 56 + 16 + n.height + 4),
-                    (0, 0, 0, 0))
+    n = text_layer(note, TYPE_FORMULA_NOTE, "sans", GRAY, 500, tracking=1)
+    out = Image.new("RGBA", (max(int(tw), n.width) + 8,
+                             TYPE_FORMULA + 16 + n.height + 4), (0, 0, 0, 0))
     d = ImageDraw.Draw(out)
     d.rectangle((0, 0, 28, 3), fill=ACCENT + (255,))
     d.text((0, 16), formula, font=f, fill=INK + (255,))
-    out.alpha_composite(n, (0, 56 + 20))
+    out.alpha_composite(n, (0, TYPE_FORMULA + 20))
     return out
 
 
@@ -854,10 +1006,11 @@ class Renderer:
             frame.alpha_composite(self.vignette)
             if shot.get("title"):
                 talign = shot.get("title_align", "center")
-                lay = text_layer(shot["title"], 58, "sans_italic", IVORY, 1500,
+                lay = text_layer(shot["title"], TYPE_FULL_TITLE, "sans_italic", IVORY,
+                                 LAYOUT_FULL_TITLE_WIDTH,
                                  align=talign, line_height=1.3)
-                ty = 700 - lay.height // 2
-                tx = 150 if talign == "left" else (W - lay.width) // 2
+                ty = LAYOUT_TITLE_Y - lay.height // 2
+                tx = LAYOUT_TITLE_LEFT_X if talign == "left" else (W - lay.width) // 2
                 halo = lay.copy().filter(ImageFilter.GaussianBlur(8))
                 frame.alpha_composite(halo, (tx, ty))
                 frame.alpha_composite(lay, (tx, ty))
@@ -866,7 +1019,7 @@ class Renderer:
             if shot.get("label"):
                 mode = "light" if shot.get("label_light") else "dark"
                 lb = self.label(shot["label"], 620, SIZE_NAME, mode)
-                ly = max(120, safe - lb.height - 18)
+                ly = max(LAYOUT_LABEL_MIN_Y, safe - lb.height - 18)
                 paste_soft(frame, lb, MARGIN_X, ly, lab_a)
             footer = shot.get("foot", "")
             paste_footer(frame, footer, "light")
@@ -878,15 +1031,15 @@ class Renderer:
             pl = self.plate(shot["asset"], shot.get("crop"),
                             height=ph, cool=shot.get("cool", False))
             if lay == "plate-right":
-                px, py = 1080, max(80, (H - pl.height) // 2 - 10)
+                px, py = LAYOUT_PLATE_RIGHT_X, max(80, (H - pl.height) // 2 - 10)
                 lb = self.label(shot["label"], 760, SIZE_NAME)
-                lx, ly = 130, py + (pl.height - lb.height) // 2
+                lx, ly = LAYOUT_PLATE_RIGHT_LABEL_X, py + (pl.height - lb.height) // 2
             elif lay == "plate-left":
-                px, py = 220, max(80, (H - pl.height) // 2 - 10)
+                px, py = LAYOUT_PLATE_LEFT_X, max(80, (H - pl.height) // 2 - 10)
                 lb = self.label(shot["label"], 700, SIZE_NAME)
                 lx, ly = px + pl.width + 100, py + (pl.height - lb.height) // 2
             else:  # center
-                px, py = (W - pl.width) // 2, max(60, (H - pl.height) // 2 - 130)
+                px, py = (W - pl.width) // 2, max(60, (H - pl.height) // 2 - LAYOUT_PLATE_CENTER_Y_OFFSET)
                 lb = self.label(shot["label"], 1100, SIZE_NAME)
                 lx, ly = (W - lb.width) // 2, min(safe - lb.height - 8,
                                                   py + pl.height + 30)
@@ -899,17 +1052,18 @@ class Renderer:
         elif kind == "clock":
             ph = min(shot.get("plate_h", 820), max(360, safe - 160))
             pl = self.plate(shot["asset"], shot.get("crop"), height=ph)
-            px, py = 150, max(90, (H - pl.height) // 2 - 20)
+            px, py = LAYOUT_CLOCK_PLATE_X, max(90, (H - pl.height) // 2 - 20)
             paste_plate(frame, pl, px, py)
             lb = self.label(shot["label"], 620, SIZE_NAME)
-            paste_soft(frame, lb, 1130, 625, lab_a)
+            paste_soft(frame, lb, LAYOUT_CLOCK_LABEL_X, LAYOUT_CLOCK_LABEL_Y, lab_a)
             big_b, small_b, col_b = year_counter(local, dur)
-            bl = text_layer(big_b, 160, "display", col_b, 700, align="left",
-                            weight="Medium")
-            paste_soft(frame, bl, 1130, 300, lab_a)
-            sl = text_layer(small_b, 20, "sans", GRAY, 600, tracking=3,
+            bl = text_layer(big_b, TYPE_YEAR, "display", col_b, LAYOUT_YEAR_WIDTH,
+                            align="left", weight="Medium")
+            paste_soft(frame, bl, LAYOUT_CLOCK_LABEL_X, LAYOUT_CLOCK_YEAR_Y, lab_a)
+            sl = text_layer(small_b, TYPE_YEAR_NOTE, "sans", GRAY, 600, tracking=3,
                             uppercase=True, weight="Medium")
-            paste_soft(frame, sl, 1130, 300 + bl.height + 12, lab_a)
+            paste_soft(frame, sl, LAYOUT_CLOCK_LABEL_X,
+                       LAYOUT_CLOCK_YEAR_Y + bl.height + 12, lab_a)
             paste_footer(frame, shot.get("foot"), "dark")
 
         elif kind == "diptych":
@@ -917,11 +1071,11 @@ class Renderer:
             pl = self.plate(left["asset"], left.get("crop"), width=800)
             pr = self.plate(right["asset"], right.get("crop"), width=800)
             y = 168 + int(3 * math.sin(t * 0.27))
-            paste_plate(frame, pl, 130, y)
+            paste_plate(frame, pl, LAYOUT_DIPTYCH_X, y)
             paste_plate(frame, pr, 990, y)
-            paste_soft(frame, caption_layer(left["caption"], 18, GRAY, 2, True),
-                       130, y + pl.height + 18, lab_a)
-            paste_soft(frame, caption_layer(right["caption"], 18, GRAY, 2, True),
+            paste_soft(frame, caption_layer(left["caption"], TYPE_CAPTION, GRAY, 2, True),
+                       LAYOUT_DIPTYCH_X, y + pl.height + 18, lab_a)
+            paste_soft(frame, caption_layer(right["caption"], TYPE_CAPTION, GRAY, 2, True),
                        990, y + pr.height + 18, lab_a)
             paste_footer(frame, shot.get("foot"), "dark")
 
@@ -934,16 +1088,16 @@ class Renderer:
             pi = self.plate(ins["asset"], ins.get("crop"),
                             height=ins.get("height", 360))
             iy = 110
-            paste_plate(frame, pi, 160, iy)
+            paste_plate(frame, pi, LAYOUT_COLLAGE_INSET_X, iy)
             y = iy + pi.height + 30
             ins2 = shot.get("inset2")
             if ins2:
                 p2 = self.plate(ins2["asset"], ins2.get("crop"),
                                 height=ins2.get("height", 110))
-                paste_plate(frame, p2, 160, y)
+                paste_plate(frame, p2, LAYOUT_COLLAGE_INSET_X, y)
                 y += p2.height + 30
             lb = self.label(shot["label"], 760, SIZE_NAME)
-            paste_soft(frame, lb, 160, y, lab_a)
+            paste_soft(frame, lb, LAYOUT_COLLAGE_INSET_X, y, lab_a)
             paste_footer(frame, shot.get("foot"), "dark")
 
         elif kind == "medallion":
@@ -951,12 +1105,12 @@ class Renderer:
             h = min(shot.get("medallion_h", 560), max(320, safe - 320))
             im = im.resize((int(im.width * h / im.height), h),
                            Image.Resampling.LANCZOS)
-            mx, my = 1060, 240
+            mx, my = LAYOUT_MEDALLION_X, LAYOUT_MEDALLION_Y
             paste_plate(frame, im, mx, my)
             d = ImageDraw.Draw(frame)
             d.rectangle((mx, my - 22, mx + 28, my - 19), fill=ACCENT + (255,))
             lb = self.label(shot["label"], 820, SIZE_NAME)
-            paste_soft(frame, lb, 150, 300, lab_a)
+            paste_soft(frame, lb, LAYOUT_LABEL_X, 300, lab_a)
             paste_footer(frame, shot.get("foot"), "dark")
 
         elif kind == "quote":
@@ -980,7 +1134,7 @@ class Renderer:
                 im = im.convert("RGBA")
             px, py = (W - im.width) // 2, shot.get("plate_y", 90)
             paste_plate(frame, im, px, py, shadow=False)
-            q = text_layer(shot["quote"], 38, "sans_italic", INK, 1450,
+            q = text_layer(shot["quote"], TYPE_QUOTE, "sans_italic", INK, LAYOUT_QUOTE_WIDTH,
                            align="center", line_height=1.3)
             qy = min(safe - q.height - 8, py + im.height + 40)
             paste_soft(frame, q, (W - q.width) // 2, qy, lab_a)
@@ -991,7 +1145,7 @@ class Renderer:
             im = duotone_width(shot["asset"], shot.get("crop"), 1500).convert("RGBA")
             px, py = (W - im.width) // 2, 150
             paste_plate(frame, im, px, py)
-            paste_soft(frame, caption_layer(shot["caption"], 18, GRAY, 1),
+            paste_soft(frame, caption_layer(shot["caption"], TYPE_CAPTION, GRAY, 1),
                        px, py + im.height + 16, lab_a)
             paste_footer(frame, shot.get("foot"), "dark")
 
@@ -1014,11 +1168,11 @@ class Renderer:
         elif kind == "boltzmann":
             ph = min(780, max(420, safe - 220))
             pl = self.plate(shot["asset"], shot.get("crop"), height=ph)
-            px, py = 1100, 100
+            px, py = LAYOUT_BOLTZMANN_PLATE_X, LAYOUT_BOLTZMANN_PLATE_Y
             paste_plate(frame, pl, px, py)
             lb = self.label(shot["label"], 760, SIZE_NAME)
             ly = 150
-            paste_soft(frame, lb, 150, ly, lab_a)
+            paste_soft(frame, lb, LAYOUT_LABEL_X, ly, lab_a)
             if shot.get("fac"):
                 fac = self.plate(shot["fac"], shot.get("fac_crop"), width=760)
                 fy = int(ly + lb.height + 24)
@@ -1027,7 +1181,7 @@ class Renderer:
                     fac = fac.resize((int(fac.width * sc), int(fac.height * sc)),
                                      Image.Resampling.LANCZOS)
                 paste_plate(frame, fac, 150, fy)
-                tr = text_layer(shot.get("fac_translation", ""), 23, "sans_italic",
+                tr = text_layer(shot.get("fac_translation", ""), TYPE_FAC_TRANSLATION, "sans_italic",
                                 INK, 760, line_height=1.25)
                 paste_soft(frame, tr, 150,
                            min(safe - tr.height - 6, fy + fac.height + 24), lab_a)
@@ -1064,11 +1218,11 @@ class Renderer:
         frame = self.paper_frame(t)
         ph = min(shot.get("plate_h", 540), max(360, safe - 280))
         pl = self.plate(shot["asset"], shot.get("crop"), height=ph)
-        px, py = 1230, 130
+        px, py = LAYOUT_DOSSIER_PLATE_X, LAYOUT_DOSSIER_PLATE_Y
         paste_plate(frame, pl, px, py)
         lb = self.label(shot["label"], 760, SIZE_NAME)
         ly = 140
-        paste_soft(frame, lb, 150, ly, lab_a)
+        paste_soft(frame, lb, LAYOUT_LABEL_X, ly, lab_a)
         fac = self.plate(shot["fac"], shot.get("fac_crop"), width=880)
         fy = ly + lb.height + 26
         if fy + fac.height + 90 > safe:
@@ -1076,7 +1230,7 @@ class Renderer:
             fac = fac.resize((int(fac.width * sc), int(fac.height * sc)),
                              Image.Resampling.LANCZOS)
         paste_plate(frame, fac, 150, fy)
-        tr = text_layer(shot.get("fac_translation", ""), 23, "sans_italic", INK,
+        tr = text_layer(shot.get("fac_translation", ""), TYPE_FAC_TRANSLATION, "sans_italic", INK,
                         880, line_height=1.25)
         ty = fy + fac.height + 28
         paste_soft(frame, tr, 150, min(safe - tr.height - 6, ty), lab_a)
@@ -1090,13 +1244,13 @@ class Renderer:
             g.putalpha(g.getchannel("A").point(lambda v: int(v * 0.10)))
             frame.alpha_composite(g)
         d = ImageDraw.Draw(frame)
-        tsize = shot.get("title_size", 112)
+        tsize = shot.get("title_size", TYPE_TITLE)
         weight = "Regular" if shot.get("second") else "Medium"
-        title = text_layer(shot["title"], tsize, "display", INK, 1600,
+        title = text_layer(shot["title"], tsize, "display", INK, LAYOUT_TITLE_WIDTH,
                            tracking=1, weight=weight)
-        sub = (text_layer(shot["subtitle"], 30, "sans", GRAY, 1500)
+        sub = (text_layer(shot["subtitle"], TYPE_TITLE_SUB, "sans", GRAY, 1500)
                if shot.get("subtitle") else None)
-        kick = (text_layer(shot["kicker"], 14, "sans", GRAY, 800, tracking=4,
+        kick = (text_layer(shot["kicker"], TYPE_TITLE_KICKER, "sans", GRAY, 800, tracking=4,
                            uppercase=True, weight="Medium")
                 if shot.get("kicker") else None)
         a = min(1.0, local / 0.45)
@@ -1104,7 +1258,8 @@ class Renderer:
         # que o título se sobreponha à legenda do plano anterior.
         if shot["trans"] != "cut":
             a *= min(1.0, max(0.0, (local - shot["trans_dur"] * 0.45) / 0.35))
-        x, ty = 120, 340 if shot.get("second") else 360
+        x, ty = LAYOUT_TITLE_CARD_X, (LAYOUT_TITLE_CARD_SECOND_Y
+                                      if shot.get("second") else LAYOUT_TITLE_CARD_Y)
         d.rectangle((x, ty - 30, x + 28, ty - 27),
                     fill=ACCENT + (int(255 * a),))
         if kick is not None:
@@ -1116,7 +1271,7 @@ class Renderer:
             diamond(d, x + 4, ty - 52, 5, ACCENT + (int(210 * a),))
         if shot.get("second"):
             a2 = max(0.0, min(1.0, (local - 3.0) / 0.8))
-            q2 = text_layer(shot["second"], 56, "sans_italic", INK, 1400,
+            q2 = text_layer(shot["second"], TYPE_TITLE_SECOND, "sans_italic", INK, 1400,
                             weight="Light Italic")
             paste_soft(frame, q2, x, ty + title.height + 76, a2)
             if a2 > 0:
@@ -1132,11 +1287,11 @@ class Renderer:
             "A termodinâmica mostra o que é possível — e o que não é.",
             "O mesmo perguntamos à informação e às ideias.",
         ]
-        y = 300
+        y = LAYOUT_RECAP_Y
         for i, text in enumerate(lines):
-            num = text_layer(f"{i+1:02d}", 15, "sans", GRAY, 70,
+            num = text_layer(f"{i+1:02d}", TYPE_RECAP_INDEX, "sans", GRAY, 70,
                              weight="Medium")
-            paste_soft(frame, num, 140, y + 12, 0.9)
+            paste_soft(frame, num, LAYOUT_RECAP_INDEX_X, y + 12, 0.9)
             lay = text_layer(text, SIZE_RECAP, "display", INK, 1500, line_height=1.2,
                              weight="Regular")
             a = 0.16
@@ -1145,11 +1300,11 @@ class Renderer:
             elif i + 1 == shot["line"]:
                 ll = self.line_local(shot, local, lead=0.0)
                 a = max(0.16, min(1.0, ll / 0.7))
-            paste_soft(frame, lay, 220, y, a)
+            paste_soft(frame, lay, LAYOUT_RECAP_X, y, a)
             if i + 1 == shot["line"]:
                 d.rectangle((196, y + 10, 199, y + 10 + min(56, lay.height)),
                             fill=ACCENT + (int(255 * max(0.2, a)),))
-            y += 170
+            y += LAYOUT_RECAP_STEP
         return frame
 
     def question_card(self, shot, t, local, dur):
@@ -1159,12 +1314,13 @@ class Renderer:
         a = min(1.0, max(0.0, ll / 0.8))
         if shot["trans"] != "cut":
             a *= min(1.0, max(0.0, (local - shot["trans_dur"] * 0.85) / 0.25))
-        lay = text_layer(shot["text"], 74, "sans_italic", INK, 1450,
-                         line_height=1.22, weight="Light Italic")
-        paste_soft(frame, lay, 140, 340, a)
+        lay = text_layer(shot["text"], TYPE_QUESTION, "sans_italic", INK,
+                         LAYOUT_QUESTION_WIDTH, line_height=1.22,
+                         weight="Light Italic")
+        paste_soft(frame, lay, LAYOUT_QUESTION_X, LAYOUT_QUESTION_Y, a)
         diamond(d, 144, 316, 6, ACCENT + (int(210 * a),))
         if shot.get("foot"):
-            paste_footer(frame, shot["foot"], "dark", size=16)
+            paste_footer(frame, shot["foot"], "dark", size=TYPE_QUESTION_FOOT)
         return frame
 
     def statement_card(self, shot, t, local, dur):
@@ -1172,9 +1328,10 @@ class Renderer:
         d = ImageDraw.Draw(frame)
         ll = self.line_local(shot, local, lead=0.0)
         a = min(1.0, max(0.0, ll / 0.9))
-        lay = text_layer(shot["text"], 64, "sans_italic", INK, 1450,
-                         align="center", line_height=1.25, weight="Light Italic")
-        paste_soft(frame, lay, (W - lay.width) // 2, 400, a)
+        lay = text_layer(shot["text"], TYPE_STATEMENT, "sans_italic", INK,
+                         LAYOUT_STATEMENT_WIDTH, align="center", line_height=1.25,
+                         weight="Light Italic")
+        paste_soft(frame, lay, (W - lay.width) // 2, LAYOUT_STATEMENT_Y, a)
         diamond(d, W // 2, 368, 6, ACCENT + (int(200 * a),))
         return frame
 
@@ -1183,18 +1340,20 @@ class Renderer:
         d = ImageDraw.Draw(frame)
         ll = self.line_local(shot, local, lead=0.0)
         a = min(1.0, max(0.0, ll / 1.0))
-        lay = text_layer(shot["text"], 84, "display", INK, 1500,
-                         align="center", line_height=1.18, weight="Medium")
-        ty = 350
+        lay = text_layer(shot["text"], TYPE_CLOSING, "display", INK,
+                         LAYOUT_CLOSING_WIDTH, align="center", line_height=1.18,
+                         weight="Medium")
+        ty = LAYOUT_CLOSING_Y
         d.rectangle((W // 2 - 14, ty - 32, W // 2 + 14, ty - 29),
                     fill=ACCENT + (int(255 * a),))
         paste_soft(frame, lay, (W - lay.width) // 2, ty, a)
         sub = shot.get("subtitle")
         if sub:
-            sl = text_layer(sub, 30, "sans", GRAY, 1500, align="center",
+            sl = text_layer(sub, TYPE_CLOSING_SUB, "sans", GRAY, 1500, align="center",
                             line_height=1.25)
             paste_soft(frame, sl, (W - sl.width) // 2,
-                       min(ty + lay.height + 36, 820 - sl.height), a)
+                       min(ty + lay.height + 36,
+                           LAYOUT_CLOSING_SUB_MAX_Y - sl.height), a)
         fade = min(1.0, max(0.0, (dur - local) / 1.4))
         if fade < 1:
             veil = Image.new("RGBA", (W, H), PAPER + (int(255 * (1 - fade)),))
@@ -1288,6 +1447,15 @@ def main():
         globals()["SHOTS"] = shots_from_spec(spec)
         globals()["OFFSET"] = float(spec["demo"]["offset"])
         globals()["TOTAL"] = float(spec["demo"]["duration"])
+        # As flags das falas e o fps passam a vir da spec, tal como o conteúdo;
+        # sem --spec, mantêm-se os valores importados de timeline.py.
+        rows = spec.get("script") or []
+        globals()["NO_SUB"] = {r["id"] for r in rows if r.get("no_sub")}
+        globals()["SPEC_LINES"] = {r["id"] for r in rows if r.get("spec")}
+        fps = int(spec["demo"]["video"]["fps"])
+        if fps <= 0:
+            raise ValueError(f"demo.video.fps: valor inválido {fps} (deve ser > 0)")
+        globals()["FPS"] = fps
 
     timing_path = Path(args.timing)
     if not timing_path.is_absolute():

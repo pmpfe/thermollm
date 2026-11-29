@@ -25,6 +25,7 @@ import json
 import re
 import subprocess
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 import yaml
@@ -80,9 +81,12 @@ def asset_registry():
         for row in csv.DictReader(fh):
             name = row["ficheiro"]
             ident = asset_id(name)
+            render = usage.get(Path(name).name, name)
             out[ident] = {
                 "file": name,
-                "render": usage.get(Path(name).name, name),
+                # `render` redundante é omitido: os leitores usam
+                # `meta.get("render", meta["file"])` (ver asset_maps/validate).
+                **({} if render == name else {"render": render}),
                 "license": row.get("licenca") or "ver ATTRIBUTION.csv",
                 "credit": row.get("autor") or row.get("titulo") or "ver ATTRIBUTION.csv",
             }
@@ -168,6 +172,10 @@ def design_section():
             "footer": 13,
             "recap": 52,
         },
+        # Contrato em build/perf_demo/design_keys.json: uma chave por variável
+        # real de render.py (tal como palette/sizes), sem valores inventados.
+        "typography": {k: getattr(R, var) for k, var in R._TYPE_VARS.items()},
+        "layout": {k: getattr(R, var) for k, var in R._LAYOUT_VARS.items()},
     }
 
 
@@ -196,11 +204,14 @@ def script_section():
     rows = A.parse_guide()
     out = []
     for r in rows:
-        item = {"id": r["id"], "start": r["start"], "text": r["text"]}
+        # Flags antes de `text`: assim uma fala com `spec`/`no_sub` não termina
+        # com `., spec: true`, que é válido mas pouco legível em estilo flow.
+        item = {"id": r["id"], "start": r["start"]}
         if r["id"] in T.SPEC_LINES:
             item["spec"] = True
         if r["id"] in T.NO_SUB:
             item["no_sub"] = True
+        item["text"] = r["text"]
         out.append(item)
     return out
 
@@ -276,9 +287,96 @@ def load_spec(path=None):
     return load_yaml(path)
 
 
+# ── serialização compacta do YAML ───────────────────────────────────────────
+# Mapas/listas de escalares curtos vão para estilo de fluxo numa só linha;
+# estruturas maiores mantêm estilo de bloco. Duas larguras: a primeira decide
+# o estilo, a segunda é o alvo de quebra do PyYAML (que pode exceder o alvo
+# em poucos caracteres, daí folga até 140).
+YAML_FLOW_WIDTH = 138
+YAML_LINE_WIDTH = 120
+
+
+@lru_cache(maxsize=None)
+def _flow_scalar(value):
+    """Representação textual de um escalar *em contexto de fluxo*.
+
+    Em fluxo, o PyYAML entre aspas valores com `:` ou `,`; um dumper isolado
+    não o faz, por isso pedimos a representação através de um mapa de um par.
+    """
+    if not isinstance(value, str):
+        return str(value)
+    dumped = yaml.safe_dump({"k": value}, allow_unicode=True,
+                            default_flow_style=True, width=10 ** 9,
+                            sort_keys=False).rstrip("\n")
+    if dumped.startswith("{k: ") and dumped.endswith("}"):
+        return dumped[4:-1]
+    return value
+
+
+def _flow_text(value, depth):
+    """Texto em estilo de fluxo de `value`, ou None se não couber."""
+    if isinstance(value, dict):
+        if not value:
+            text = "{}"
+        else:
+            parts = []
+            for key, item in value.items():
+                if not isinstance(key, str):
+                    return None
+                rendered = _flow_text(item, depth + 1)
+                if rendered is None:
+                    return None
+                parts.append(f"{key}: {rendered}")
+            text = "{ " + ", ".join(parts) + " }"
+    elif isinstance(value, (list, tuple)):
+        if not value:
+            text = "[]"
+        else:
+            parts = []
+            for item in value:
+                rendered = _flow_text(item, depth + 1)
+                if rendered is None:
+                    return None
+                parts.append(rendered)
+            text = "[" + ", ".join(parts) + "]"
+    elif isinstance(value, str) and "\n" in value:
+        return None
+    else:
+        text = _flow_scalar(value)
+    # `2 * depth` é uma estimativa conservadora da coluna de início.
+    return text if len(text) + 2 * depth <= YAML_FLOW_WIDTH else None
+
+
+class _CompactDumper(yaml.SafeDumper):
+    """SafeDumper que escolhe flow style para coleções de escalares curtos."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._depth = 0
+
+    def represent_data(self, data):
+        self._depth += 1
+        try:
+            return super().represent_data(data)
+        finally:
+            self._depth -= 1
+
+    def represent_mapping(self, tag, mapping, flow_style=None):
+        if flow_style is None:
+            flow_style = _flow_text(mapping, self._depth) is not None
+        return super().represent_mapping(tag, mapping, flow_style)
+
+    def represent_sequence(self, tag, sequence, flow_style=None):
+        if flow_style is None:
+            flow_style = _flow_text(sequence, self._depth) is not None
+        return super().represent_sequence(tag, sequence, flow_style)
+
+
 def yaml_text(spec):
-    return yaml.safe_dump(spec, allow_unicode=True, sort_keys=False,
-                          default_flow_style=False, width=110)
+    """Serializa a spec no estilo compacto usado por `demo/seta-do-tempo.yaml`."""
+    return yaml.dump(spec, Dumper=_CompactDumper, allow_unicode=True,
+                     sort_keys=False, default_flow_style=False,
+                     width=YAML_LINE_WIDTH)
 
 
 def write_yaml(spec, path=None):
