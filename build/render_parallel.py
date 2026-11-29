@@ -59,6 +59,13 @@ def main():
     if abs(total - duration * fps) > 1e-6:
         raise SystemExit("duração * fps não é inteira")
 
+    def disp(p):
+        """Caminho relativo à raiz quando possível; absoluto caso contrário."""
+        try:
+            return str(p.relative_to(ROOT))
+        except ValueError:
+            return str(p)
+
     out = ROOT / args.out
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.parent / ("_chunks_" + out.stem)
@@ -76,8 +83,8 @@ def main():
         cmd = [sys.executable, str(ROOT / "build/render.py"),
                "--no-audio", "--start-frame", str(a), "--frames", str(b - a),
                "--crf", str(args.crf), "--preset", args.preset,
-               "--timing", args.timing, "--spec", str(spec_path.relative_to(ROOT)),
-               "--out", str(chunk.relative_to(ROOT))]
+               "--timing", args.timing, "--spec", disp(spec_path),
+               "--out", disp(chunk)]
         if args.hw:
             cmd.append("--hw")
         print(f"worker {i}: frames {a}..{b - 1} ({(b - a) / fps:.2f} s)", flush=True)
