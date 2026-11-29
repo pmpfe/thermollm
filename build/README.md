@@ -32,10 +32,17 @@ O comando chama automaticamente `build/audio.py`, que:
 | `fonts/` | Space Grotesk (`display`) + Inter, com licenças OFL |
 | `contact.py` | folhas de contacto de 30 s em `build/review/` |
 | `check_congruence.py` | cruza guião, tempos, planos, assets e atribuição; 140 verificações (v6.1) |
+| `perf_demo/check_demo_engine.py` | harness de configurabilidade do YAML do demo (sem renders) |
 | `audio/timing.json` | ID, entrada relativa, duração, texto e colocação absoluta de cada frase (espeak-ng) |
 | `audio/timing_neural.json` | mesmos campos para a voz neural entregue; lido com `--timing` |
-| `config.yaml` | **obsoleto** (animático v0); mantido apenas como registo histórico |
-| `make_audio.py` | **obsoleto**; substituído por `audio.py` |
+| `perf_demo/check_repo_clean.py` | checador estático de limpeza: paths removidos, assets do YAML, atribuição e referências obsoletas em `.py` |
+
+`config.yaml` (animático v0), `make_audio.py` e `verify.py` foram removidos na
+limpeza v6.2, tal como os arquivos locais `build/video_archive/`,
+`assets/raw/_previous_v2/`, `assets/derived/_previous_v2/` e
+`assets/raw/_rejected/`. O registo histórico continua em `CHANGELOG.md`; a fonte
+de verdade actual é `assets/raw/_source_primary/` (com `assets/raw/` e
+`assets/derived/`) e `assets/ATTRIBUTION.csv`.
 
 ## Testes e revisão
 
@@ -46,12 +53,13 @@ python3 build/render.py --stills 3.0,10.0,25.5,63.0,69.3,120.3,169.3,181.3,240.5
     --no-audio --timing build/audio/timing_neural.json            # fotogramas v6
 python3 build/contact.py --video build/animatic_v06_silent.mp4  # folhas de 30 s
 python3 build/check_congruence.py                               # guião ↔ imagem ↔ áudio
+python3 build/perf_demo/check_repo_clean.py                     # limpeza e paths (sem renders)
 ```
 
 ## Refazimento v3 (26 nov. 2026)
 
 - Nove assets substituídos por fontes primárias e composição revista (revelação de moldura, deriva de etiquetas, numeração `EST.`/`FACS.`/`FIG.`/`Q.xx`, `safe_bottom()`, realce nos fac-símiles, espinha tipográfica nos cartões). Fontes, licenças e riscos de crop em `research/asset_upgrade_v3.md`.
-- Originais v2 preservados em `assets/raw/_previous_v2/` e `assets/derived/_previous_v2/`. Os vídeos anteriores ficam em `build/video_archive/` (local, não versionado).
+- Originais v2 foram preservados até à limpeza v6.2; os arquivos locais (`assets/raw/_previous_v2/`, `assets/derived/_previous_v2/` e `build/video_archive/`) foram removidos. A fonte de verdade actual é `assets/raw/_source_primary/` e `assets/ATTRIBUTION.csv`; o histórico permanece em `research/asset_upgrade_v3.md` e `CHANGELOG.md`.
 - 44 planos, tempos, `OFFSET = 3`, `TOTAL = 298`, `NO_SUB`, `SPEC_LINES`, guião e citações inalterados; 92 verificações de congruência, todas OK.
 - O vídeo v3 já foi renderizado com VAAPI: `deliver/inercia/termollm_1080p25.mp4` (voz neural) e `build/animatic_v03_espeak.mp4` (variante rule-based), ambos 298,0 s / 1080p25 / −15,9 LUFS.
 
@@ -106,7 +114,7 @@ A taxa de cada frase é tentada por ordem `+0%, -4%, -8%, -12%, -16%, -20%`: esc
 
 - **Voz humana:** gravar `build/audio/lines/L01.wav` … `L40.wav` com os tempos de `build/audio/timing.json`; correr `build/audio.py` sem `--force` não apaga os ficheiros existentes; depois `render.py`.
 - **Logótipo da UC:** nenhum é usado. Se for acrescentado, é um único plano em `timeline.py` e não altera tempos.
-- **Imagens:** trocar o ficheiro em `assets/raw/` mantendo o nome; a duotonização neutra é aplicada automaticamente. No v3 foram substituídos 9 ficheiros — ver `research/asset_upgrade_v3.md` — e os originais v2 ficam em `assets/*/_previous_v2/`.
+- **Imagens:** trocar o ficheiro em `assets/raw/` mantendo o nome; a duotonização neutra é aplicada automaticamente. No v3 foram substituídos 9 ficheiros — ver `research/asset_upgrade_v3.md` — e os originais v2 foram preservados apenas até à limpeza v6.2; as versões antigas não estão mais no repositório.
 - **Recortes de fac-símiles:** o campo `crop` em `timeline.py` usa fracções 0–1 e não destrói o original.
 - **Tempos:** editar `timeline.py`; as entradas da narração vêm do guião e são deslocadas por `OFFSET`.
 

@@ -1,6 +1,6 @@
 # Upgrade de assets — refazimento v3 (26 de novembro de 2026)
 
-Objetivo: substituir ficheiros de baixa resolução ou com artefactos por versões de fonte primária em domínio público/CC, mantendo os nomes exigidos pelo renderizador. Nenhum ficheiro novo foi gerado por IA. Os originais v2 foram preservados em `assets/raw/_previous_v2/` e `assets/derived/_previous_v2/`.
+Objetivo: substituir ficheiros de baixa resolução ou com artefactos por versões de fonte primária em domínio público/CC, mantendo os nomes exigidos pelo renderizador. Nenhum ficheiro novo foi gerado por IA. Os originais v2 foram preservados em `assets/raw/_previous_v2/` e `assets/derived/_previous_v2/` até à limpeza v6.2, quando esses arquivos locais foram removidos; a fonte de verdade passa a ser `assets/raw/_source_primary/` e `assets/ATTRIBUTION.csv`. O histórico técnico desta actualização mantém-se integralmente neste documento e em `CHANGELOG.md`.
 
 ## Ficheiros substituídos
 

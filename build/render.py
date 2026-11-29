@@ -349,11 +349,6 @@ def measure(text, f, tracking=0):
     return sum(f.getlength(ch) for ch in text) + tracking * (len(text) - 1)
 
 
-def block_width(text, size, kind="sans", weight=None):
-    f = font(size, kind, weight)
-    return max(measure(line, f) for line in text.split("\n"))
-
-
 def draw_tracked(d, xy, text, f, color, tracking=0):
     x, y = xy
     fill = color + (255,) if len(color) == 3 else color
@@ -519,11 +514,6 @@ def eased(u):
     return u * u * (3 - 2 * u)
 
 
-def smooth(u):
-    u = max(0.0, min(1.0, u))
-    return 0.5 - 0.5 * math.cos(math.pi * u)
-
-
 def motion_at(m, u):
     e = eased(u)
     z = m["z0"] + (m["z1"] - m["z0"]) * e
@@ -636,14 +626,6 @@ def paste_footer(frame, text, mode="dark", size=None, max_width=1650):
         frame.alpha_composite(halo.filter(ImageFilter.GaussianBlur(5)), (MARGIN_X, FOOT_Y))
     layer.putalpha(layer.getchannel("A").point(lambda v: int(v * alpha / 255)))
     frame.alpha_composite(layer, (MARGIN_X, FOOT_Y))
-
-
-def scene_of(t):
-    cur = SCENES[0]
-    for s in SCENES:
-        if t >= s[0]:
-            cur = s
-    return cur
 
 
 # ── legendas faladas ───────────────────────────────────────────────────────

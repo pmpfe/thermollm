@@ -14,12 +14,10 @@ Vídeo-ensaio de 4:58 em português europeu, para a **Inércia 2026** (tema: TEM
 research/          fichas de pessoas, documentos, autómatos, info-física, materiais, regras da Inércia
 assets/
   raw/             imagens originais descarregadas
-  raw/_previous_v2/  originais v2 preservados (v3)
   raw/_source_primary/  páginas originais dos fac-símiles v5 (IA, domínio público)
   derived/         recortes de fac-símiles
-  derived/_previous_v2/  recortes v2 preservados (v3)
   licenses/        metadados JSON (Commons)
-  ATTRIBUTION.csv  autor, licença, URL, data de acesso
+  ATTRIBUTION.csv  autor, licença, URL, data de acesso (fonte de verdade)
 QA.md              afirmações factuais, fontes e estado
 CHANGELOG.md       o que mudou e porquê
 script/            GUIAO.md, STORYBOARD.md, make_voice.py, voice_samples/
@@ -30,11 +28,18 @@ build/
   fonts/           Space Grotesk + Inter (OFL)
   audio/           frases L01–L40, timing.json, final.wav
   review/          fotogramas e folhas de contacto
-  video_archive/   vídeos anteriores (local, não versionado)
 deliver/
   inercia/         vídeo + info.txt
   uc/              CONTO.md + CONTO.pdf
 ```
+
+Na limpeza v6.2 foram removidos os arquivos locais (`assets/raw/_previous_v2/`,
+`assets/derived/_previous_v2/`, `assets/raw/_rejected/` e `build/video_archive/`)
+e os ficheiros obsoletos `build/config.yaml`, `build/make_audio.py` e
+`build/verify.py`. Os originais de proveniência em `assets/raw/_source_primary/`
+(juntamente com `assets/raw/` e `assets/derived/`) e a atribuição em
+`assets/ATTRIBUTION.csv` continuam a ser a fonte de verdade. O histórico completo
+desses ficheiros permanece em `CHANGELOG.md`.
 
 ## Verificação rápida
 
@@ -43,6 +48,8 @@ deliver/
 - Ver `assets/ATTRIBUTION.csv` para todas as licenças.
 - As citações originais e as novas fontes primárias estão em `research/02_documentos.md` e na secção v5 de `QA.md`, com tradução PT-PT nossa.
 - Correr `python3 build/check_congruence.py` (140 verificações, 0 falhas).
+- Correr `python3 build/perf_demo/check_repo_clean.py` para confirmar, sem renders,
+  que os arquivos limpos não voltaram e que todos os assets e atribuições existem.
 
 ## Comandos de render e voz
 

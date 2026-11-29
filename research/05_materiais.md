@@ -90,7 +90,7 @@
 - Licença final: CC BY-SA 4.0; mantém-se a fotografia CC BY-SA do Escritor.
 - Clapeyron: aceite o retrato de baixa resolução em medalhão e a Fig. 1 da edição de 1837, declarada no ecrã e no `info.txt`.
 - Sem logótipo nem marca da UC; a decisão anterior de usar «FCUL · LEBB» foi retirada no CHECKPOINT 2.
-- O recorte da citações de Carnot foi apertado para ~13 palavras em `build/config.yaml` (campo `crop`), sem apagar o original em `assets/derived/`.
+- O recorte da citações de Carnot foi apertado para ~13 palavras no então `build/config.yaml` (campo `crop`), sem apagar o original em `assets/derived/`. Esse ficheiro v0 foi removido na limpeza v6.2; a fonte de verdade actual é `demo/seta-do-tempo.yaml`.
 
 ## 8. Orçamento de tempo (realista)
 

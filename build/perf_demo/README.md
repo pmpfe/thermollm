@@ -123,3 +123,39 @@ Numa execução posterior reportada pelo dono do processo, o resultado foi
 G1, que foram acrescentados em seguida: estes só devem ser avaliados com
 `--all` depois de integrado o YAML compacto.  Nenhum resultado novo é registado
 aqui sem uma execução real do harness.
+
+## Checador estático de limpeza (`check_repo_clean.py`)
+
+`check_repo_clean.py` é rápido e **sem renders**: não lê vídeos, não sintetiza
+voz e não escreve ficheiros.  Verifica quatro factos esperados depois da
+limpeza v6.2:
+
+| ID | Verificação |
+|----|-------------|
+| CLEAN | nenhum dos 7 artefactos removidos reapareceu no disco: `build/video_archive/`, `assets/raw/_previous_v2/`, `assets/derived/_previous_v2/`, `assets/raw/_rejected/`, `build/config.yaml`, `build/make_audio.py`, `build/verify.py` |
+| YAML | todos os `file`/`render` da secção `assets` de `demo/seta-do-tempo.yaml` existem em disco (mesma resolução de `build/demo.py`: `assets/`, `assets/raw/`, `assets/derived/`) |
+| ATTR | todas as linhas de `assets/ATTRIBUTION.csv` (coluna `ficheiro`) têm o ficheiro correspondente em disco |
+| PYREF | nenhum `.py` tracked em `build/` contém `config.yaml`, `make_audio.py` ou `verify.py` |
+
+Uso:
+
+```bash
+python3 build/perf_demo/check_repo_clean.py
+python3 build/perf_demo/check_repo_clean.py --root /caminho/para/outro/checkout
+```
+
+A saída é uma linha por verificação com `✓` / `✗` seguida de
+`Resumo: N ✓ / N ✗`; o exit code é `1` se houver qualquer `✗`, `0` caso
+contrário.  Um erro de leitura (YAML ausente, PyYAML em falta, CSV sem a
+coluna `ficheiro`) conta como `✗`, nunca como sucesso inferido.
+
+PYREF exclui o próprio checador e `check_demo_engine.py`, que são os sítios
+onde os nomes removidos precisam de ser escritos para serem procurados;
+menções em documentação (`.md`) não são consideradas.  A lista de `.py` vem de
+`git ls-files -z`, com fallback a `glob` se o git não estiver disponível;
+ficheiros tracked mas já ausentes do disco são ignorados.
+
+**Estado da verificação:** o checador foi criado enquanto a limpeza ainda
+estava em curso; apenas `python3 -m py_compile` e `--help` foram executados.
+O resultado completo não é aqui relatado — deve ser obtido com uma execução
+real no final do processo, pelo dono do processo.
