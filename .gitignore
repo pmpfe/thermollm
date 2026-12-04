@@ -11,6 +11,7 @@ __pycache__/
 *.pyc
 build/review/
 build/v7/review/
+build/v8/review/
 build/v7/audio/lines/
 build/video_archive/
 

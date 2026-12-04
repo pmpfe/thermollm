@@ -1,0 +1,4 @@
+skia-python>=144.1
+numpy>=2.0
+pillow>=12.0
+glfw>=2.11

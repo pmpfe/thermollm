@@ -45,3 +45,15 @@ QA.md                      # Verificação factual de datas, citações e leis f
    build/perf/.venv/bin/python build/v7/render_v7.py --hw   # ou sem --hw em CPU/libx264
    ```
    *(Para reconstruir `audio/final.wav` caso pretenda voltar a usar narração: requer `edge-tts>=7.3.1` ou `espeak-ng` e `build/v7/audio_v7.py`.)*
+
+## Demo v8 (*Conquistar o tempo*) — Execução em tempo real (Skia GPU)
+
+Em vez de esperar pelo *render* completo de vídeo, a v8 inclui um motor interativo **Skia + OpenGL/EGL (60 fps)** em [`build/v8/demo_v8.py`](build/v8/demo_v8.py):
+
+```bash
+build/perf/.venv/bin/python build/v8/demo_v8.py            # janela 1600x900 em tempo real
+build/perf/.venv/bin/python build/v8/demo_v8.py --fullscreen
+build/perf/.venv/bin/python build/v8/demo_v8.py --render --hw  # exportação MP4 opcional
+```
+
+**Atalhos na janela:** `Espaço` (pausa/play), `←/→` (±5 s), `↑/↓` ou `P/N` (mudar de cena 1–21), `[/]` (velocidade `0.5x–4x`), `H` (ocultar/mostrar HUD), `F` (ecrã inteiro), `R` (reiniciar), `Esc/Q` (sair).
