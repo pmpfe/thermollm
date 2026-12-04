@@ -1,0 +1,153 @@
+# Guardar em demo/o-proximo-termo.yaml. A partir da raiz do repositório:
+# python3 build/render.py --spec demo/o-proximo-termo.yaml --no-audio --out build/o-proximo-termo.mp4
+# Usar o renderizador diretamente: demo.py build tenta sempre juntar uma faixa de voz no fim.
+demo:
+  title: O próximo termo
+  slug: o-proximo-termo
+  duration: 86
+  offset: 0
+  silent_output: build/o-proximo-termo.mp4
+  output: deliver/o-proximo-termo.mp4
+  video: {width: 1920, height: 1080, fps: 25, crf: 18, preset: medium}
+
+design:
+  palette: {paper: '#F3EFE7', ink: '#202725', gray: '#545D59', accent: '#92512E'}
+  sizes: {name: 46, note: 33, footer: 19}
+  typography: {title: 100, title_sub: 43, title_kicker: 22, title_second: 56, closing: 73, closing_sub: 39}
+
+audio:
+  # Sem ficheiro de tempos nem legendas da demonstração original.
+  timing: build/audio/o-proximo-termo-sem-voz.json
+
+assets:
+  ship: {file: ship.jpg, license: CC0, credit: Rijksmuseum}
+  watt_painting: {file: watt_painting.jpg, license: Domínio público, credit: James Eckford Lauder}
+  sadi_carnot: {file: sadi_carnot.jpg, license: Domínio público, credit: Louis-Léopold Boilly}
+  carnot_title: {file: derived/carnot_1824_title.png, license: Domínio público, credit: Sadi Carnot}
+  clausius_quote: {file: clausius_quote.png, license: Domínio público, credit: Rudolf Clausius}
+
+defaults: {trans: dissolve, trans_dur: 0.6, sub: none}
+
+shots:
+  - id: porao
+    start: 0
+    end: 7
+    kind: full
+    asset: ship
+    motion: {z0: 1.03, z1: 1.09, fx0: 0.52, fx1: 0.52, fy0: 0.45, fy1: 0.40}
+    darken: 0.62
+    trans: cut
+    title_align: left
+    title: &c01 "Como içar uma carga\ncom menos força?"
+    foot: &c02 "Século XVIII  /  Mecânica     ·     Gravura naval, Rijksmuseum"
+
+  - id: roldanas
+    start: 7
+    end: 15
+    kind: title
+    kicker: Mecânica  /  A talha
+    title: &c03 Menos força, mais corda.
+    subtitle: &c04 "Numa talha ideal, usar metade da força exige puxar o dobro da corda.\nA carga sobe à mesma altura. O trabalho é o mesmo."
+
+  - id: vapor
+    start: 15
+    end: 22
+    kind: full
+    asset: watt_painting
+    motion: {z0: 1.00, z1: 1.045, fx0: 0.50, fx1: 0.53, fy0: 0.50, fy1: 0.47}
+    darken: 0.57
+    title_align: left
+    title: &c05 "Quanto do calor de uma caldeira\npode a máquina converter em trabalho?"
+    foot: "Século XIX  /  Termodinâmica     ·     James Watt e a máquina a vapor, James Eckford Lauder"
+
+  - id: carnot
+    start: 22
+    end: 32
+    kind: dossier
+    asset: sadi_carnot
+    fac: carnot_title
+    plate_h: 605
+    label:
+      name: &c06 Sadi Carnot, 1824
+      note: &c07 Entre duas temperaturas, nenhum motor térmico cíclico supera o rendimento de um motor reversível.
+    fac_translation: "Sobre a potência motriz do fogo (1824)."
+    foot: "O limite depende das temperaturas, não do desenho da máquina.     ·     Retrato de Louis-Léopold Boilly"
+
+  # Contexto histórico: https://pmc.ncbi.nlm.nih.gov/articles/PMC7516509/
+  - id: clausius
+    start: 32
+    end: 42
+    kind: quote
+    asset: clausius_quote
+    crop: [0.512, 0.79, 0.978, 0.958]
+    highlight: [0.0, 0.50, 1.0, 1.0]
+    plate_y: 165
+    quote: &c08 "Com a entropia, o limite ganha outra formulação:\nnum sistema isolado, a entropia pode aumentar, mas não diminuir."
+    caption: "Rudolf Clausius, Annalen der Physik, 1865, p. 400"
+    foot: "Formulação atual, não uma tradução."
+
+  - id: pergunta
+    start: 42
+    end: 49
+    kind: title
+    trans: cut
+    kicker: Século XXI  /  Inteligência artificial
+    title: &c09 O próximo termo
+    subtitle: &c10 "Mostramos a um modelo apenas três números."
+
+  - id: dados
+    start: 49
+    end: 54
+    kind: title
+    kicker: Observação
+    title: &c11 "2, 4, 6, …"
+    second: &c12 "8?"
+
+  - id: regras
+    start: 54
+    end: 63
+    kind: title
+    trans: cut
+    kicker: Observação
+    title: *c11
+    subtitle: &c13 "Se a regra for somar dois, segue-se 8.\nSe for repetir os três números, segue-se 2."
+
+  - id: inferencia
+    start: 63
+    end: 70
+    kind: statement
+    text: &c14 "Mais cálculo não traz novos dados.\nPara escolher, é preciso saber ou supor mais."
+
+  - id: grandeza
+    start: 70
+    end: 78
+    kind: question
+    text: &c15 "Que grandeza faria pela inteligência\no que a entropia fez pelo calor?"
+    foot: &c16 "Uma pergunta em aberto, não uma equivalência entre pensamento e calor."
+
+  - id: limite
+    start: 78
+    end: 86
+    kind: closing
+    text: &c17 "Que limites são do modelo?\nQue limites são do próprio problema?"
+    subtitle: "Seria esse o problema de um Carnot da inteligência."
+
+# Índice das inscrições visuais. O validador requer estes identificadores
+# históricos do guião mesmo no modo mudo; o filme não depende de narração.
+script:
+  - {id: L09, start: 0, no_sub: true, text: *c01}
+  - {id: L10, start: 0, no_sub: true, text: *c02}
+  - {id: L11, start: 7, no_sub: true, text: *c03}
+  - {id: L13, start: 7, no_sub: true, text: *c04}
+  - {id: L16, start: 15, no_sub: true, text: *c05}
+  - {id: L23, start: 22, no_sub: true, text: *c06}
+  - {id: L27, start: 22, no_sub: true, text: *c07}
+  - {id: L28, start: 32, no_sub: true, text: *c08}
+  - {id: L33, start: 42, no_sub: true, text: *c09}
+  - {id: L34, start: 42, no_sub: true, text: *c10}
+  - {id: L35, start: 49, no_sub: true, text: *c11}
+  - {id: L36, start: 52, no_sub: true, text: *c12}
+  - {id: L37, start: 54, no_sub: true, text: *c13}
+  - {id: L38, start: 63, no_sub: true, text: *c14}
+  - {id: L39, start: 70, no_sub: true, text: *c15}
+  - {id: L40, start: 78, no_sub: true, text: *c17}

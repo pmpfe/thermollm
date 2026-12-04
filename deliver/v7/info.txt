@@ -1,0 +1,18 @@
+TÍTULO: O Limite e a Seta — das máquinas de vapor às máquinas que pensam
+VERSÃO: v7 (Motor Skia GPU / SkSL + Banda Sonora Procedural)
+CATEGORIA: Mostra Wild / Ensaio Audiovisual (≤ 5 minutos)
+DURAÇÃO: 4:00 / 240,0 s (1920×1080, 25 fps)
+TEMA: TEMPO
+LICENÇA: CC BY-SA 4.0 (para cumprir a atribuição da fotografia do Escritor de Jaquet-Droz)
+
+FERRAMENTAS E MÉTODO
+- Motor gráfico: Python 3, skia-python (OpenGL/EGL GPU), shaders fragment SkSL (RuntimeEffect), NumPy, Pillow, ffmpeg.
+- Simulação física real: gás elástico 2D (240 partículas, colisões elásticas par-a-par) com cálculo directo de entropia estatística por contagem em células.
+- Nenhuma imagem foi gerada por IA: todas as gravuras, retratos, assinaturas e fac-símiles são de domínio público / CC0 / CC BY-SA 4.0 (ver assets/ATTRIBUTION.csv).
+- Narração: pt-PT-DuarteNeural (edge-tts 7.3.1, taxa +0%, recorte de silêncio por envelope RMS sem truncar consoantes). Variante rule-based alternativa disponível via `--rule-based` (espeak-ng).
+- Banda sonora e SFX: síntese procedural 100% determinística em NumPy (48 kHz estéreo: progressão harmónica, escape de relógio, cames mecânicas, pulsos de vapor, ciclo P–V, nuvem granular de microestados e apagamento de bit), com ducking automático e normalização EBU R128 (−16 LUFS / −1,5 dBTP).
+
+DISTINÇÃO FACTO VS ESPECULAÇÃO
+- Facto verificado (QA.md): texto regular.
+- Interpretação / especulação / hipótese não consensual: itálico com marcador ◇ (losango).
+- Hipótese de Vopson (2022–2023) expressamente assinalada como contestada e sem consenso.

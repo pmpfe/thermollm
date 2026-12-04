@@ -1,23 +1,18 @@
-# Renderizações e intermédios de áudio (regeneráveis; o MP4 de 4:58 excede
-# o limite de 100 MB por ficheiro do GitHub, por isso não é versionado).
-build/animatic_v*.mp4
-build/audio/**/*_raw.wav
-build/audio/narration_preview.wav
-build/audio/narration_neural.wav
-build/audio/mixed_neural.wav
-build/audio/final_neural.wav
-build/audio/lines_neural/
-build/_test_crf*.mp4
-build/animatic_v05_silent.mp4
+# Renderizações intermédias e ficheiros grandes (manter apenas o MP4 final da v7)
+*.mp4
+!deliver/v7/termollm_v7_1080p25.mp4
+*.wav
+*.mp3
 
-# Quadros de revisão e caches
-build/review/
+# Ambientes virtuais, quadros de revisão e caches locais
+.venv/
+build/perf/.venv/
 __pycache__/
 *.pyc
+build/review/
+build/v7/review/
+build/v7/audio/lines/
+build/video_archive/
 
 # Ficheiros locais do sistema
 .DS_Store
-
-# Arquivo local de versões anteriores do vídeo (não versionado)
-build/video_archive/
-build/_test_*.mp4

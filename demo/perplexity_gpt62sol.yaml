@@ -1,0 +1,276 @@
+demo:
+  title: 'O rasto do cálculo — do calor à memória'
+  slug: gpt62sol
+  output: deliver/gpt62sol/termollm_1080p25.mp4
+  silent_output: build/gpt62sol_silent.mp4
+  duration: 298.0
+  offset: 3.0
+  video: {width: 1920, height: 1080, fps: 25, crf: 25, preset: veryfast}
+
+design:
+  palette:
+    paper: '#F1F3F6'
+    ink: '#171E30'
+    gray: '#545D72'
+    accent: '#654080'
+    ivory: '#FCFAFF'
+    duo_black: '#211B30'
+    duo_white: '#F2EFF8'
+    duo_mid: '#84788E'
+  fonts: {display: EBGaramond.ttf, sans: Inter.ttf, sans_italic: Inter-Italic.ttf}
+  typography: {title: 104, question: 68, statement: 60, closing: 76, quote: 42, caption: 21, formula: 56}
+  layout: {title_card_x: 170, title_card_y: 310, question_y: 300, statement_y: 350, closing_y: 300, plate_right_x: 1030, arrow_y: 560, arrow_label_y: 670}
+
+audio:
+  engine: edge-tts
+  voice: pt-PT-DuarteNeural
+  rates: [+0%, -4%, -8%, -12%, -16%, -20%]
+  reserve: espeak-ng pt (-s 128 -p 44 -g 1)
+  timing: build/audio/timing_neural.json
+  reserve_timing: build/audio/timing.json
+  ambient: build/audio/ambient.wav
+  target_lufs: -16
+  true_peak_dbtp: -1.5
+
+assets:
+  sadi_carnot: {file: sadi_carnot.jpg, license: Public domain, credit: Louis-Léopold Boilly}
+  lazare_carnot: {file: lazare_carnot.jpg, license: Public domain, credit: Louis-Léopold Boilly}
+  clapeyron: {file: clapeyron.png, license: Domínio público (PD-old), credit: Autor anónimo}
+  watt: {file: watt.jpg, license: Public domain, credit: Henry Howard}
+  joule2: {file: joule2.jpg, license: Public domain, credit: Unknown author}
+  kelvin2: {file: kelvin2.jpg, license: No restrictions, credit: 'Russell & Sons, London.'}
+  clausius: {file: clausius.jpg, license: CC0, credit: 'AIP Emilio Segrè Visual Archives, Lande Collection'}
+  boltzmann4: {file: boltzmann4.jpg, license: Public domain (PD-US), credit: Autor anónimo}
+  sig_sadi: {file: sig_sadi.png, license: Public domain, credit: Sadi Carnot (1796-1832)}
+  sig_lazare: {file: sig_lazare.png, license: Public domain, credit: Lazare Nicolas Marguerite Carnot}
+  sig_clausius: {file: sig_clausius.png, license: Public domain, credit: Rudolf Clausius}
+  sig_boltzmann: {file: sig_boltzmann.png, license: Public domain, credit: Ludwig Boltzmann}
+  sig_kelvin: {file: sig_kelvin.png, license: Public domain, credit: 'Connormah, Lord Kelvin'}
+  sig_watt: {file: sig_watt.png, license: Public domain, credit: James Watt}
+  vaucanson_duck2: {file: vaucanson_duck2.jpg, license: Public domain, credit: 'A. Konby (?)'}
+  vaucanson_toys: {file: vaucanson_toys.jpg, license: Public domain, credit: Unknown author}
+  jaquetdroz_writer: {file: jaquetdroz_writer.jpg, license: CC BY-SA 4.0, credit: Gre regiment}
+  lamettrie: {file: lamettrie.jpg, license: CC0, credit: Rijksmuseum}
+  paley: {file: paley.jpg, license: Public domain (PD-Art), credit: George Romney (1734–1802)}
+  guillotine: {file: guillotine.jpg, license: CC0, credit: 'Anonyme, graveur'}
+  ship: {file: ship.jpg, license: CC0, credit: Rijksmuseum}
+  watt_painting: {file: watt_painting.jpg, license: Public domain, credit: James Eckford Lauder (1811-1869)}
+  clock: {file: clock.jpg, license: Public domain, credit: Jean-Antoine Houdon / Charles de Wailly}
+  cmb: {file: cmb.jpg, license: Public domain, credit: NASA / WMAP Science Team}
+  deepfield: {file: deepfield.jpg, license: Public domain, credit: NASA and the European Space Agency}
+  solar: {file: solar.jpg, license: Public domain, credit: NASA}
+  earth: {file: earth.jpg, license: Public domain, credit: Harrison Schmitt / Apollo 17 (NASA)}
+  clausius_quote: {file: clausius_quote.png, license: Public domain, credit: Rudolf Clausius}
+  carnot_1824_title: {file: derived/carnot_1824_title.png, render: carnot_1824_title.png, license: Domínio público, credit: Sadi Carnot}
+  carnot_1824_p38_quote: {file: derived/carnot_1824_p38_quote.png, render: carnot_1824_p38_quote.png, license: Domínio público, credit: Sadi Carnot}
+  lcarnot_1803_title: {file: derived/lcarnot_1803_title.png, render: lcarnot_1803_title.png, license: Domínio público, credit: Lazare Carnot}
+  thomson_1852_p304: {file: derived/thomson_1852_p304.png, render: thomson_1852_p304.png, license: Domínio público, credit: William Thomson}
+  clapeyron_1837_fig1: {file: derived/clapeyron_1837_fig1.png, render: clapeyron_1837_fig1.png, license: Domínio público, credit: Émile Clapeyron}
+  lamettrie_1748_p7_quote: {file: derived/lamettrie_1748_p7_quote.png, license: Domínio público, credit: Julien Offray de La Mettrie}
+  paley_1802_p3_watchmaker: {file: derived/paley_1802_p3_watchmaker.png, license: Domínio público, credit: William Paley}
+  lcarnot_1803_p255_choc: {file: derived/lcarnot_1803_p255_choc.png, render: lcarnot_1803_p255_choc.png, license: Domínio público, credit: Lazare Carnot}
+  boltzmann_1896_p115_wahrscheinlichkeit: {file: derived/boltzmann_1896_p115_wahrscheinlichkeit.png, license: Domínio público, credit: Ludwig Boltzmann}
+  joule_1843_p839_equivalent: {file: derived/joule_1843_p839_equivalent.png, license: Domínio público, credit: James Prescott Joule}
+  vaucanson_1742_p22_imitation: {file: derived/vaucanson_1742_p22_imitation.png, license: Domínio público, credit: Jacques de Vaucanson}
+  lamettrie_1748_p7: {file: raw/_source_primary/lamettrie_1748_p7.png, license: Domínio público, credit: Internet Archive}
+  paley_1802_p3: {file: raw/_source_primary/paley_1802_p3.png, license: Domínio público, credit: Internet Archive}
+  lcarnot_1803_title_full: {file: raw/_source_primary/lcarnot_1803_title_full.png, license: Domínio público, credit: Internet Archive}
+  lcarnot_1803_p255: {file: raw/_source_primary/lcarnot_1803_p255.png, license: Domínio público, credit: Internet Archive}
+  boltzmann_1896_p115: {file: raw/_source_primary/boltzmann_1896_p115.png, license: Domínio público, credit: Internet Archive}
+  joule_1843_p839: {file: raw/_source_primary/joule_1843_p839.png, license: Domínio público, credit: Internet Archive}
+  vaucanson_1742_p22: {file: raw/_source_primary/vaucanson_1742_p22.png, license: Domínio público, credit: Internet Archive}
+
+defaults:
+  trans: dissolve
+  trans_dur: 0.65
+  sub: dark
+  kinds:
+    title: {sub: none}
+    question: {sub: none, spec: true}
+    recap: {sub: none}
+    statement: {sub: none}
+    closing: {sub: none}
+    arrow: {sub: none}
+    clock: {layout: plate-left, plate_h: 820}
+    dossier: {plate_h: 540}
+    quote: {foot: trad. própria}
+
+script:
+- {id: L01, start: 1.0, text: 'Numa chávena, o leite espalha-se sem precisar de colher.'}
+- {id: L02, start: 9.0, text: 'A chávena arrefece enquanto aquece um pouco o ar.'}
+- {id: L03, start: 17.0, spec: true, no_sub: true, text: 'Porque não volta o leite a formar uma gota?'}
+- {id: L04, start: 25.0, text: 'Boltzmann procurou a resposta nas configurações invisíveis da matéria.'}
+- {id: L05, start: 33.0, text: 'Há muito mais configurações misturadas do que configurações separadas.'}
+- {id: L06, start: 41.0, text: 'Clausius chamou entropia à grandeza que acompanha estas transformações.'}
+- {id: L07, start: 49.0, text: 'Para medir o calor, Joule fez a electricidade trabalhar.'}
+- {id: L08, start: 57.0, text: 'Carnot já procurava um limite comum às máquinas térmicas.'}
+- {id: L09, start: 65.0, text: 'Uma máquina térmica precisa de uma diferença de temperaturas.'}
+- {id: L10, start: 73.0, text: 'Parte do calor recebido sai para a fonte fria.'}
+- {id: L11, start: 81.0, text: 'O diagrama de Clapeyron põe pressão e volume na mesma página.'}
+- {id: L12, start: 89.0, text: 'A área dentro do ciclo representa o trabalho líquido.'}
+- {id: L13, start: 97.0, text: 'Watt já melhorava motores antes de existir esta teoria.'}
+- {id: L14, start: 105.0, text: 'O condensador separado poupava o calor do cilindro principal.'}
+- {id: L15, start: 113.0, text: 'Lazare Carnot estudara as perdas de movimento nos choques.'}
+- {id: L16, start: 121.0, text: 'Thomson percebeu que a dissipação reduz a energia disponível para trabalho.'}
+- {id: L17, start: 128.0, text: 'A energia conserva-se, mas nem toda pode produzir trabalho.'}
+- {id: L18, start: 135.0, text: 'As estrelas irradiam energia para um universo muito mais frio.'}
+- {id: L19, start: 142.0, text: 'As microondas de fundo guardam vestígios de um universo quente.'}
+- {id: L20, start: 149.0, text: 'Na Terra, a luz solar alimenta processos longe do equilíbrio.'}
+- {id: L21, start: 156.0, text: 'Um relógio conta intervalos sem indicar por que o leite mistura.'}
+- {id: L22, start: 163.0, text: 'O Escritor de Jaquet-Droz traça letras com um mecanismo programável.'}
+- {id: L23, start: 170.0, text: 'O pato de Vaucanson imitava gestos de um animal vivo.'}
+- {id: L24, start: 177.0, text: 'La Mettrie fez da máquina um modelo do corpo humano.'}
+- {id: L25, start: 184.0, text: 'Paley viu no relógio um argumento a favor do desígnio.'}
+- {id: L26, start: 191.0, spec: true, no_sub: true, text: 'Que aprendemos sobre o pensamento quando desmontamos uma máquina?'}
+- {id: L27, start: 198.0, text: 'Shannon mediu a incerteza das mensagens sem medir o significado.'}
+- {id: L28, start: 205.0, text: 'Jaynes usou a entropia para raciocinar com informação incompleta.'}
+- {id: L29, start: 212.0, text: 'Um bit admite dois valores, mas precisa de suporte físico.'}
+- {id: L30, start: 219.0, text: 'Apagar um bit desconhecido significa repor um valor predefinido.'}
+- {id: L31, start: 226.0, text: 'Landauer encontrou um custo mínimo para esse apagamento ideal.'}
+- {id: L32, start: 233.0, text: 'Esse mínimo cresce com a temperatura absoluta do ambiente.'}
+- {id: L33, start: 240.0, text: 'Num cálculo reversível, o resultado permite reconstruir a entrada.'}
+- {id: L34, start: 247.0, text: 'Os computadores reais dissipam por outras razões, além do apagamento.'}
+- {id: L35, start: 254.0, spec: true, text: 'Wheeler perguntou se a informação estaria na base da realidade.'}
+- {id: L36, start: 261.0, spec: true, text: 'Vopson propôs atribuir massa à informação, hipótese ainda por confirmar.'}
+- {id: L37, start: 268.0, text: 'O custo do apagamento não demonstra essa hipótese sobre massa.'}
+- {id: L38, start: 275.0, text: 'O calor dissipado não mede a verdade de uma resposta.'}
+- {id: L39, start: 282.0, spec: true, text: 'Talvez devamos perguntar que informação vale a pena conservar.'}
+- {id: L40, start: 289.0, no_sub: true, text: 'O cálculo acaba, mas deixa calor atrás.'}
+
+shots:
+- {id: S00, start: 0.0, end: 3.0, kind: title, trans: cut, title: 'O RASTO DO CÁLCULO', subtitle: 'Do calor à memória'}
+- {id: S01, start: 3.0, end: 11.0, kind: particles, trans: cut}
+- {id: S02, start: 11.0, end: 20.0, kind: arrow, sub: dark, foot: 'Transferência espontânea de calor'}
+- {id: S03, start: 20.0, end: 27.0, kind: question, trans: paper, text: 'Porque não volta o leite a formar uma gota?', line_id: L03}
+- id: S04
+  start: 27.0
+  end: 35.0
+  kind: boltzmann
+  asset: boltzmann4
+  label: {name: Ludwig Boltzmann, note: 'Da matéria visível aos estados microscópicos'}
+  formula: 'S = k log W'
+  formula_note: 'W conta os microestados'
+  fac: boltzmann_1896_p115_wahrscheinlichkeit
+  fac_translation: '«Esta fórmula é agora obtida por simples contagem.»'
+  foot: 'Retrato anónimo · domínio público nos EUA; Boltzmann, 1896, p. 115 · domínio público'
+- {id: S05, start: 35.0, end: 43.0, kind: macro, asset: boltzmann_1896_p115, caption: 'Boltzmann, 1896 · probabilidade, p. 115', foot: 'Internet Archive · domínio público'}
+- {id: S06, start: 43.0, end: 51.0, kind: plate, asset: clausius, layout: plate-left, label: {name: Rudolf Clausius, note: 'Entropia, 1865'}, foot: 'AIP Emilio Segrè Visual Archives, Colecção Lande · CC0'}
+- id: S07
+  start: 51.0
+  end: 56.0
+  kind: dossier
+  trans: cut
+  asset: joule2
+  fac: joule_1843_p839_equivalent
+  fac_translation: '«Entre os dois há sempre uma relação constante.»'
+  label: {name: James Prescott Joule, note: 'Equivalente mecânico do calor, 1843, p. 839'}
+  foot: 'Retrato de autor desconhecido e texto de Joule · domínio público'
+- id: S08
+  start: 56.0
+  end: 67.0
+  kind: quote
+  trans: paper
+  asset: carnot_1824_p38_quote
+  quote: 'A potência motriz do calor é independente dos agentes empregados para a realizar.'
+  caption: 'Réflexions sur la puissance motrice du feu, 1824, p. 38 · tradução própria'
+  foot: 'Sadi Carnot · domínio público'
+- {id: S09, start: 67.0, end: 73.0, kind: medallion, trans: scale, asset: sadi_carnot, label: {name: Sadi Carnot, note: 'O limite ideal de uma máquina térmica'}, foot: 'Louis-Léopold Boilly · domínio público'}
+- {id: S10, start: 73.0, end: 79.0, kind: bars, trans: cut}
+- {id: S11, start: 79.0, end: 87.0, kind: macro, asset: clapeyron_1837_fig1, caption: 'Clapeyron · diagrama de pressão e volume, edição de 1837', foot: 'Émile Clapeyron · domínio público'}
+- {id: S12, start: 87.0, end: 95.0, kind: curve, trans: wipe, foot: 'Ciclo térmico · pressão em função do volume'}
+- id: S13
+  start: 95.0
+  end: 103.0
+  kind: full
+  asset: watt_painting
+  motion: {z0: 1.0, z1: 1.09, fx0: 0.5, fy0: 0.48, fx1: 0.51, fy1: 0.48}
+  darken: 0.35
+  sub: light
+  foot: 'James Eckford Lauder · domínio público'
+- {id: S14, start: 103.0, end: 111.0, kind: plate, asset: watt, layout: plate-right, label: {name: James Watt, note: 'Condensar o vapor sem arrefecer o cilindro'}, foot: 'Henry Howard · domínio público'}
+- {id: S15, start: 111.0, end: 119.0, kind: macro, trans: paper, asset: lcarnot_1803_p255_choc, caption: 'Lazare Carnot · os choques, 1803, p. 255', foot: 'Lazare Carnot · domínio público'}
+- {id: S16, start: 119.0, end: 126.0, kind: plate, asset: kelvin2, layout: plate-left, label: {name: William Thomson, note: 'Dissipação da energia mecânica, 1852'}, foot: 'Russell & Sons, Londres · sem restrições'}
+- {id: S17, start: 126.0, end: 133.0, kind: macro, asset: thomson_1852_p304, caption: 'Thomson · dissipação da energia mecânica, 1852, p. 304', foot: 'William Thomson · domínio público'}
+- id: S18
+  start: 133.0
+  end: 140.0
+  kind: full
+  trans: cut
+  asset: solar
+  motion: {z0: 1.03, z1: 1.12, fx0: 0.5, fy0: 0.48, fx1: 0.51, fy1: 0.5}
+  darken: 0.45
+  sub: light
+  foot: 'NASA · domínio público'
+- {id: S19, start: 140.0, end: 147.0, kind: plate, asset: cmb, layout: plate-right, plate_h: 560, label: {name: Radiação cósmica de fundo, note: 'Um vestígio do universo primordial'}, foot: 'NASA / equipa científica WMAP · domínio público'}
+- id: S20
+  start: 147.0
+  end: 154.0
+  kind: full
+  asset: earth
+  motion: {z0: 1.08, z1: 1.0, fx0: 0.51, fy0: 0.49, fx1: 0.5, fy1: 0.5}
+  darken: 0.37
+  sub: light
+  foot: 'Harrison Schmitt / Apollo 17, NASA · domínio público'
+- {id: S21, start: 154.0, end: 161.0, kind: plate, trans: cut, asset: clock, layout: plate-left, label: {name: Pêndulo, note: 'Medir intervalos não explica a irreversibilidade'}, foot: 'Jean-Antoine Houdon / Charles de Wailly · domínio público'}
+- id: S22
+  start: 161.0
+  end: 168.0
+  kind: full
+  trans: scale
+  asset: jaquetdroz_writer
+  motion: {z0: 1.0, z1: 1.08, fx0: 0.49, fy0: 0.5, fx1: 0.51, fy1: 0.48}
+  darken: 0.4
+  sub: light
+  foot: 'Gre regiment · CC BY-SA 4.0'
+- id: S23
+  start: 168.0
+  end: 175.0
+  kind: dossier
+  asset: vaucanson_duck2
+  fac: vaucanson_1742_p22_imitation
+  fac_translation: '«Só pretendo imitar o mecanismo dessa acção.»'
+  label: {name: O pato de Vaucanson, note: 'Imitar o animal, 1742, p. 22'}
+  foot: 'Imagem atribuída a A. Konby; texto de Jacques de Vaucanson · domínio público'
+- id: S24
+  start: 175.0
+  end: 182.0
+  kind: dossier
+  trans: paper
+  asset: lamettrie
+  fac: lamettrie_1748_p7_quote
+  fac_translation: '«O homem é uma máquina tão composta que não se pode definir de imediato.»'
+  label: {name: Julien Offray de La Mettrie, note: 'O corpo como máquina, 1748, p. 7'}
+  foot: 'Rijksmuseum · CC0; texto de La Mettrie · domínio público'
+- id: S25
+  start: 182.0
+  end: 191.0
+  kind: dossier
+  asset: paley
+  fac: paley_1802_p3_watchmaker
+  fac_translation: '«O relógio devia ter um relojoeiro: alguém o fez para o fim que serve.»'
+  label: {name: William Paley, note: 'O argumento do relojoeiro, 1802, p. 3'}
+  foot: 'George Romney · domínio público (PD-Art); texto de Paley · domínio público'
+- {id: S26, start: 191.0, end: 197.0, kind: question, trans: cut, text: 'Que aprendemos sobre o pensamento quando desmontamos uma máquina?', line_id: L26}
+- {id: S27, start: 197.0, end: 204.0, kind: statement, sub: dark, text: 'Shannon · incerteza das mensagens'}
+- {id: S28, start: 204.0, end: 211.0, kind: statement, trans: wipe, sub: dark, text: 'Jaynes · inferência com dados incompletos'}
+- {id: S29, start: 211.0, end: 218.0, kind: statement, trans: cut, sub: dark, text: 'Um bit, dois valores possíveis'}
+- {id: S30, start: 218.0, end: 225.0, kind: statement, trans: wipe, sub: dark, text: '0 → 0     |     1 → 0'}
+- {id: S31, start: 225.0, end: 232.0, kind: statement, trans: cut, sub: dark, text: 'Landauer · o limite do apagamento'}
+- {id: S32, start: 232.0, end: 239.0, kind: statement, sub: dark, text: 'Calor mínimo: kT ln 2'}
+- {id: S33, start: 239.0, end: 246.0, kind: statement, trans: scale, sub: dark, text: 'Cálculo reversível: entrada recuperável'}
+- {id: S34, start: 246.0, end: 253.0, kind: bars, trans: cut, foot: 'O calor dissipado não se converte integralmente em trabalho.'}
+- id: S35
+  start: 253.0
+  end: 260.0
+  kind: full
+  asset: deepfield
+  motion: {z0: 1.0, z1: 1.1, fx0: 0.5, fy0: 0.49, fx1: 0.52, fy1: 0.5}
+  darken: 0.38
+  sub: light
+  foot: 'NASA e Agência Espacial Europeia · domínio público'
+- {id: S36, start: 260.0, end: 267.0, kind: statement, trans: paper, sub: dark, text: 'A informação tem massa?', spec: true}
+- {id: S37, start: 267.0, end: 274.0, kind: statement, trans: cut, sub: dark, text: 'Custo de apagar ≠ massa da informação'}
+- {id: S38, start: 274.0, end: 282.0, kind: statement, sub: dark, text: 'Dissipação não é um critério de verdade'}
+- {id: S39, start: 282.0, end: 292.0, kind: question, trans: paper, sub: dark, text: 'Que informação vale a pena conservar?', line_id: L39}
+- {id: S40, start: 292.0, end: 298.0, kind: closing, trans: cut, text: 'O cálculo acaba, mas deixa calor atrás.', line_id: L40}
+

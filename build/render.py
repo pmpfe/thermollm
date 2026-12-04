@@ -619,7 +619,9 @@ def paste_footer(frame, text, mode="dark", size=None, max_width=1650):
     text = " ".join(str(text).split())
     color = IVORY if mode == "light" else GRAY
     alpha = 190 if mode == "light" else 140
-    layer = text_layer(text, size, "sans", color, max_width)
+    # text_layer é cacheado; copiar antes de alterar o alpha, senão o rodapé
+    # desvanece a cada frame (o alpha era aplicado sobre o objecto em cache).
+    layer = text_layer(text, size, "sans", color, max_width).copy()
     if mode == "light":
         halo = layer.copy()
         halo.putalpha(halo.getchannel("A").point(lambda v: int(v * 0.55)))
@@ -809,11 +811,11 @@ def formula_block(formula, note):
     tw = f.getlength(formula)
     n = text_layer(note, TYPE_FORMULA_NOTE, "sans", GRAY, 500, tracking=1)
     out = Image.new("RGBA", (max(int(tw), n.width) + 8,
-                             TYPE_FORMULA + 16 + n.height + 4), (0, 0, 0, 0))
+                             TYPE_FORMULA + 24 + n.height + 8), (0, 0, 0, 0))
     d = ImageDraw.Draw(out)
     d.rectangle((0, 0, 28, 3), fill=ACCENT + (255,))
     d.text((0, 16), formula, font=f, fill=INK + (255,))
-    out.alpha_composite(n, (0, TYPE_FORMULA + 20))
+    out.alpha_composite(n, (0, TYPE_FORMULA + 28))
     return out
 
 
