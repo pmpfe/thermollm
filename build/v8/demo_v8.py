@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TermoLLM v8 — «Conquistar o tempo» (Runtime Skia GPU em tempo real + export opcional)."""
+"""TermoLLM v8 — «Conquistar o tempo» (Runtime Skia GPU + Áudio Electrónico em Tempo Real)."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ import threading
 import time
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 import skia
 
@@ -20,7 +21,8 @@ sys.path.insert(0, str(ROOT / "build/perf"))
 
 from script_v8 import build_timeline
 from shaders_v8 import compile_shaders, simulate_boltzmann_2d
-from scenes_v8 import AssetBank, SceneRendererV8, TypeBank, W, H, ease, clamp01, skcol, IVORY, GOLD, MUTED
+from scenes_v8 import AssetBank, SceneRendererV8, TypeBank, W, H, clamp01, skcol, GOLD
+from audio_v8 import SR, get_or_build_soundtrack
 from skia_gpu import SkiaTarget
 
 
@@ -32,13 +34,12 @@ def find_scene(timeline: list[dict], t: float) -> tuple[int, dict]:
 
 
 def start_asset_preloader(assets: AssetBank) -> threading.Thread:
-    """Carrega assets iniciais de imediato e os restantes em background sem bloquear a janela."""
     initial = [
         ("cmb.jpg", "natural"), ("carina_nebula.jpg", "natural"), ("earth.jpg", "natural"),
         ("haeckel_stephoidea.jpg", "natural"), ("haeckel_tree_1874.jpg", "warm_plate"),
-        ("figuier_1870.png", "warm_plate"), ("biface_acheulean.jpg", "natural"),
     ]
     rest = [
+        ("figuier_1870.png", "warm_plate"), ("biface_acheulean.jpg", "natural"),
         ("lascaux_painting.jpg", "natural"), ("plimpton_322.jpg", "natural"),
         ("euclid_p_oxy_29.jpg", "warm_plate"), ("antikythera_1.jpg", "natural"),
         ("stonehenge.jpg", "natural"), ("pont_du_gard.jpg", "natural"),
@@ -84,9 +85,80 @@ def start_asset_preloader(assets: AssetBank) -> threading.Thread:
     return th
 
 
+class AudioPlayer:
+    """Motor de áudio estéreo em tempo real sincronizado ao relógio da demo."""
+
+    def __init__(self, track: np.ndarray | None, total_dur: float, start_t: float = 0.0) -> None:
+        self.track = track
+        self.total_dur = total_dur
+        self.lock = threading.Lock()
+        self.pos = float(start_t * SR)
+        self.paused = False
+        self.muted = False
+        self.speed = 1.0
+        self.stream = None
+
+        if self.track is not None:
+            try:
+                import sounddevice as sd
+                self.stream = sd.OutputStream(
+                    samplerate=SR, channels=2, dtype="float32",
+                    blocksize=1024, callback=self._cb,
+                )
+                self.stream.start()
+            except Exception as exc:
+                print(f"Aviso: áudio sounddevice indisponível ({exc}); sem som.")
+                self.stream = None
+
+    def _cb(self, outdata, frames, time_info, status):
+        with self.lock:
+            if self.paused or self.track is None:
+                outdata.fill(0.0)
+                return
+            n_max = self.track.shape[0]
+            if self.speed == 1.0:
+                i0 = int(self.pos)
+                n_av = min(frames, max(0, n_max - i0))
+                if n_av > 0 and not self.muted:
+                    outdata[:n_av] = self.track[i0 : i0 + n_av]
+                else:
+                    outdata[:n_av].fill(0.0)
+                if n_av < frames:
+                    outdata[n_av:].fill(0.0)
+                self.pos = min(float(n_max - 1), self.pos + frames)
+            else:
+                idx = self.pos + np.arange(frames, dtype=np.float64) * self.speed
+                valid = idx < (n_max - 1)
+                if not self.muted and np.any(valid):
+                    iv = np.clip(idx[valid].astype(np.int64), 0, n_max - 1)
+                    outdata[valid] = self.track[iv]
+                    outdata[~valid] = 0.0
+                else:
+                    outdata.fill(0.0)
+                self.pos = min(float(n_max - 1), self.pos + frames * self.speed)
+            if self.pos >= self.total_dur * SR - 16:
+                self.paused = True
+
+    def get_t(self) -> float:
+        with self.lock:
+            return min(self.total_dur - 0.01, max(0.0, self.pos / SR))
+
+    def seek(self, t: float) -> None:
+        with self.lock:
+            self.pos = float(max(0.0, min(self.total_dur - 0.05, t)) * SR)
+
+    def close(self) -> None:
+        if self.stream is not None:
+            try:
+                self.stream.stop()
+                self.stream.close()
+            except Exception:
+                pass
+
+
 def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: float,
-                 start_t: float = 0.0, fullscreen: bool = False,
-                 width: int = 1600, height: int = 900) -> None:
+                 audio_track: np.ndarray | None, start_t: float = 0.0,
+                 fullscreen: bool = False, width: int = 1600, height: int = 900) -> None:
     import glfw
 
     if not glfw.init():
@@ -108,7 +180,7 @@ def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: flo
         raise RuntimeError("Não foi possível criar janela GLFW/EGL")
 
     glfw.make_context_current(win)
-    glfw.swap_interval(1)  # vsync 60 Hz
+    glfw.swap_interval(1)
 
     iface = skia.GrGLInterface.MakeEGL()
     ctx = skia.GrDirectContext.MakeGL(iface)
@@ -117,50 +189,58 @@ def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: flo
         glfw.terminate()
         raise RuntimeError("Falha ao criar Skia GrDirectContext via EGL")
 
-    state = {
-        "t": start_t,
-        "paused": False,
-        "speed": 1.0,
-        "hud": True,
-        "fullscreen": fullscreen,
-        "win_w": 1600,
-        "win_h": 900,
-    }
+    player = AudioPlayer(audio_track, total_dur, start_t=start_t)
+    use_audio_clock = player.stream is not None
+    state = {"t": start_t, "hud": True, "fullscreen": fullscreen, "win_w": 1600, "win_h": 900}
     speeds = [0.5, 1.0, 1.5, 2.0, 4.0]
     surf_cache = {"w": 0, "h": 0, "surf": None}
 
     def on_key(w, key, scancode, action, mods):
         if action not in (glfw.PRESS, glfw.REPEAT):
             return
+        cur_t = player.get_t() if use_audio_clock else state["t"]
         if key in (glfw.KEY_ESCAPE, glfw.KEY_Q):
             glfw.set_window_should_close(w, True)
         elif key == glfw.KEY_SPACE and action == glfw.PRESS:
-            state["paused"] = not state["paused"]
+            with player.lock:
+                player.paused = not player.paused
+        elif key == glfw.KEY_M and action == glfw.PRESS:
+            with player.lock:
+                player.muted = not player.muted
         elif key == glfw.KEY_RIGHT:
-            state["t"] = min(total_dur - 0.05, state["t"] + 5.0)
+            nt = min(total_dur - 0.05, cur_t + 5.0)
+            state["t"] = nt
+            player.seek(nt)
         elif key == glfw.KEY_LEFT:
-            state["t"] = max(0.0, state["t"] - 5.0)
+            nt = max(0.0, cur_t - 5.0)
+            state["t"] = nt
+            player.seek(nt)
         elif key in (glfw.KEY_DOWN, glfw.KEY_N, glfw.KEY_PAGE_DOWN) and action == glfw.PRESS:
-            idx, _ = find_scene(timeline, state["t"])
+            idx, _ = find_scene(timeline, cur_t)
             if idx + 1 < len(timeline):
-                state["t"] = timeline[idx + 1]["start"] + 0.01
+                nt = timeline[idx + 1]["start"] + 0.01
+                state["t"] = nt
+                player.seek(nt)
         elif key in (glfw.KEY_UP, glfw.KEY_P, glfw.KEY_PAGE_UP) and action == glfw.PRESS:
-            idx, sc = find_scene(timeline, state["t"])
-            if state["t"] - sc["start"] > 1.5:
-                state["t"] = sc["start"] + 0.01
-            elif idx > 0:
-                state["t"] = timeline[idx - 1]["start"] + 0.01
+            idx, sc = find_scene(timeline, cur_t)
+            nt = sc["start"] + 0.01 if (cur_t - sc["start"] > 1.5 or idx == 0) else timeline[idx - 1]["start"] + 0.01
+            state["t"] = nt
+            player.seek(nt)
         elif key == glfw.KEY_R and action == glfw.PRESS:
             state["t"] = 0.0
-            state["paused"] = False
+            player.seek(0.0)
+            with player.lock:
+                player.paused = False
         elif key == glfw.KEY_H and action == glfw.PRESS:
             state["hud"] = not state["hud"]
         elif key == glfw.KEY_RIGHT_BRACKET and action == glfw.PRESS:
-            cur_i = speeds.index(state["speed"]) if state["speed"] in speeds else 1
-            state["speed"] = speeds[min(len(speeds) - 1, cur_i + 1)]
+            with player.lock:
+                i = speeds.index(player.speed) if player.speed in speeds else 1
+                player.speed = speeds[min(len(speeds) - 1, i + 1)]
         elif key == glfw.KEY_LEFT_BRACKET and action == glfw.PRESS:
-            cur_i = speeds.index(state["speed"]) if state["speed"] in speeds else 1
-            state["speed"] = speeds[max(0, cur_i - 1)]
+            with player.lock:
+                i = speeds.index(player.speed) if player.speed in speeds else 1
+                player.speed = speeds[max(0, i - 1)]
         elif key == glfw.KEY_F and action == glfw.PRESS:
             mon = glfw.get_primary_monitor()
             if not state["fullscreen"] and mon:
@@ -173,7 +253,7 @@ def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: flo
 
     glfw.set_key_callback(win, on_key)
     print("\nControlos Runtime v8:")
-    print("  ESPAÇO       Pausa / Retomar")
+    print("  ESPAÇO       Pausa / Retomar   |   M   Silenciar / Som")
     print("  ← / →        Recuar / Avançar 5 s")
     print("  ↑ / ↓ (P/N)  Cena anterior / Próxima cena (1–21)")
     print("  [ / ]        Velocidade (0.5x .. 4x)")
@@ -192,11 +272,15 @@ def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: flo
             if dt > 1e-4:
                 fps_ema = 0.92 * fps_ema + 0.08 * (1.0 / dt)
 
-            if not state["paused"]:
-                state["t"] += dt * state["speed"]
-                if state["t"] >= total_dur:
-                    state["t"] = total_dur - 0.01
-                    state["paused"] = True
+            if use_audio_clock:
+                t = player.get_t()
+                state["t"] = t
+            else:
+                with player.lock:
+                    paused, spd = player.paused, player.speed
+                if not paused:
+                    state["t"] = min(total_dur - 0.01, state["t"] + dt * spd)
+                t = state["t"]
 
             fb_w, fb_h = glfw.get_framebuffer_size(win)
             if fb_w <= 0 or fb_h <= 0:
@@ -213,19 +297,15 @@ def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: flo
             surf = surf_cache["surf"]
             c = surf.getCanvas()
             c.save()
-            # Letterbox / fit exato 16:9 mantendo proporção 1920x1080
             scale = min(fb_w / W, fb_h / H)
-            ox = (fb_w - W * scale) * 0.5
-            oy = (fb_h - H * scale) * 0.5
+            ox, oy = (fb_w - W * scale) * 0.5, (fb_h - H * scale) * 0.5
             c.clear(skcol((8, 10, 14)))
             c.translate(ox, oy)
             c.scale(scale, scale)
 
-            t = state["t"]
             idx, sc = find_scene(timeline, t)
             renderer.render_scene(c, sc, t)
 
-            # Dissolve suave entre cenas
             if idx + 1 < len(timeline) and t > sc["end"] - 0.35:
                 fade_a = clamp01((t - (sc["end"] - 0.35)) / 0.35)
                 c.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(Color=skcol((10, 12, 16), fade_a * 0.72)))
@@ -234,10 +314,14 @@ def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: flo
                 c.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(Color=skcol((10, 12, 16), fade_a * 0.72)))
 
             if state["hud"]:
+                with player.lock:
+                    paused, muted, spd = player.paused, player.muted, player.speed
                 mm, ss = divmod(int(t), 60)
                 tm, ts = divmod(int(total_dur), 60)
-                tag = f"CENA {sc['num']:02d}/21 · {mm:02d}:{ss:02d}/{tm:02d}:{ts:02d} · {state['speed']:.1f}x · {fps_ema:.0f} fps"
-                if state["paused"]:
+                tag = f"CENA {sc['num']:02d}/21 · {mm:02d}:{ss:02d}/{tm:02d}:{ts:02d} · {spd:.1f}x · {fps_ema:.0f} fps"
+                if muted:
+                    tag += " · MUTE"
+                if paused:
                     tag += " · PAUSA"
                 renderer.tb.draw_line(c, tag, W - 44, 42, "sans", 14, GOLD, alpha=0.80, align="right")
 
@@ -246,6 +330,7 @@ def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: flo
             glfw.swap_buffers(win)
             glfw.poll_events()
     finally:
+        player.close()
         ctx.releaseResourcesAndAbandonContext()
         glfw.destroy_window(win)
         glfw.terminate()
@@ -266,19 +351,20 @@ def export_stills(renderer: SceneRendererV8, timeline: list[dict], times: list[f
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="TermoLLM v8 — Conquistar o tempo (Runtime Skia GPU)")
+    ap = argparse.ArgumentParser(description="TermoLLM v8 — Conquistar o tempo (Runtime Skia GPU + Som)")
     ap.add_argument("--play", action="store_true", help="Abre janela interativa em tempo real (predefinição)")
     ap.add_argument("--fullscreen", action="store_true", help="Inicia em ecrã inteiro")
+    ap.add_argument("--no-audio", action="store_true", help="Executa sem banda sonora")
     ap.add_argument("--start", type=float, default=0.0, help="Tempo inicial (segundos)")
     ap.add_argument("--scene", type=int, default=0, help="Começar na cena N (1..21)")
     ap.add_argument("--stills", type=str, default="", help="Lista de segundos separada por vírgula")
-    ap.add_argument("--all-stills", action="store_true", help="Gera 1 frame representativo por cena em build/v8/review/")
-    ap.add_argument("--render", action="store_true", help="Renderiza MP4 silencioso 1080p25 em deliver/v8/")
+    ap.add_argument("--all-stills", action="store_true", help="Gera 1 frame por cena em build/v8/review/")
+    ap.add_argument("--render", action="store_true", help="Renderiza MP4 1080p25 com som em deliver/v8/")
     ap.add_argument("--hw", action="store_true", help="Usa VAAPI HW encode em --render")
     args = ap.parse_args()
 
     timeline, total_dur = build_timeline()
-    print(f"Carregando assets, fontes, shaders SkSL e simulação Boltzmann 2D ({total_dur:.1f}s total)...")
+    print(f"Carregando assets, shaders SkSL, Boltzmann 2D e banda electrónica ({total_dur:.1f}s)...")
     t0 = time.perf_counter()
     assets = AssetBank()
     bg_loader = start_asset_preloader(assets)
@@ -286,7 +372,11 @@ def main() -> None:
     shaders = compile_shaders()
     gas_sim = simulate_boltzmann_2d(duration=16.0, fps=25, n_particles=240, seed=7)
     renderer = SceneRendererV8(assets, tb, shaders, gas_sim)
-    print(f"Inicializado em {time.perf_counter() - t0:.2f}s (demais assets a carregar em background).")
+
+    audio_track, wav_path = (None, None)
+    if not args.no_audio and not args.all_stills and not args.stills:
+        audio_track, wav_path = get_or_build_soundtrack(timeline, total_dur, ROOT / "build/v8/audio")
+    print(f"Inicializado em {time.perf_counter() - t0:.2f}s.")
 
     if args.all_stills:
         bg_loader.join()
@@ -304,25 +394,20 @@ def main() -> None:
 
     if args.render:
         bg_loader.join()
+        if wav_path is None:
+            _, wav_path = get_or_build_soundtrack(timeline, total_dur, ROOT / "build/v8/audio")
         out_mp4 = ROOT / "deliver/v8/conquistar_o_tempo_v8_1080p25.mp4"
         out_mp4.parent.mkdir(parents=True, exist_ok=True)
         fps = 25
         total_frames = int(round(total_dur * fps))
         if args.hw and os.path.exists("/dev/dri/renderD128"):
-            cmd = [
-                "ffmpeg", "-y", "-f", "rawvideo", "-pix_fmt", "rgba",
-                "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
-                "-vaapi_device", "/dev/dri/renderD128",
-                "-vf", "format=nv12,hwupload",
-                "-c:v", "h264_vaapi", "-qp", "20", "-movflags", "+faststart", str(out_mp4),
-            ]
+            v_enc = ["-vaapi_device", "/dev/dri/renderD128", "-vf", "format=nv12,hwupload", "-c:v", "h264_vaapi", "-qp", "20"]
         else:
-            cmd = [
-                "ffmpeg", "-y", "-f", "rawvideo", "-pix_fmt", "rgba",
-                "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
-                "-c:v", "libx264", "-preset", "medium", "-crf", "17",
-                "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out_mp4),
-            ]
+            v_enc = ["-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p"]
+        cmd = [
+            "ffmpeg", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
+            "-i", str(wav_path), *v_enc, "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out_mp4),
+        ]
         with SkiaTarget(W, H, prefer_gpu=True) as target:
             proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
             try:
@@ -345,7 +430,7 @@ def main() -> None:
     start_t = args.start
     if 1 <= args.scene <= len(timeline):
         start_t = timeline[args.scene - 1]["start"]
-    run_realtime(renderer, timeline, total_dur, start_t=start_t, fullscreen=args.fullscreen)
+    run_realtime(renderer, timeline, total_dur, audio_track, start_t=start_t, fullscreen=args.fullscreen)
 
 
 if __name__ == "__main__":
