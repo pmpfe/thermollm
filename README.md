@@ -50,12 +50,12 @@ QA.md                      # Verificação factual de datas, citações e leis f
 
 Versão principal em tempo real (**Skia + OpenGL/EGL 60 fps**, `443,5 s` = `7m 23,5s`) em [`build/v8/demo_v8.py`](build/v8/demo_v8.py) com banda sonora eletrónica procedimental estilo *demoscene* (`sounddevice`) em [`build/v8/audio_v8.py`](build/v8/audio_v8.py) e ficha descritiva de submissão em [`deliver/inercia/info.txt`](deliver/inercia/info.txt).
 
-**Procedimento simplificado** ([`COMO_CORRER.txt`](COMO_CORRER.txt)):
+**Procedimento simplificado — Linux / Windows** ([`COMO_CORRER.txt`](COMO_CORRER.txt)):
 ```bash
-./run_demo.sh                  # cria/usa .venv automaticamente e corre a demo com áudio
+./run_demo.sh                  # Linux (ou `run_demo.bat` no Windows / `python run_demo.py`)
 ./run_demo.sh --fullscreen     # ecrã inteiro em tempo real
 ./run_demo.sh --no-audio       # sem som
-./run_demo.sh --render         # gera MP4 1080p25 em CPU libx264 (ou --render --hw para Intel VAAPI)
+./run_demo.sh --render         # gera MP4 1080p30 em CPU libx264 (ou --render --hw em Linux VAAPI)
 ```
 
 **Atalhos na janela:** `Espaço` (pausa/play), `M` (silenciar/ativar áudio), `←/→` (±5 s), `↑/↓` ou `P/N` (mudar de cena 1–21), `[/]` (velocidade `0.5x–4x`), `H` (ocultar/mostrar HUD), `F` (ecrã inteiro), `R` (reiniciar), `Esc/Q` (sair).

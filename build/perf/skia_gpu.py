@@ -28,6 +28,7 @@ Notas importantes
 from __future__ import annotations
 
 import ctypes
+import sys
 from contextlib import contextmanager
 
 try:
@@ -122,7 +123,9 @@ class EGLContext:
 
     @staticmethod
     def _load_egl():
-        """Carrega libEGL com argtypes/restype explícitos (ponteiros de 64 bits)."""
+        """Carrega libEGL com argtypes/restype explícitos (apenas Linux Mesa)."""
+        if not sys.platform.startswith("linux"):
+            raise RuntimeError("EGL surfaceless apenas disponível em Linux")
         egl = ctypes.CDLL("libEGL.so.1")
         egl.eglGetProcAddress.restype = _P
         egl.eglGetProcAddress.argtypes = [ctypes.c_char_p]
@@ -182,19 +185,57 @@ def image_info(width: int, height: int):
                                skia.kPremul_AlphaType, skia.ColorSpace.MakeSRGB())
 
 
-class SkiaTarget:
-    """Alvo de desenho Skia com ``backend`` ``"gpu-egl"`` ou ``"cpu"``.
+class _HiddenNativeGLContext:
+    """Contexto OpenGL offscreen via janela GLFW invisível (WGL no Windows / CGL no macOS)."""
 
-    Separa ``flush()``, ``make_snapshot()`` e ``to_ndarray()`` para permitir medir
-    o custo do readback isoladamente do custo de desenho.
-    """
+    def __init__(self) -> None:
+        if skia is None:
+            raise RuntimeError("skia-python não está instalado")
+        import glfw
+        if not glfw.init():
+            raise RuntimeError("glfw.init falhou")
+        self._glfw = glfw
+        self._win = None
+        self.direct = None
+        try:
+            glfw.default_window_hints()
+            glfw.window_hint(glfw.VISIBLE, glfw.FALSE)
+            glfw.window_hint(glfw.STENCIL_BITS, 8)
+            self._win = glfw.create_window(64, 64, "thermollm_offscreen", None, None)
+            if not self._win:
+                raise RuntimeError("glfw.create_window offscreen falhou")
+            glfw.make_context_current(self._win)
+            self.direct = skia.GrDirectContext.MakeGL()
+            if not self.direct:
+                raise RuntimeError("GrDirectContext.MakeGL falhou")
+        except Exception:
+            self.close()
+            raise
+
+    def close(self) -> None:
+        if self.direct is not None:
+            try:
+                self.direct.releaseResourcesAndAbandonContext()
+            except Exception:
+                pass
+            self.direct = None
+        if self._win is not None:
+            try:
+                self._glfw.destroy_window(self._win)
+            except Exception:
+                pass
+            self._win = None
+
+
+class SkiaTarget:
+    """Alvo de desenho Skia com ``backend`` ``"gpu-egl"``, ``"gpu-gl"`` ou ``"cpu"``."""
 
     def __init__(self, width: int, height: int, context: EGLContext | None = None,
                  prefer_gpu: bool = True) -> None:
         if skia is None:
             raise RuntimeError("skia-python não está instalado")
         self.width, self.height = int(width), int(height)
-        self.context: EGLContext | None = None
+        self.context: EGLContext | _HiddenNativeGLContext | None = None
         self._owns_context = False
         self._surface = None
         info = image_info(self.width, self.height)
@@ -204,7 +245,7 @@ class SkiaTarget:
                 self.context = context
             else:
                 try:
-                    self.context = EGLContext()
+                    self.context = EGLContext() if sys.platform.startswith("linux") else _HiddenNativeGLContext()
                     self._owns_context = True
                 except Exception:
                     self.context = None
@@ -224,8 +265,10 @@ class SkiaTarget:
 
     @property
     def backend(self) -> str:
-        """Identificador do backend em uso (``gpu-egl`` ou ``cpu``)."""
-        return "gpu-egl" if self.context is not None else "cpu"
+        """Identificador do backend em uso (``gpu-egl``, ``gpu-gl`` ou ``cpu``)."""
+        if self.context is None:
+            return "cpu"
+        return "gpu-egl" if isinstance(self.context, EGLContext) else "gpu-gl"
 
     @property
     def canvas(self):

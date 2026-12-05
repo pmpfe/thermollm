@@ -1,31 +1,35 @@
 ====================================================================
-CONQUISTAR O TEMPO (v8) — PROCEDIMENTO SIMPLIFICADO
+CONQUISTAR O TEMPO (v8) — PROCEDIMENTO SIMPLIFICADO (Windows / Linux)
 Inércia 2026 · Categoria GenAI Demo · Autor: pmpfe · Duração: 7m 23,5s
 ====================================================================
 
-PRÉ-REQUISITOS DO SISTEMA (Linux)
----------------------------------
-- Python 3.12 ou superior (`python3`, `python3-venv`)
-- Placa gráfica com suporte OpenGL / EGL (ou fallback CPU automático)
-- Áudio PipeWire / PulseAudio para execução em tempo real
-- `ffmpeg` instalado (apenas necessário para gerar o ficheiro MP4)
+PRÉ-REQUISITOS DO SISTEMA
+-------------------------
+- Python 3.12 ou superior (Windows, Linux ou macOS)
+- OpenGL 3.3+ (drivers normais da placa gráfica; fallback CPU automático em render)
+- `ffmpeg` no PATH (apenas necessário para exportar vídeo MP4 com --render)
 
 1. PREPARAR
 -----------
 Se recebeu o ficheiro `.zip`:
-    unzip conquistar_o_tempo_v8_codigo.zip
-    cd conquistar_o_tempo_v8
+  * Windows: extrair `conquistar_o_tempo_v8_codigo.zip` para uma pasta e abrir terminal nela
+  * Linux:   unzip conquistar_o_tempo_v8_codigo.zip && cd conquistar_o_tempo_v8
 
 2. CORRER A DEMO EM TEMPO REAL
 ------------------------------
-Na primeira execução, o script cria o ambiente virtual `.venv` e instala
-automaticamente as dependências (`skia-python`, `numpy`, `pillow`, `glfw`,
-`sounddevice`). Nas execuções seguintes arranca de imediato:
+Na primeira execução, o launcher cria `.venv` e instala automaticamente as
+dependências (`skia-python`, `numpy`, `pillow`, `glfw`, `sounddevice`).
 
+Windows:
+    run_demo.bat
+    run_demo.bat --fullscreen
+
+Linux:
     ./run_demo.sh
-
-Em ecrã inteiro (recomendado para projeção):
     ./run_demo.sh --fullscreen
+
+Qualquer sistema (Python direto):
+    python run_demo.py
 
 Atalhos interativos durante a reprodução:
   Espaço        Pausa / retomar
@@ -38,21 +42,17 @@ Atalhos interativos durante a reprodução:
   R             Reiniciar do início
   Esc / Q       Sair
 
-3. GERAR A DEMO EM VÍDEO MP4 (OPCIONAL)
----------------------------------------
-Para exportar `deliver/inercia/conquistar_o_tempo_v8_1080p25.mp4`
-(1920×1080, 25 fps, banda sonora AAC estéreo 44,1 kHz):
+3. GERAR A DEMO EM VÍDEO MP4 (1080p 30 fps)
+-------------------------------------------
+Exporta `deliver/inercia/conquistar_o_tempo_v8_1080p30.mp4`
+(1920×1080, 30 fps, áudio AAC estéreo 44,1 kHz):
 
-    ./run_demo.sh --render           # Encode CPU universal (libx264)
-    ./run_demo.sh --render --hw      # Encode GPU Intel VAAPI (se disponível)
+    Windows:  run_demo.bat --render
+    Linux:    ./run_demo.sh --render          (CPU libx264)
+              ./run_demo.sh --render --hw     (Intel/AMD VAAPI em Linux)
 
 Outras opções úteis:
-    ./run_demo.sh --scene 13         # Arrancar diretamente na cena 13
-    ./run_demo.sh --no-audio         # Correr sem dispositivo de áudio
-    ./run_demo.sh --render --out minha_demo.mp4
-
-EXECUÇÃO MANUAL (SEM USAR O SCRIPT .sh)
----------------------------------------
-    python3 -m venv .venv
-    .venv/bin/pip install -r build/v8/requirements.txt
-    .venv/bin/python -u build/v8/demo_v8.py
+    --scene 13                Arrancar diretamente na cena 13
+    --no-audio                Correr sem áudio
+    --fps 30                  Alterar framerate de exportação
+    --out outra_saida.mp4     Caminho alternativo do MP4

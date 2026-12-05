@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""TermoLLM v8.2 — «Conquistar o tempo» (Runtime Skia GPU + Áudio Electrónico em Tempo Real)."""
+"""TermoLLM v8.6 — «Conquistar o tempo» (Runtime Skia GPU + Áudio em Tempo Real, Linux/Windows)."""
 
 from __future__ import annotations
 
 import argparse
 import os
-import re
 import subprocess
 import sys
 import threading
@@ -81,37 +80,8 @@ def start_asset_preloader(assets: AssetBank) -> threading.Thread:
     return th
 
 
-def _check_pulse_status() -> tuple[str, str]:
-    """Lê sink predefinido e volume no PulseAudio/PipeWire para diagnosticar som."""
-    try:
-        info = subprocess.check_output(["pactl", "info"], text=True, stderr=subprocess.DEVNULL)
-        m_sink = re.search(r"Default Sink:\s*(\S+)", info)
-        sink = m_sink.group(1) if m_sink else "?"
-        mute_out = subprocess.check_output(["pactl", "get-sink-mute", "@DEFAULT_SINK@"], text=True, stderr=subprocess.DEVNULL)
-        vol_out = subprocess.check_output(["pactl", "get-sink-volume", "@DEFAULT_SINK@"], text=True, stderr=subprocess.DEVNULL)
-        muted = "yes" in mute_out.lower()
-        vols = [int(v) for v in re.findall(r"(\d+)%", vol_out)]
-        vol_max = max(vols) if vols else 100
-        warn = ""
-        if muted or vol_max == 0:
-            warn = f"SOM DO SISTEMA A {vol_max}%{' (MUTE)' if muted else ''} — VERIFICA VOLUME / BLUETOOTH"
-        return f"sink={sink} vol={vol_max}% mute={muted}", warn
-    except Exception:
-        return "pactl indisponível", ""
-
-
-def _pick_audio_device(sd):
-    """Escolhe explicitamente 'pipewire' ou 'pulse' para chegar a Bluetooth/altifalantes via PulseAudio."""
-    devs = sd.query_devices()
-    for target in ("pipewire", "pulse"):
-        for idx, d in enumerate(devs):
-            if d.get("max_output_channels", 0) >= 2 and d.get("name", "").lower() == target:
-                return idx, d["name"]
-    return None, "default"
-
-
 class AudioPlayer:
-    """Motor de áudio estéreo em tempo real via PulseAudio/PipeWire sincronizado ao relógio da demo."""
+    """Motor de áudio estéreo multiplataforma em tempo real via sounddevice (PortAudio)."""
 
     def __init__(self, track: np.ndarray | None, total_dur: float, start_t: float = 0.0) -> None:
         self.track = track
@@ -123,22 +93,22 @@ class AudioPlayer:
         self.speed = 1.0
         self.stream = None
         self.out_latency = 0.0
-        self.sys_warn = ""
 
         if self.track is not None:
             try:
                 import sounddevice as sd
-                dev_idx, dev_name = _pick_audio_device(sd)
+                try:
+                    dev_info = sd.query_devices(kind="output")
+                    dev_name = dev_info.get("name", "default")
+                except Exception:
+                    dev_name = "default"
                 self.stream = sd.OutputStream(
-                    device=dev_idx, samplerate=SR, channels=2, dtype="float32",
+                    samplerate=SR, channels=2, dtype="float32",
                     blocksize=1024, latency=0.06, callback=self._cb,
                 )
                 self.stream.start()
                 self.out_latency = float(getattr(self.stream, "latency", 0.06) or 0.06)
-                p_status, self.sys_warn = _check_pulse_status()
-                print(f"Áudio activo: device='{dev_name}' ({p_status}, lat={self.out_latency*1000:.0f}ms)")
-                if self.sys_warn:
-                    print(f"AVISO ÁUDIO: {self.sys_warn}")
+                print(f"Áudio activo: device='{dev_name}' (lat={self.out_latency*1000:.0f}ms)")
             except Exception as exc:
                 print(f"Aviso: áudio sounddevice indisponível ({exc}); sem som.")
                 self.stream = None
@@ -189,6 +159,52 @@ class AudioPlayer:
                 pass
 
 
+def _create_glfw_skia_window(width: int, height: int, title: str, fullscreen: bool):
+    """Abre janela GLFW e cria GrDirectContext Skia compatível com Linux (EGL/GLX) e Windows/macOS (WGL/CGL)."""
+    import glfw
+
+    monitor = glfw.get_primary_monitor() if fullscreen else None
+    if fullscreen and monitor:
+        mode = glfw.get_video_mode(monitor)
+        width, height = mode.size.width, mode.size.height
+
+    if sys.platform.startswith("linux"):
+        attempts = [
+            ("EGL", glfw.EGL_CONTEXT_API, lambda: skia.GrDirectContext.MakeGL(skia.GrGLInterface.MakeEGL())),
+            ("Native", glfw.NATIVE_CONTEXT_API, lambda: skia.GrDirectContext.MakeGL()),
+        ]
+    else:
+        attempts = [
+            ("NativeGL", glfw.NATIVE_CONTEXT_API, lambda: skia.GrDirectContext.MakeGL()),
+        ]
+
+    for label, ctx_api, make_ctx in attempts:
+        glfw.default_window_hints()
+        glfw.window_hint(glfw.CONTEXT_CREATION_API, ctx_api)
+        glfw.window_hint(glfw.RED_BITS, 8)
+        glfw.window_hint(glfw.GREEN_BITS, 8)
+        glfw.window_hint(glfw.BLUE_BITS, 8)
+        glfw.window_hint(glfw.ALPHA_BITS, 8)
+        glfw.window_hint(glfw.STENCIL_BITS, 8)
+        glfw.window_hint(glfw.SAMPLES, 0)
+        glfw.window_hint(glfw.RESIZABLE, glfw.TRUE)
+        win = glfw.create_window(width, height, title, monitor, None)
+        if not win:
+            continue
+        glfw.make_context_current(win)
+        glfw.swap_interval(1)
+        try:
+            ctx = make_ctx()
+        except Exception:
+            ctx = None
+        if ctx is not None:
+            return win, ctx, label
+        glfw.destroy_window(win)
+
+    glfw.terminate()
+    raise RuntimeError("Não foi possível inicializar janela GLFW/OpenGL para Skia GPU")
+
+
 def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: float,
                  audio_track: np.ndarray | None, start_t: float = 0.0,
                  fullscreen: bool = False, width: int = 1600, height: int = 900) -> None:
@@ -197,30 +213,10 @@ def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: flo
     if not glfw.init():
         raise RuntimeError("Falha ao inicializar GLFW")
 
-    glfw.window_hint(glfw.CONTEXT_CREATION_API, glfw.EGL_CONTEXT_API)
-    glfw.window_hint(glfw.STENCIL_BITS, 8)
-    glfw.window_hint(glfw.SAMPLES, 0)
-    glfw.window_hint(glfw.RESIZABLE, glfw.TRUE)
-
-    monitor = glfw.get_primary_monitor() if fullscreen else None
-    if fullscreen and monitor:
-        mode = glfw.get_video_mode(monitor)
-        width, height = mode.size.width, mode.size.height
-
-    win = glfw.create_window(width, height, "Conquistar o tempo · TermoLLM v8.2 (Runtime Skia GPU)", monitor, None)
-    if not win:
-        glfw.terminate()
-        raise RuntimeError("Não foi possível criar janela GLFW/EGL")
-
-    glfw.make_context_current(win)
-    glfw.swap_interval(1)
-
-    iface = skia.GrGLInterface.MakeEGL()
-    ctx = skia.GrDirectContext.MakeGL(iface)
-    if ctx is None:
-        glfw.destroy_window(win)
-        glfw.terminate()
-        raise RuntimeError("Falha ao criar Skia GrDirectContext via EGL")
+    win, ctx, gl_backend = _create_glfw_skia_window(
+        width, height, "Conquistar o tempo · TermoLLM v8 (Runtime Skia GPU)", fullscreen
+    )
+    print(f"Vídeo runtime activo: OpenGL ({gl_backend})")
 
     player = AudioPlayer(audio_track, total_dur, start_t=start_t)
     use_audio_clock = player.stream is not None
@@ -228,15 +224,6 @@ def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: flo
     speeds = [0.5, 1.0, 1.5, 2.0, 4.0]
     surf_cache = {"w": 0, "h": 0, "surf": None}
     bg_surf = skia.Surface.MakeRenderTarget(ctx, skia.Budgeted.kNo, skia.ImageInfo.MakeN32Premul(960, 540))
-    stop_watch = threading.Event()
-
-    def _watch_pulse():
-        while not stop_watch.wait(3.0):
-            _, wmsg = _check_pulse_status()
-            player.sys_warn = wmsg
-
-    if use_audio_clock:
-        threading.Thread(target=_watch_pulse, daemon=True).start()
 
     def on_key(w, key, scancode, action, mods):
         if action not in (glfw.PRESS, glfw.REPEAT):
@@ -361,15 +348,12 @@ def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: flo
                 if paused:
                     tag += " · PAUSA"
                 renderer.tb.draw_line(c, tag, W - 44, 42, "body", 14, GOLD, alpha=0.82, align="right")
-                if player.sys_warn and not muted:
-                    renderer.tb.draw_line(c, player.sys_warn, W - 44, 66, "body", 13, ACCENT, alpha=0.92, align="right")
 
             c.restore()
             surf.flushAndSubmit()
             glfw.swap_buffers(win)
             glfw.poll_events()
     finally:
-        stop_watch.set()
         player.close()
         ctx.releaseResourcesAndAbandonContext()
         glfw.destroy_window(win)
@@ -399,9 +383,10 @@ def main() -> None:
     ap.add_argument("--scene", type=int, default=0, help="Começar na cena N (1..21)")
     ap.add_argument("--stills", type=str, default="", help="Lista de segundos separada por vírgula")
     ap.add_argument("--all-stills", action="store_true", help="Gera frames de revisão em build/v8/review/")
-    ap.add_argument("--render", action="store_true", help="Renderiza MP4 1080p25 com som em deliver/inercia/")
+    ap.add_argument("--render", action="store_true", help="Renderiza MP4 1080p com som em deliver/inercia/")
+    ap.add_argument("--fps", type=int, default=30, help="Frames por segundo para --render (predefinição: 30)")
     ap.add_argument("--out", type=str, default="", help="Caminho opcional de saída para --render")
-    ap.add_argument("--hw", action="store_true", help="Usa VAAPI HW encode em --render")
+    ap.add_argument("--hw", action="store_true", help="Usa VAAPI HW encode em --render (Linux Intel/AMD)")
     args = ap.parse_args()
 
     timeline, total_dur = build_timeline()
@@ -437,25 +422,39 @@ def main() -> None:
         bg_loader.join()
         if wav_path is None:
             _, wav_path = get_or_build_soundtrack(timeline, total_dur, ROOT / "build/v8/audio")
-        out_mp4 = Path(args.out) if args.out else (ROOT / "deliver/inercia/conquistar_o_tempo_v8_1080p25.mp4")
+        fps = max(1, int(args.fps))
+        out_mp4 = Path(args.out) if args.out else (ROOT / f"deliver/inercia/conquistar_o_tempo_v8_1080p{fps}.mp4")
         out_mp4.parent.mkdir(parents=True, exist_ok=True)
-        fps = 25
         total_frames = int(round(total_dur * fps))
-        if args.hw and os.path.exists("/dev/dri/renderD128"):
-            v_enc = ["-vaapi_device", "/dev/dri/renderD128", "-vf", "format=nv12,hwupload", "-c:v", "h264_vaapi", "-qp", "20"]
+        if args.hw and sys.platform.startswith("linux") and os.path.exists("/dev/dri/renderD128"):
+            # ~3.6 Mbps total (~190-205 MB para 443.5s @ 30fps) com boa definição nos gradientes e gravuras
+            v_enc = [
+                "-vaapi_device", "/dev/dri/renderD128",
+                "-vf", "format=nv12,hwupload",
+                "-c:v", "h264_vaapi", "-profile:v", "high",
+                "-rc_mode", "VBR", "-b:v", "3500k", "-maxrate", "5500k", "-bufsize", "8000k",
+            ]
         else:
-            v_enc = ["-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p"]
+            v_enc = [
+                "-c:v", "libx264", "-preset", "medium",
+                "-crf", "16", "-maxrate", "4500k", "-bufsize", "9000k",
+                "-pix_fmt", "yuv420p",
+            ]
         cmd = [
             "ffmpeg", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
             "-i", str(wav_path), *v_enc, "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out_mp4),
         ]
         with SkiaTarget(W, H, prefer_gpu=True) as target:
+            print(f"Skia render backend: {target.backend} | {fps} fps | saída={out_mp4.name}")
             bg_surf = (
                 skia.Surface.MakeRenderTarget(target.context.direct, skia.Budgeted.kNo,
                                               skia.ImageInfo.MakeN32Premul(960, 540))
                 if target.context is not None else None
             )
-            proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+            try:
+                proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+            except FileNotFoundError as exc:
+                raise RuntimeError("ffmpeg não encontrado no PATH; instala ffmpeg para exportar MP4.") from exc
             try:
                 for f in range(total_frames):
                     t = f / fps

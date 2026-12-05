@@ -3,7 +3,7 @@ VERSÃO: v8 (Inércia 2026 — Runtime Skia GPU / SkSL + Banda Sonora Electróni
 AUTOR / DIREÇÃO: pmpfe (Textos, direção e revisão: pmpfe)
 CATEGORIA: GenAI Demo (Inércia 2026)
 TEMA: TEMPO
-DURAÇÃO: 7:24 / 443,5 s (Tempo real 1920×1080 a 60 fps + áudio 44,1 kHz estéreo; cópia MP4 1080p25 H.264/AAC)
+DURAÇÃO: 7:24 / 443,5 s (Tempo real 1920×1080 a 60 fps + áudio 44,1 kHz estéreo; cópia MP4 1080p30 H.264/AAC)
 LICENÇA DO PROJETO: Código sob MIT; obra final sob CC BY-SA 4.0 (por atribuição de fotografias CC BY-SA 4.0 incluídas — ver assets/ATTRIBUTION.csv e assets/ATTRIBUTION_v8.csv)
 
 DESCRIÇÃO PARA SUBMISSÃO (SUBMISSION TEXT)
@@ -20,15 +20,15 @@ TRABALHO DE IA GENERATIVA E MÉTODO (DIVULGAÇÃO TRANSPARENTE GENAI)
 
 MOTOR TÉCNICO E REPRODUÇÃO EM TEMPO REAL
 ----------------------------------------
-Procedimento simplificado (`COMO_CORRER.txt` / `run_demo.sh`):
-1. `./run_demo.sh` (cria/usa `.venv`, instala dependências se necessário e abre a demo com som)
-   ou `./run_demo.sh --fullscreen`
-2. Exportação opcional para vídeo MP4 (backup organizadores):
-   `./run_demo.sh --render` (CPU libx264) ou `./run_demo.sh --render --hw` (Intel VAAPI GPU)
+Procedimento simplificado (`COMO_CORRER.txt` / `run_demo.bat` / `run_demo.sh` / `run_demo.py`):
+1. Execução em tempo real (Windows: `run_demo.bat`; Linux: `./run_demo.sh` ou `python run_demo.py`):
+   cria/usa `.venv` automaticamente, instala dependências se necessário e abre a demo com som (aceita `--fullscreen`)
+2. Exportação opcional para vídeo MP4 1080p30 (backup organizadores):
+   `run_demo.bat --render` / `./run_demo.sh --render` (CPU libx264) ou `--render --hw` (Intel VAAPI em Linux)
 
 Manualmente (Python >= 3.12):
    pip install -r build/v8/requirements.txt
-   python build/v8/demo_v8.py [--fullscreen | --render [--hw]]
+   python build/v8/demo_v8.py [--fullscreen | --render [--fps 30] [--hw]]
 
 Atalhos interativos: Espaço (pausa), M (silenciar), ←/→ (±5 s), ↑/↓ ou P/N (cenas 1–21), [/] (velocidade 0.5x–4x), H (HUD), F (ecrã inteiro), R (reiniciar), Esc/Q (sair).
 
