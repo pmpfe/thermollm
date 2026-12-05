@@ -48,7 +48,7 @@ def start_asset_preloader(assets: AssetBank) -> threading.Thread:
         ("prague_clock.jpg", "natural"), ("ship.jpg", "natural"),
         ("blaeu_world_1664.jpg", "warm_plate"), ("cellarius_macrocosmica.jpg", "natural"),
         ("newton_principia.jpg", "etching_dark"), ("herschel_telescope_1789.jpg", "natural"),
-        ("hooke_micrographia.jpg", "warm_plate"), ("merian_1705.jpg", "warm_plate"),
+        ("hooke_micrographia.jpg", "etching_dark"), ("merian_1705.jpg", "warm_plate"),
         ("harrison_chronometer.jpg", "natural"), ("stockholm_bracket_clock_1760s.jpg", "natural"),
         ("gros_horloge_rouen.jpg", "natural"), ("spinning_jenny.jpg", "natural"),
         ("jethro_tull_seed_drill_1762.png", "warm_plate"), ("diderot_watermill.jpg", "warm_plate"),
@@ -67,7 +67,7 @@ def start_asset_preloader(assets: AssetBank) -> threading.Thread:
         ("boltzmann_1896_p115_wahrscheinlichkeit.png", "etching_dark"),
         ("solvay_1927.jpg", "natural"), ("eniac.jpg", "natural"), ("transistor_1947.jpg", "natural"),
         ("shannon_portrait.jpg", "natural"), ("turing_1928.jpg", "natural"),
-        ("telstar_1.jpg", "natural"), ("arpanet_1977.png", "warm_plate"),
+        ("telstar_1.jpg", "natural"), ("arpanet_geo_1977.png", "etching_dark"),
         ("skia_v8_landauer.png", "natural"), ("skia_v8_horizon.png", "natural"),
     ]
     for fn, mode in initial:
@@ -231,6 +231,16 @@ def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: flo
     state = {"t": start_t, "hud": True, "fullscreen": fullscreen, "win_w": 1600, "win_h": 900}
     speeds = [0.5, 1.0, 1.5, 2.0, 4.0]
     surf_cache = {"w": 0, "h": 0, "surf": None}
+    bg_surf = skia.Surface.MakeRenderTarget(ctx, skia.Budgeted.kNo, skia.ImageInfo.MakeN32Premul(960, 540))
+    stop_watch = threading.Event()
+
+    def _watch_pulse():
+        while not stop_watch.wait(3.0):
+            _, wmsg = _check_pulse_status()
+            player.sys_warn = wmsg
+
+    if use_audio_clock:
+        threading.Thread(target=_watch_pulse, daemon=True).start()
 
     def on_key(w, key, scancode, action, mods):
         if action not in (glfw.PRESS, glfw.REPEAT):
@@ -313,9 +323,6 @@ def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: flo
             if use_audio_clock:
                 t = player.get_t()
                 state["t"] = t
-                if now - warn_poll_t > 2.5:
-                    warn_poll_t = now
-                    _, player.sys_warn = _check_pulse_status()
             else:
                 with player.lock:
                     paused, spd = player.paused, player.speed
@@ -345,7 +352,7 @@ def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: flo
             c.scale(scale, scale)
 
             idx, sc = find_scene(timeline, t)
-            renderer.render_scene(c, timeline, idx, t)
+            renderer.render_scene(c, timeline, idx, t, bg_surf=bg_surf)
 
             if state["hud"]:
                 with player.lock:
@@ -366,6 +373,7 @@ def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: flo
             glfw.swap_buffers(win)
             glfw.poll_events()
     finally:
+        stop_watch.set()
         player.close()
         ctx.releaseResourcesAndAbandonContext()
         glfw.destroy_window(win)
@@ -406,7 +414,7 @@ def main() -> None:
     bg_loader = start_asset_preloader(assets)
     tb = TypeBank()
     shaders = compile_shaders()
-    gas_sim = simulate_boltzmann_2d(duration=18.0, fps=25, n_particles=240, seed=7)
+    gas_sim = simulate_boltzmann_2d(duration=14.0, fps=25, n_particles=240, seed=7)
     renderer = SceneRendererV8(assets, tb, shaders, gas_sim)
 
     audio_track, wav_path = (None, None)
@@ -466,6 +474,7 @@ def main() -> None:
     start_t = args.start
     if 1 <= args.scene <= len(timeline):
         start_t = timeline[args.scene - 1]["start"]
+    bg_loader.join()
     run_realtime(renderer, timeline, total_dur, audio_track, start_t=start_t, fullscreen=args.fullscreen)
 
 
