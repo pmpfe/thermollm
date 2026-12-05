@@ -43,7 +43,7 @@ def start_asset_preloader(assets: AssetBank) -> threading.Thread:
         ("figuier_1870.png", "warm_plate"), ("biface_acheulean.jpg", "natural"),
         ("lascaux_painting.jpg", "natural"), ("plimpton_322.jpg", "natural"),
         ("euclid_p_oxy_29.jpg", "warm_plate"), ("antikythera_1.jpg", "natural"),
-        ("stonehenge.jpg", "natural"), ("pont_du_gard.jpg", "natural"),
+        ("stonehenge.jpg", "natural"), ("vitruvian_man.jpg", "natural"), ("pont_du_gard.jpg", "natural"),
         ("villard_perpetuum.jpg", "warm_plate"), ("batalha_monastery.jpg", "natural"),
         ("prague_clock.jpg", "natural"), ("ship.jpg", "natural"),
         ("blaeu_world_1664.jpg", "warm_plate"), ("cellarius_macrocosmica.jpg", "natural"),
@@ -406,7 +406,7 @@ def main() -> None:
     bg_loader = start_asset_preloader(assets)
     tb = TypeBank()
     shaders = compile_shaders()
-    gas_sim = simulate_boltzmann_2d(duration=16.0, fps=25, n_particles=240, seed=7)
+    gas_sim = simulate_boltzmann_2d(duration=18.0, fps=25, n_particles=240, seed=7)
     renderer = SceneRendererV8(assets, tb, shaders, gas_sim)
 
     audio_track, wav_path = (None, None)

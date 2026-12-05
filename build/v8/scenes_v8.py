@@ -189,8 +189,8 @@ class TypeBank:
         if mode == "char_glide":
             # Progresso contínuo letra a letra mantendo posições finais estáveis (zero saltos!)
             total_chars = max(1, sum(len(ln) for ln in lines))
-            # Velocidade confortável (~22–28 chars/s), completando em ~58% do beat para leitura calma
-            eff_dur = max(1.6, min(total_reveal_dur * 0.56, total_chars / 23.0))
+            # Velocidade de leitura calma (~19 chars/s), completando em <=42% do beat para deixar >=58% para pensar e ver imagens
+            eff_dur = max(1.8, min(total_reveal_dur * 0.42, total_chars / 19.0))
             cursor = (clamp01(reveal_t / eff_dur)) * (total_chars + 4.0)
             f = self.font(kind, size)
             c_acc = 0
@@ -736,9 +736,9 @@ class SceneRendererV8:
         self.draw_top_title(canvas, 2, sc["title"], local, dur)
         u = clamp01(local / dur)
         cx, cy, rad = 1290.0, 505.0, 375.0
-        p1 = seg_alpha(local, 0.0, 5.8, dur, fi=0.7, fo=0.9)
-        p2 = seg_alpha(local, 4.9, 11.2, dur, fi=0.9, fo=0.9)
-        p3 = seg_alpha(local, 10.2, dur, dur, fi=0.9, fo=0.7)
+        p1 = seg_alpha(local, 0.0, 8.2, dur, fi=0.7, fo=1.0)
+        p2 = seg_alpha(local, 7.2, 15.2, dur, fi=1.0, fo=1.0)
+        p3 = seg_alpha(local, 14.2, dur, dur, fi=1.0, fo=0.8)
 
         canvas.save()
         clip = skia.Path()
@@ -881,14 +881,14 @@ class SceneRendererV8:
     # ── SC04: Natureza — Figuier (direita, cortina H) -> Biface (esquerda, iris) ──
     def sc_SC04_natureza(self, canvas: skia.Canvas, sc: dict, t: float, local: float, dur: float) -> None:
         self.draw_top_title(canvas, 4, sc["title"], local, dur)
-        a1 = seg_alpha(local, 0.0, 8.2, dur)
-        a2 = seg_alpha(local, 7.6, dur, dur)
+        a1 = seg_alpha(local, 0.0, 11.6, dur)
+        a2 = seg_alpha(local, 11.0, dur, dur)
         draw_hero(canvas, self.assets.get("figuier_1870.png", "warm_plate"),
-                  1340, 540, 740, 760, alpha=a1, progress=(local / 1.1), fx="curtain_h",
-                  zoom=1.0 + 0.05 * ease(local / 8.0))
+                  1340, 540, 740, 760, alpha=a1, progress=(local / 1.2), fx="curtain_h",
+                  zoom=1.0 + 0.05 * ease(local / 11.0))
         draw_hero(canvas, self.assets.get("biface_acheulean.jpg", "natural"),
-                  580, 545, 780, 660, alpha=a2, progress=((local - 7.6) / 1.0), fx="iris",
-                  circle_mask=True, zoom=1.0 + 0.05 * ease((local - 7.6) / 9.0))
+                  580, 545, 780, 660, alpha=a2, progress=((local - 11.0) / 1.1), fx="iris",
+                  circle_mask=True, zoom=1.0 + 0.05 * ease((local - 11.0) / 14.0))
 
         self.draw_beat(canvas, sc, 0, local, dur, cx=450, cy=500, max_w=640, size=33, mode="phrase_cascade")
         self.draw_beat(canvas, sc, 1, local, dur, cx=1390, cy=520, max_w=680, size=30, mode="char_glide")
@@ -897,39 +897,48 @@ class SceneRendererV8:
     def sc_SC05_escrita(self, canvas: skia.Canvas, sc: dict, t: float, local: float, dur: float) -> None:
         self.draw_top_title(canvas, 5, sc["title"], local, dur)
         seq = [
-            ("lascaux_painting.jpg", "natural", 0.0, 4.6, 560, 520, "tilt_rise"),
-            ("plimpton_322.jpg", "natural", 4.2, 9.0, 560, 535, "slats"),
-            ("euclid_p_oxy_29.jpg", "warm_plate", 8.6, 13.5, 1340, 535, "blur_develop"),
-            ("antikythera_1.jpg", "natural", 13.0, dur, 1340, 535, "iris"),
+            ("lascaux_painting.jpg", "natural", 0.0, 6.4, 560, 520, "tilt_rise"),
+            ("plimpton_322.jpg", "natural", 6.0, 12.6, 560, 535, "slats"),
+            ("euclid_p_oxy_29.jpg", "warm_plate", 12.0, 19.0, 1340, 535, "blur_develop"),
+            ("antikythera_1.jpg", "natural", 18.4, dur, 1340, 535, "iris"),
         ]
         for fn, md, t0, t1, cx, cy, fx in seq:
             a = seg_alpha(local, t0, t1, dur)
             draw_hero(canvas, self.assets.get(fn, md), cx, cy, 820, 600,
-                      alpha=a, progress=(local - t0) / 0.9, fx=fx,
-                      zoom=1.0 + 0.04 * ease((local - t0) / 4.2))
-        if 9.0 <= local <= 13.2:
-            ga = seg_alpha(local, 9.0, 13.2, dur) * 0.65
+                      alpha=a, progress=(local - t0) / 1.0, fx=fx,
+                      zoom=1.0 + 0.04 * ease((local - t0) / 5.5))
+        if 12.6 <= local <= 18.4:
+            ga = seg_alpha(local, 12.6, 18.4, dur) * 0.65
             canvas.drawCircle(1340, 535, 150, skia.Paint(Color=skcol(ACCENT, ga), Style=skia.Paint.kStroke_Style, StrokeWidth=2.2, AntiAlias=True))
 
         self.draw_beat(canvas, sc, 0, local, dur, cx=1380, cy=520, max_w=640, size=33, mode="char_glide")
         self.draw_beat(canvas, sc, 1, local, dur, cx=480, cy=540, max_w=640, size=33, mode="line_curtain")
 
-    # ── SC06: Arquitectura — 5 marcos 1 de cada vez em palco direito; texto alternado à esquerda ──
+    # ── SC06: Arquitectura — Stonehenge -> Homem de Vitrúvio ("e o próprio humano") -> Pont du Gard -> Villard -> Batalha -> Praga ──
     def sc_SC06_arquitectura(self, canvas: skia.Canvas, sc: dict, t: float, local: float, dur: float) -> None:
         self.draw_top_title(canvas, 6, sc["title"], local, dur)
+        # Beat 0 (0.6..14.0): Stonehenge (natureza) -> Vitrúvio (a partir de ~5.8s, ao entrar "e o próprio humano")
+        a_sh = seg_alpha(local, 0.0, 6.4, dur)
+        a_vit = seg_alpha(local, 5.8, 14.6, dur)
+        draw_hero(canvas, self.assets.get("stonehenge.jpg", "natural"), 1240, 535, 920, 640,
+                  alpha=a_sh, progress=local / 1.0, fx="slats", zoom=1.0 + 0.04 * ease(local / 6.0))
+        draw_hero(canvas, self.assets.get("vitruvian_man.jpg", "natural"), 1240, 535, 620, 740,
+                  alpha=a_vit, progress=(local - 5.8) / 1.1, fx="iris",
+                  crop=(0.03, 0.02, 0.97, 0.98), zoom=1.0 + 0.04 * ease((local - 5.8) / 8.0))
+
+        # Beat 1 (14.2..33.0): Pont du Gard -> Villard -> Batalha -> Praga
         seq = [
-            ("stonehenge.jpg", "natural", 0.0, 4.4, 0.0, "slats"),
-            ("pont_du_gard.jpg", "natural", 4.0, 8.8, 0.0, "curtain_v"),
-            ("villard_perpetuum.jpg", "warm_plate", 8.4, 13.0, 1.0, "iris"),
-            ("batalha_monastery.jpg", "natural", 12.6, 17.2, 0.0, "tilt_rise"),
-            ("prague_clock.jpg", "natural", 16.8, dur, 0.0, "blur_develop"),
+            ("pont_du_gard.jpg", "natural", 14.2, 19.2, 0.0, "curtain_v"),
+            ("villard_perpetuum.jpg", "warm_plate", 18.8, 23.8, 1.0, "iris"),
+            ("batalha_monastery.jpg", "natural", 23.4, 28.4, 0.0, "tilt_rise"),
+            ("prague_clock.jpg", "natural", 28.0, dur, 0.0, "blur_develop"),
         ]
         for fn, md, t0, t1, spin, fx in seq:
             a = seg_alpha(local, t0, t1, dur)
             rot = spin * (local - t0) * 4.5 if spin else 0.0
             draw_hero(canvas, self.assets.get(fn, md), 1240, 535, 920, 640, alpha=a,
-                      progress=(local - t0) / 0.9, fx=fx, circle_mask=(fx == "iris"),
-                      zoom=1.0 + 0.04 * ease((local - t0) / 4.2), rot_deg=rot)
+                      progress=(local - t0) / 0.95, fx=fx, circle_mask=(fx == "iris"),
+                      zoom=1.0 + 0.04 * ease((local - t0) / 4.5), rot_deg=rot)
 
         self.draw_beat(canvas, sc, 0, local, dur, cx=410, cy=480, max_w=540, size=31, mode="phrase_cascade")
         self.draw_beat(canvas, sc, 1, local, dur, cx=410, cy=540, max_w=540, size=30, mode="char_glide")
@@ -937,43 +946,42 @@ class SceneRendererV8:
     # ── SC07: Newton — SEM caixa opaca (scrim=False!), composição separada limpa ──
     def sc_SC07_newton(self, canvas: skia.Canvas, sc: dict, t: float, local: float, dur: float) -> None:
         self.draw_top_title(canvas, 7, sc["title"], local, dur)
-        a_ship = seg_alpha(local, 0.0, 5.2, dur)
-        a_blaeu = seg_alpha(local, 4.8, 10.2, dur)
-        a_sky = seg_alpha(local, 9.8, 15.6, dur)
-        a_princ = seg_alpha(local, 15.0, dur, dur)
+        a_ship = seg_alpha(local, 0.0, 7.8, dur)
+        a_blaeu = seg_alpha(local, 7.2, 15.6, dur)
+        a_sky = seg_alpha(local, 15.0, 23.2, dur)
+        a_princ = seg_alpha(local, 22.6, dur, dur)
 
         draw_hero(canvas, self.assets.get("ship.jpg", "natural"), 1280, 520, 860, 620,
-                  alpha=a_ship, progress=local / 0.9, fx="tilt_rise", zoom=1.04)
+                  alpha=a_ship, progress=local / 1.0, fx="tilt_rise", zoom=1.04)
         draw_hero(canvas, self.assets.get("blaeu_world_1664.jpg", "warm_plate"), 1280, 520, 900, 640,
-                  alpha=a_blaeu, progress=(local - 4.8) / 0.9, fx="curtain_v", zoom=1.06, pan_x=(local - 4.8) * -12.0)
+                  alpha=a_blaeu, progress=(local - 7.2) / 1.0, fx="curtain_v", zoom=1.06, pan_x=(local - 7.2) * -10.0)
         draw_hero(canvas, self.assets.get("cellarius_macrocosmica.jpg", "natural"), 580, 535, 760, 640,
-                  alpha=a_sky, progress=(local - 9.8) / 1.0, fx="iris", circle_mask=True)
+                  alpha=a_sky, progress=(local - 15.0) / 1.1, fx="iris", circle_mask=True)
         if a_sky > 0.05:
-            ang = local * 1.4
+            ang = local * 1.3
             canvas.drawOval(skia.Rect.MakeXYWH(580 - 205, 535 - 120, 410, 240),
                             skia.Paint(Color=skcol(GOLD, 0.45 * a_sky), Style=skia.Paint.kStroke_Style, StrokeWidth=1.8, AntiAlias=True))
             canvas.drawCircle(580 + 205 * math.cos(ang), 535 + 120 * math.sin(ang), 7.0,
                               skia.Paint(Color=skcol(ACCENT, a_sky), AntiAlias=True))
         draw_hero(canvas, self.assets.get("newton_principia.jpg", "etching_dark"), 580, 535, 580, 720,
-                  alpha=a_princ, progress=(local - 15.0) / 0.9, fx="blur_develop", is_etching=True)
+                  alpha=a_princ, progress=(local - 22.6) / 1.0, fx="blur_develop", is_etching=True)
 
-        # Beat 0 à ESQUERDA livre enquanto Navio/Blaeu ocupam o lado direito! Zero texto por cima de imagens!
         self.draw_beat(canvas, sc, 0, local, dur, cx=450, cy=520, max_w=640, size=31, mode="char_glide")
         self.draw_beat(canvas, sc, 1, local, dur, cx=1390, cy=520, max_w=640, size=32, mode="phrase_cascade")
 
     # ── SC08: Instrumentos — Herschel (lente iris) -> Hooke -> Merian ──
     def sc_SC08_instrumentos(self, canvas: skia.Canvas, sc: dict, t: float, local: float, dur: float) -> None:
         self.draw_top_title(canvas, 8, sc["title"], local, dur)
-        a1 = seg_alpha(local, 0.0, 9.0, dur)
-        a2 = seg_alpha(local, 8.6, 14.0, dur)
-        a3 = seg_alpha(local, 13.6, dur, dur)
+        a1 = seg_alpha(local, 0.0, 12.8, dur)
+        a2 = seg_alpha(local, 12.4, 20.6, dur)
+        a3 = seg_alpha(local, 20.0, dur, dur)
 
         draw_hero(canvas, self.assets.get("herschel_telescope_1789.jpg", "natural"),
-                  580, 535, 760, 720, alpha=a1, progress=local / 1.0, fx="iris", circle_mask=True)
+                  580, 535, 760, 720, alpha=a1, progress=local / 1.1, fx="iris", circle_mask=True)
         draw_hero(canvas, self.assets.get("hooke_micrographia.jpg", "warm_plate"),
-                  1320, 530, 820, 640, alpha=a2, progress=(local - 8.6) / 1.0, fx="iris", circle_mask=True)
+                  1320, 530, 820, 640, alpha=a2, progress=(local - 12.4) / 1.0, fx="iris", circle_mask=True)
         draw_hero(canvas, self.assets.get("merian_1705.jpg", "warm_plate"),
-                  1340, 540, 620, 740, alpha=a3, progress=(local - 13.6) / 0.9, fx="slats", zoom=1.04)
+                  1340, 540, 620, 740, alpha=a3, progress=(local - 20.0) / 1.0, fx="slats", zoom=1.04)
 
         self.draw_beat(canvas, sc, 0, local, dur, cx=1390, cy=510, max_w=640, size=32, mode="line_curtain")
         self.draw_beat(canvas, sc, 1, local, dur, cx=460, cy=530, max_w=640, size=32, mode="char_glide")
@@ -981,16 +989,16 @@ class SceneRendererV8:
     # ── SC09: O tempo — Harrison -> Estocolmo -> Rouen + pêndulo 1 Hz livre em cima ──
     def sc_SC09_tempo(self, canvas: skia.Canvas, sc: dict, t: float, local: float, dur: float) -> None:
         self.draw_top_title(canvas, 9, sc["title"], local, dur)
-        a1 = seg_alpha(local, 0.0, 8.8, dur)
-        a2 = seg_alpha(local, 8.4, 13.4, dur)
-        a3 = seg_alpha(local, 13.0, dur, dur)
+        a1 = seg_alpha(local, 0.0, 12.4, dur)
+        a2 = seg_alpha(local, 12.0, 19.2, dur)
+        a3 = seg_alpha(local, 18.8, dur, dur)
 
         draw_hero(canvas, self.assets.get("harrison_chronometer.jpg", "natural"),
-                  580, 535, 620, 720, alpha=a1, progress=local / 0.95, fx="iris", circle_mask=True)
+                  580, 535, 620, 720, alpha=a1, progress=local / 1.0, fx="iris", circle_mask=True)
         draw_hero(canvas, self.assets.get("stockholm_bracket_clock_1760s.jpg", "natural"),
-                  1340, 540, 560, 740, alpha=a2, progress=(local - 8.4) / 0.9, fx="curtain_h")
+                  1340, 540, 560, 740, alpha=a2, progress=(local - 12.0) / 1.0, fx="curtain_h")
         draw_hero(canvas, self.assets.get("gros_horloge_rouen.jpg", "natural"),
-                  1340, 540, 600, 760, alpha=a3, progress=(local - 13.0) / 0.9, fx="tilt_rise")
+                  1340, 540, 600, 760, alpha=a3, progress=(local - 18.8) / 1.0, fx="tilt_rise")
 
         theta = 0.28 * math.sin(local * math.pi * 2.0)
         ox, oy = 960.0, 250.0
@@ -1003,46 +1011,45 @@ class SceneRendererV8:
         self.draw_beat(canvas, sc, 0, local, dur, cx=1390, cy=510, max_w=640, size=33, mode="blur_reveal")
         self.draw_beat(canvas, sc, 1, local, dur, cx=460, cy=520, max_w=640, size=33, mode="char_glide")
 
-    # ── SC10: Trabalho — Spinning Jenny -> Tull -> Diderot -> Soho acima, texto livre em baixo (sem caixa!) ──
+    # ── SC10: Trabalho — Spinning Jenny -> Tull -> Diderot -> Soho acima, texto livre em baixo ──
     def sc_SC10_trabalho(self, canvas: skia.Canvas, sc: dict, t: float, local: float, dur: float) -> None:
         self.draw_top_title(canvas, 10, sc["title"], local, dur)
         seq = [
-            ("spinning_jenny.jpg", "natural", 0.0, 4.9, 580, 535, 800, 600, "tilt_rise"),
-            ("jethro_tull_seed_drill_1762.png", "warm_plate", 4.5, 9.4, 580, 540, 560, 720, "slats"),
-            ("diderot_watermill.jpg", "warm_plate", 9.0, 14.8, 1340, 540, 600, 740, "curtain_v"),
-            ("soho_manufactory.jpg", "natural", 14.4, dur, 960, 420, 1040, 520, "blur_develop"),
+            ("spinning_jenny.jpg", "natural", 0.0, 7.0, 580, 535, 800, 600, "tilt_rise"),
+            ("jethro_tull_seed_drill_1762.png", "warm_plate", 6.6, 13.6, 580, 540, 560, 720, "slats"),
+            ("diderot_watermill.jpg", "warm_plate", 13.2, 22.0, 1340, 540, 600, 740, "curtain_v"),
+            ("soho_manufactory.jpg", "natural", 21.6, dur, 960, 420, 1040, 520, "blur_develop"),
         ]
         for fn, md, t0, t1, cx, cy, mw, mh, fx in seq:
             a = seg_alpha(local, t0, t1, dur)
             draw_hero(canvas, self.assets.get(fn, md), cx, cy, mw, mh, alpha=a,
-                      progress=(local - t0) / 0.9, fx=fx, zoom=1.0 + 0.04 * ease((local - t0) / 4.2))
+                      progress=(local - t0) / 1.0, fx=fx, zoom=1.0 + 0.04 * ease((local - t0) / 5.0))
 
         self.draw_beat(canvas, sc, 0, local, dur, cx=1390, cy=510, max_w=640, size=31, mode="phrase_cascade")
-        if local < 14.4:
+        if local < 21.6:
             self.draw_beat(canvas, sc, 1, local, dur, cx=460, cy=520, max_w=640, size=30, mode="char_glide")
         else:
-            # Texto limpo abaixo do Soho (y=815) sem qualquer caixa semi-opaca
             self.draw_beat(canvas, sc, 1, local, dur, cx=960, cy=820, max_w=1260, size=29, mode="char_glide")
 
     # ── SC11: Autómatos -> Anatomia -> Paley ──
     def sc_SC11_homem_maquina(self, canvas: skia.Canvas, sc: dict, t: float, local: float, dur: float) -> None:
         self.draw_top_title(canvas, 11, sc["title"], local, dur)
-        a1a = seg_alpha(local, 0.0, 4.6, dur)
-        a1b = seg_alpha(local, 4.1, 8.9, dur)
-        a2a = seg_alpha(local, 8.6, 13.6, dur)
-        a2b = seg_alpha(local, 13.1, 18.3, dur)
-        a3 = seg_alpha(local, 18.0, dur, dur)
+        a1a = seg_alpha(local, 0.0, 6.6, dur)
+        a1b = seg_alpha(local, 6.0, 12.5, dur)
+        a2a = seg_alpha(local, 12.2, 20.0, dur)
+        a2b = seg_alpha(local, 19.4, 27.6, dur)
+        a3 = seg_alpha(local, 27.2, dur, dur)
 
         draw_hero(canvas, self.assets.get("jaquetdroz_writer.jpg", "natural"),
-                  1340, 535, 600, 720, alpha=a1a, progress=local / 0.9, fx="curtain_v")
+                  1340, 535, 600, 720, alpha=a1a, progress=local / 1.0, fx="curtain_v")
         draw_hero(canvas, self.assets.get("jaquetdroz_writer_interior.jpg", "natural"),
-                  1340, 535, 580, 740, alpha=a1b, progress=(local - 4.1) / 0.9, fx="tilt_rise", zoom=1.05)
+                  1340, 535, 580, 740, alpha=a1b, progress=(local - 6.0) / 1.0, fx="tilt_rise", zoom=1.05)
         draw_hero(canvas, self.assets.get("albinus_anatomy.jpg", "warm_plate"),
-                  560, 540, 580, 740, alpha=a2a, progress=(local - 8.6) / 0.9, fx="curtain_h")
+                  560, 540, 580, 740, alpha=a2a, progress=(local - 12.2) / 1.0, fx="curtain_h")
         draw_hero(canvas, self.assets.get("lamettrie.jpg", "warm_plate"),
-                  560, 540, 580, 720, alpha=a2b, progress=(local - 13.1) / 0.9, fx="blur_develop")
+                  560, 540, 580, 720, alpha=a2b, progress=(local - 19.4) / 1.0, fx="blur_develop")
         draw_hero(canvas, self.assets.get("paley.jpg", "natural"),
-                  1360, 540, 560, 700, alpha=a3, progress=(local - 18.0) / 0.95, fx="iris", circle_mask=True)
+                  1360, 540, 560, 700, alpha=a3, progress=(local - 27.2) / 1.0, fx="iris", circle_mask=True)
 
         self.draw_beat(canvas, sc, 0, local, dur, cx=450, cy=510, max_w=640, size=31, mode="char_glide")
         self.draw_beat(canvas, sc, 1, local, dur, cx=1390, cy=515, max_w=660, size=30, mode="phrase_cascade")
@@ -1051,19 +1058,19 @@ class SceneRendererV8:
     # ── SC12: O Vapor — Papin -> Newcomen -> Watt ──
     def sc_SC12_vapor(self, canvas: skia.Canvas, sc: dict, t: float, local: float, dur: float) -> None:
         self.draw_top_title(canvas, 12, sc["title"], local, dur)
-        a1 = seg_alpha(local, 0.0, 4.6, dur)
-        a2 = seg_alpha(local, 4.2, 9.0, dur)
-        a3 = seg_alpha(local, 8.6, dur, dur)
+        a1 = seg_alpha(local, 0.0, 7.2, dur)
+        a2 = seg_alpha(local, 6.8, 13.2, dur)
+        a3 = seg_alpha(local, 12.6, dur, dur)
 
         draw_hero(canvas, self.assets.get("denis_papin_1689.jpg", "natural"),
-                  580, 540, 560, 720, alpha=a1, progress=local / 0.9, fx="curtain_h")
+                  580, 540, 560, 720, alpha=a1, progress=local / 1.0, fx="curtain_h")
         draw_hero(canvas, self.assets.get("newcomen_beighton_1717.jpg", "warm_plate"),
-                  580, 540, 580, 740, alpha=a2, progress=(local - 4.2) / 0.9, fx="slats")
+                  580, 540, 580, 740, alpha=a2, progress=(local - 6.8) / 1.0, fx="slats")
         draw_hero(canvas, self.assets.get("watt_painting.jpg", "natural"),
-                  1310, 530, 920, 660, alpha=a3, progress=(local - 8.6) / 1.0, fx="tilt_rise",
-                  zoom=1.0 + 0.04 * ease((local - 8.6) / 9.0))
+                  1310, 530, 920, 660, alpha=a3, progress=(local - 12.6) / 1.0, fx="tilt_rise",
+                  zoom=1.0 + 0.04 * ease((local - 12.6) / 12.0))
         draw_sig(canvas, self.assets.get("sig_watt.png", "sig_light"), 310, 760, 260, 88,
-                 progress=(local - 9.4) / 2.2, alpha=a3)
+                 progress=(local - 13.6) / 2.6, alpha=a3)
 
         self.draw_beat(canvas, sc, 0, local, dur, cx=1390, cy=515, max_w=640, size=33, mode="blur_reveal")
         self.draw_beat(canvas, sc, 1, local, dur, cx=440, cy=480, max_w=640, size=31, mode="char_glide")
@@ -1071,62 +1078,54 @@ class SceneRendererV8:
     # ── SC13: Lazare Carnot — Atrito/Desgaste claro -> 3 Engrenagens que ABRANDAM e PARAM em "e todas param." ──
     def sc_SC13_lazare(self, canvas: skia.Canvas, sc: dict, t: float, local: float, dur: float) -> None:
         self.draw_top_title(canvas, 13, sc["title"], local, dur)
-        a1a = seg_alpha(local, 0.0, 4.2, dur)
-        a1b = seg_alpha(local, 3.8, 8.5, dur)
-        a_mech = seg_alpha(local, 8.4, 16.5, dur)
-        a_gears = seg_alpha(local, 16.2, dur, dur)
+        a1a = seg_alpha(local, 0.0, 7.4, dur)
+        a1b = seg_alpha(local, 7.0, 14.6, dur)
+        a_mech = seg_alpha(local, 14.4, 27.0, dur)
+        a_gears = seg_alpha(local, 26.8, dur, dur)
 
         draw_hero(canvas, self.assets.get("lazare_carnot.jpg", "natural"),
-                  1340, 535, 560, 720, alpha=a1a, progress=local / 0.9, fx="tilt_rise")
+                  1340, 535, 560, 720, alpha=a1a, progress=local / 1.0, fx="tilt_rise")
         draw_hero(canvas, self.assets.get("lcarnot_1803_title.png", "etching_dark"),
-                  1340, 535, 560, 740, alpha=a1b, progress=(local - 3.8) / 0.9, fx="curtain_v", is_etching=True)
+                  1340, 535, 560, 740, alpha=a1b, progress=(local - 7.0) / 1.0, fx="curtain_v", is_etching=True)
         draw_sig(canvas, self.assets.get("sig_lazare.png", "sig_light"), 310, 760, 260, 88,
-                 progress=local / 2.4, alpha=min(a1a + a1b, 1.0))
+                 progress=local / 2.8, alpha=min(a1a + a1b, 1.0))
 
-        # Fase 2 (8.4..16.5s): Representação clara e limpa de ATRITO + DESGASTE DE PEÇAS numa guia deslizante + citação breve
+        # Fase 2 (14.4..27.0s): ATRITO + DESGASTE DE PEÇAS + citação breve
         if a_mech > 0.01:
-            if local < 12.2:
-                ap = seg_alpha(local, 8.5, 12.2, dur, fi=0.5, fo=0.55)
+            if local < 20.6:
+                ap = seg_alpha(local, 14.6, 20.6, dur, fi=0.6, fo=0.6)
                 draw_hero(canvas, self.assets.get("lcarnot_1803_p255_choc.png", "etching_dark"),
                           580, 400, 760, 280, alpha=ap, highlight=(0.04, 0.32, 0.96, 0.68), hi_alpha=ap, is_etching=True)
 
-            # Mecanismo de atrito e desgaste: corrediça sobre trilho com desgaste visível e faúlhas que perdem força
-            u_m = clamp01((local - 8.4) / 7.8)
+            u_m = clamp01((local - 14.4) / 12.2)
             damp = math.exp(-u_m * 1.8)
             rail_y = 690.0
             sx_mid = 580.0
-            stroke_x = sx_mid + math.sin(u_m * math.pi * 6.0) * 195.0 * damp
-            # Trilho base + ranhura de desgaste crescente
+            stroke_x = sx_mid + math.sin(u_m * math.pi * 7.0) * 195.0 * damp
             draw_rule(canvas, 310, rail_y, 850, rail_y, MUTED, 3.0, 0.65 * a_mech)
             wear_len = 200.0 * ease(u_m * 1.1)
             draw_rule(canvas, sx_mid - wear_len, rail_y, sx_mid + wear_len, rail_y, ACCENT, 4.5, (0.35 + 0.50 * u_m) * a_mech)
-            # Peça móvel metálica
             canvas.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(stroke_x - 42, rail_y - 46, 84, 44), 6, 6),
                              skia.Paint(Color=skcol(GOLD, 0.85 * a_mech), AntiAlias=True))
-            # Faúlhas subtis na interface de atrito
-            vel_m = abs(math.cos(u_m * math.pi * 6.0)) * damp
+            vel_m = abs(math.cos(u_m * math.pi * 7.0)) * damp
             if vel_m > 0.15:
                 for si in range(5):
                     sa = (si * 1.7 + local * 9.0) % 1.0
-                    spx = stroke_x - math.copysign(1.0, math.cos(u_m * math.pi * 6.0)) * (25 + sa * 55)
+                    spx = stroke_x - math.copysign(1.0, math.cos(u_m * math.pi * 7.0)) * (25 + sa * 55)
                     spy = rail_y - 4 - sa * 36 * (1.0 - sa * 0.4)
                     canvas.drawCircle(spx, spy, 2.8 * (1.0 - sa),
                                       skia.Paint(Color=skcol(ACCENT, vel_m * (1.0 - sa) * a_mech), AntiAlias=True))
             self.tb.draw_line(canvas, f"ATRITO E DESGASTE · RENDIMENTO {int(round(100 * damp))}%",
                               sx_mid, rail_y + 44, "body", 15, GOLD, alpha=a_mech, align="center", tracking=1.6)
 
-        # Fase 3 (16.2..26.0s): 3 ENGRENAGENS ACOPLADAS que abrandam até parar a 21.2s ("e todas param.")!
+        # Fase 3 (26.8..41.0s): 3 ENGRENAGENS ACOPLADAS que abrandam até parar às 33.2s!
         if a_gears > 0.01:
-            t_g0 = 16.5
-            stop_dur = 4.7  # param completamente às 21.2s!
+            t_g0 = 27.0
+            stop_dur = 6.2  # param em seco às 33.2s ("e todas param.")
             u_g = clamp01((local - t_g0) / stop_dur)
-            # Integral exacta de omega(u) = (1 - u)^2.4 => ângulo monotónico decrescente até parar às 21.2s
-            # \int_0^u (1-s)^p ds = [1 - (1-u)^(p+1)] / (p+1)
             p_exp = 2.4
-            ang1 = 11.5 * (1.0 - (1.0 - u_g) ** (p_exp + 1.0)) / (p_exp + 1.0)
+            ang1 = 14.5 * (1.0 - (1.0 - u_g) ** (p_exp + 1.0)) / (p_exp + 1.0)
             vel_ratio = (1.0 - u_g) ** p_exp
-            # Ao atingir 21.2s, desaparecem suavemente ou ficam imóveis em repouso contemplativo?
-            # Ficam imóveis e escurecem ligeiramente do âmbar ao ferro frio em silêncio absoluto!
             g_col = (
                 int(GOLD[0] * vel_ratio + MUTED[0] * (1.0 - vel_ratio)),
                 int(GOLD[1] * vel_ratio + MUTED[1] * (1.0 - vel_ratio)),
@@ -1146,31 +1145,30 @@ class SceneRendererV8:
 
         self.draw_beat(canvas, sc, 0, local, dur, cx=450, cy=510, max_w=680, size=30, mode="char_glide")
         self.draw_beat(canvas, sc, 1, local, dur, cx=1390, cy=515, max_w=640, size=31, mode="phrase_cascade")
-        # Beat 2 centrado por cima das engrenagens que param
         self.draw_beat(canvas, sc, 2, local, dur, cx=960, cy=370, max_w=1120, size=34, mode="char_glide", color=IVORY)
 
     # ── SC14: Sadi Carnot — 3 compassos com fluxo Quente -> Trabalho -> Frio ──
     def sc_SC14_sadi(self, canvas: skia.Canvas, sc: dict, t: float, local: float, dur: float) -> None:
         self.draw_top_title(canvas, 14, sc["title"], local, dur)
-        a1a = seg_alpha(local, 0.0, 5.4, dur)
-        a1b = seg_alpha(local, 4.9, 10.6, dur)
-        a2 = seg_alpha(local, 10.4, 19.4, dur)
-        a3 = seg_alpha(local, 19.1, dur, dur)
+        a1a = seg_alpha(local, 0.0, 10.2, dur)
+        a1b = seg_alpha(local, 9.6, 20.2, dur)
+        a2 = seg_alpha(local, 20.0, 33.8, dur)
+        a3 = seg_alpha(local, 33.4, dur, dur)
 
         draw_hero(canvas, self.assets.get("sadi_carnot.jpg", "natural"),
-                  560, 535, 560, 700, alpha=a1a, progress=local / 0.9, fx="tilt_rise")
+                  560, 535, 560, 700, alpha=a1a, progress=local / 1.0, fx="tilt_rise")
         draw_hero(canvas, self.assets.get("carnot_1824_title.png", "etching_dark"),
-                  560, 535, 560, 720, alpha=a1b, progress=(local - 4.9) / 0.9, fx="blur_develop", is_etching=True)
+                  560, 535, 560, 720, alpha=a1b, progress=(local - 9.6) / 1.0, fx="blur_develop", is_etching=True)
         draw_sig(canvas, self.assets.get("sig_sadi.png", "sig_light"), 1260, 760, 260, 85,
-                 progress=local / 2.6, alpha=min(a1a + a1b, 1.0))
+                 progress=local / 3.0, alpha=min(a1a + a1b, 1.0))
 
         draw_hero(canvas, self.assets.get("carnot_1824_p38_quote.png", "etching_dark"),
-                  1340, 540, 840, 480, alpha=a2, progress=(local - 10.4) / 0.9, fx="slats",
+                  1340, 540, 840, 480, alpha=a2, progress=(local - 20.0) / 1.0, fx="slats",
                   highlight=(0.04, 0.25, 0.96, 0.78), hi_alpha=a2, is_etching=True)
 
         if a3 > 0.01:
             draw_hero(canvas, self.assets.get("clapeyron_1837_fig1.png", "warm_plate"),
-                      1210, 535, 520, 540, alpha=a3, progress=(local - 19.1) / 0.9, fx="curtain_h")
+                      1210, 535, 520, 540, alpha=a3, progress=(local - 33.4) / 1.0, fx="curtain_h")
             bx, by = 1650.0, 535.0
             canvas.drawRRect(skia.RRect.MakeRectXY(skia.Rect.MakeXYWH(bx - 122, by - 215, 244, 70), 8, 8),
                              skia.Paint(Color=skcol(ACCENT, 0.85 * a3), AntiAlias=True))
@@ -1186,28 +1184,26 @@ class SceneRendererV8:
         self.draw_beat(canvas, sc, 1, local, dur, cx=450, cy=520, max_w=640, size=32, mode="phrase_cascade")
         self.draw_beat(canvas, sc, 2, local, dur, cx=450, cy=510, max_w=640, size=30, mode="line_curtain")
 
-    # ── SC15: Leis — Joule -> Clausius -> Thomson + Kelvin BEM ENQUADRADO (cabeça toda visível!) ──
+    # ── SC15: Leis — Joule -> Clausius -> Thomson + Kelvin ──
     def sc_SC15_leis(self, canvas: skia.Canvas, sc: dict, t: float, local: float, dur: float) -> None:
         self.draw_top_title(canvas, 15, sc["title"], local, dur)
-        a1 = seg_alpha(local, 0.0, 8.8, dur)
-        a2 = seg_alpha(local, 8.8, 18.8, dur)
-        a3a = seg_alpha(local, 18.8, 24.5, dur)
-        a3b = seg_alpha(local, 24.0, dur, dur)
+        a1 = seg_alpha(local, 0.0, 14.2, dur)
+        a2 = seg_alpha(local, 14.0, 31.2, dur)
+        a3a = seg_alpha(local, 31.0, 42.0, dur)
+        a3b = seg_alpha(local, 41.4, dur, dur)
 
         draw_hero(canvas, self.assets.get("joule_apparatus.png", "warm_plate"),
-                  560, 535, 660, 660, alpha=a1, progress=local / 0.9, fx="curtain_v")
+                  560, 535, 660, 660, alpha=a1, progress=local / 1.0, fx="curtain_v")
         draw_hero(canvas, self.assets.get("clausius_quote.png", "etching_dark"),
-                  1320, 500, 820, 560, alpha=a2, progress=(local - 8.8) / 0.9, fx="blur_develop", is_etching=True)
+                  1320, 500, 820, 560, alpha=a2, progress=(local - 14.0) / 1.0, fx="blur_develop", is_etching=True)
         if a2 > 0.05:
-            ar_x = 940.0 + 700.0 * ease((local - 9.2) / 3.2)
+            ar_x = 940.0 + 700.0 * ease((local - 14.6) / 4.0)
             draw_rule(canvas, 940, 835, ar_x, 835, ACCENT, width=3.2, alpha=a2)
 
-        # Thomson + Kelvin no topo-centro / direita superior enquanto Beat 2 fica limpo por baixo (sem scrim!)
         draw_hero(canvas, self.assets.get("thomson_1852_p304.png", "warm_plate"),
-                  960, 385, 840, 420, alpha=a3a, progress=(local - 18.8) / 0.9, fx="curtain_h")
-        # Crop explícito para preservar a cabeça inteira e testa de Lord Kelvin (0.12, 0.01, 0.90, 0.56)
+                  960, 385, 840, 420, alpha=a3a, progress=(local - 31.0) / 1.0, fx="curtain_h")
         draw_hero(canvas, self.assets.get("kelvin2.jpg", "natural"),
-                  960, 385, 450, 450, alpha=a3b, progress=(local - 24.0) / 0.9, fx="iris",
+                  960, 385, 450, 450, alpha=a3b, progress=(local - 41.4) / 1.0, fx="iris",
                   crop=(0.12, 0.01, 0.90, 0.56), circle_mask=True)
 
         self.draw_beat(canvas, sc, 0, local, dur, cx=1390, cy=515, max_w=640, size=31, mode="char_glide")
@@ -1217,8 +1213,8 @@ class SceneRendererV8:
     # ── SC16: Boltzmann — Simulação Maxwell-Boltzmann -> Portrait + Gastheorie + S = k log W ──
     def sc_SC16_boltzmann(self, canvas: skia.Canvas, sc: dict, t: float, local: float, dur: float) -> None:
         self.draw_top_title(canvas, 16, sc["title"], local, dur)
-        a_sim = seg_alpha(local, 0.0, 12.2, dur)
-        a_doc = seg_alpha(local, 11.8, dur, dur)
+        a_sim = seg_alpha(local, 0.0, 16.5, dur)
+        a_doc = seg_alpha(local, 16.2, dur, dur)
 
         if a_sim > 0.01:
             fps = self.gas["fps"]
@@ -1258,9 +1254,9 @@ class SceneRendererV8:
 
         if a_doc > 0.01:
             draw_hero(canvas, self.assets.get("boltzmann4.jpg", "natural"),
-                      420, 540, 520, 680, alpha=a_doc, progress=(local - 11.8) / 0.9, fx="tilt_rise")
+                      420, 540, 520, 680, alpha=a_doc, progress=(local - 16.2) / 1.0, fx="tilt_rise")
             draw_hero(canvas, self.assets.get("boltzmann_1896_p115_wahrscheinlichkeit.png", "etching_dark"),
-                      1310, 770, 840, 240, alpha=a_doc, progress=(local - 12.4) / 0.9, fx="curtain_v",
+                      1310, 770, 840, 240, alpha=a_doc, progress=(local - 16.8) / 1.0, fx="curtain_v",
                       highlight=(0.0, 0.44, 1.0, 0.92), hi_alpha=a_doc, is_etching=True)
             self.tb.draw_line(canvas, "S = k log W", 1310, 525, "display", 70, IVORY, alpha=a_doc, align="center")
             self.tb.draw_line(canvas, "NOTAÇÃO CONSAGRADA POR PLANCK", 1310, 570, "body", 15, GOLD, alpha=a_doc, align="center", tracking=2.0)
@@ -1271,16 +1267,16 @@ class SceneRendererV8:
     # ── SC17: Séc XX — Solvay -> ENIAC -> Transístor ──
     def sc_SC17_sec20(self, canvas: skia.Canvas, sc: dict, t: float, local: float, dur: float) -> None:
         self.draw_top_title(canvas, 17, sc["title"], local, dur)
-        a1 = seg_alpha(local, 0.0, 6.8, dur)
-        a2 = seg_alpha(local, 6.4, 13.4, dur)
-        a3 = seg_alpha(local, 13.0, dur, dur)
+        a1 = seg_alpha(local, 0.0, 10.4, dur)
+        a2 = seg_alpha(local, 10.0, 20.6, dur)
+        a3 = seg_alpha(local, 20.2, dur, dur)
 
         draw_hero(canvas, self.assets.get("solvay_1927.jpg", "natural"),
-                  580, 535, 820, 620, alpha=a1, progress=local / 0.9, fx="slats")
+                  580, 535, 820, 620, alpha=a1, progress=local / 1.0, fx="slats")
         draw_hero(canvas, self.assets.get("eniac.jpg", "natural"),
-                  580, 535, 840, 620, alpha=a2, progress=(local - 6.4) / 0.9, fx="curtain_v")
+                  580, 535, 840, 620, alpha=a2, progress=(local - 10.0) / 1.0, fx="curtain_v")
         draw_hero(canvas, self.assets.get("transistor_1947.jpg", "natural"),
-                  580, 540, 720, 700, alpha=a3, progress=(local - 13.0) / 0.95, fx="iris", circle_mask=True, zoom=1.05)
+                  580, 540, 720, 700, alpha=a3, progress=(local - 20.2) / 1.0, fx="iris", circle_mask=True, zoom=1.05)
 
         self.draw_beat(canvas, sc, 0, local, dur, cx=1410, cy=515, max_w=640, size=30, mode="line_curtain")
         self.draw_beat(canvas, sc, 1, local, dur, cx=1410, cy=515, max_w=660, size=30, mode="char_glide")
@@ -1288,21 +1284,21 @@ class SceneRendererV8:
     # ── SC18: Informação — Shannon/Turing -> Telstar/ARPANET -> Landauer ──
     def sc_SC18_informacao(self, canvas: skia.Canvas, sc: dict, t: float, local: float, dur: float) -> None:
         self.draw_top_title(canvas, 18, sc["title"], local, dur)
-        a1 = seg_alpha(local, 0.0, 11.2, dur)
-        a2a = seg_alpha(local, 11.0, 15.2, dur)
-        a2b = seg_alpha(local, 14.8, 19.4, dur)
-        a3 = seg_alpha(local, 19.2, dur, dur)
+        a1 = seg_alpha(local, 0.0, 21.4, dur)
+        a2a = seg_alpha(local, 21.2, 28.2, dur)
+        a2b = seg_alpha(local, 27.8, 35.0, dur)
+        a3 = seg_alpha(local, 34.6, dur, dur)
 
         draw_hero(canvas, self.assets.get("shannon_portrait.jpg", "natural"),
-                  1180, 535, 340, 500, alpha=a1, progress=local / 0.8, fx="tilt_rise")
+                  1180, 535, 340, 500, alpha=a1, progress=local / 0.9, fx="tilt_rise")
         draw_hero(canvas, self.assets.get("turing_1928.jpg", "natural"),
-                  1560, 535, 340, 500, alpha=a1, progress=(local - 0.5) / 0.8, fx="tilt_rise")
+                  1560, 535, 340, 500, alpha=a1, progress=(local - 0.6) / 0.9, fx="tilt_rise")
         draw_hero(canvas, self.assets.get("telstar_1.jpg", "natural"),
-                  580, 535, 640, 640, alpha=a2a, progress=(local - 11.0) / 0.9, fx="iris", circle_mask=True)
+                  580, 535, 640, 640, alpha=a2a, progress=(local - 21.2) / 1.0, fx="iris", circle_mask=True)
         draw_hero(canvas, self.assets.get("arpanet_1977.png", "warm_plate"),
-                  580, 535, 840, 600, alpha=a2b, progress=(local - 14.8) / 0.9, fx="curtain_h")
+                  580, 535, 840, 600, alpha=a2b, progress=(local - 27.8) / 1.0, fx="curtain_h")
         draw_hero(canvas, self.assets.get("skia_v8_landauer.png", "natural"),
-                  1320, 535, 880, 620, alpha=a3, progress=(local - 19.2) / 0.9, fx="slats", zoom=1.03)
+                  1320, 535, 880, 620, alpha=a3, progress=(local - 34.6) / 1.0, fx="slats", zoom=1.03)
 
         self.draw_beat(canvas, sc, 0, local, dur, cx=480, cy=515, max_w=680, size=29, mode="char_glide")
         self.draw_beat(canvas, sc, 1, local, dur, cx=1410, cy=520, max_w=640, size=33, mode="blur_reveal")
@@ -1311,7 +1307,7 @@ class SceneRendererV8:
     # ── SC19: Inteligência — Rede de atenção -> Escritor de Jaquet-Droz ──
     def sc_SC19_inteligencia(self, canvas: skia.Canvas, sc: dict, t: float, local: float, dur: float) -> None:
         self.draw_top_title(canvas, 19, sc["title"], local, dur)
-        a_lat = seg_alpha(local, 0.0, 9.8, dur)
+        a_lat = seg_alpha(local, 0.0, 13.8, dur)
         if a_lat > 0.01:
             cols_x = [1020.0, 1210.0, 1400.0, 1590.0]
             rows_y = [300.0, 440.0, 580.0, 720.0]
@@ -1326,9 +1322,9 @@ class SceneRendererV8:
                     col = ACCENT if (ci == 3 and y == rows_y[1]) else (GOLD if ci == 0 else IVORY)
                     canvas.drawCircle(x, y, 7.0, skia.Paint(Color=skcol(col, 0.92 * a_lat), AntiAlias=True))
 
-        a_jq = seg_alpha(local, 9.6, dur, dur)
+        a_jq = seg_alpha(local, 13.5, dur, dur)
         draw_hero(canvas, self.assets.get("jaquetdroz_writer.jpg", "natural"),
-                  1360, 535, 620, 720, alpha=a_jq, progress=(local - 9.6) / 0.95, fx="blur_develop",
+                  1360, 535, 620, 720, alpha=a_jq, progress=(local - 13.5) / 1.0, fx="blur_develop",
                   zoom=1.04, crop=(0.28, 0.0, 0.83, 0.68))
 
         self.draw_beat(canvas, sc, 0, local, dur, cx=460, cy=520, max_w=640, size=33, mode="char_glide")
@@ -1337,9 +1333,9 @@ class SceneRendererV8:
     # ── SC20: Fecho em aberto — Horizonte silencioso + 3 perguntas centradas espaçadas ──
     def sc_SC20_fecho(self, canvas: skia.Canvas, sc: dict, t: float, local: float, dur: float) -> None:
         self.draw_top_title(canvas, 20, sc["title"], local, dur)
-        a_im = seg_alpha(local, 0.0, 11.2, dur)
+        a_im = seg_alpha(local, 0.0, 20.2, dur)
         draw_hero(canvas, self.assets.get("skia_v8_horizon.png", "natural"),
-                  1340, 535, 780, 540, alpha=a_im, progress=local / 1.1, fx="curtain_h")
+                  1340, 535, 780, 540, alpha=a_im, progress=local / 1.2, fx="curtain_h")
 
         self.draw_beat(canvas, sc, 0, local, dur, cx=460, cy=510, max_w=660, size=29, mode="char_glide")
         for bi, md in ((1, "blur_reveal"), (2, "char_glide"), (3, "phrase_cascade")):
