@@ -46,15 +46,15 @@ QA.md                      # Verificação factual de datas, citações e leis f
    ```
    *(Para reconstruir `audio/final.wav` caso pretenda voltar a usar narração: requer `edge-tts>=7.3.1` ou `espeak-ng` e `build/v7/audio_v7.py`.)*
 
-## Demo v8 (*Conquistar o tempo*) — Execução em tempo real (Skia GPU + áudio)
+## Demo v8 (*Conquistar o tempo*) — Submissão Inércia 2026 (`GenAI`) & Tempo Real (Skia GPU + áudio)
 
-Em vez de esperar pelo *render* completo de vídeo, a v8 inclui um motor interativo **Skia + OpenGL/EGL (60 fps)** em [`build/v8/demo_v8.py`](build/v8/demo_v8.py) com banda sonora eletrónica procedimental sincronizada (`sounddevice`) em [`build/v8/audio_v8.py`](build/v8/audio_v8.py):
+Versão principal em tempo real (**Skia + OpenGL/EGL 60 fps**, `484,0 s` = `8m 04s`) em [`build/v8/demo_v8.py`](build/v8/demo_v8.py) com banda sonora eletrónica procedimental estilo *demoscene* (`sounddevice`) em [`build/v8/audio_v8.py`](build/v8/audio_v8.py) e ficha descritiva de submissão em [`deliver/inercia/info.txt`](deliver/inercia/info.txt):
 
 ```bash
 build/perf/.venv/bin/python build/v8/demo_v8.py            # janela 1600x900 em tempo real
 build/perf/.venv/bin/python build/v8/demo_v8.py --fullscreen
 build/perf/.venv/bin/python build/v8/demo_v8.py --no-audio # sem som
-build/perf/.venv/bin/python build/v8/demo_v8.py --render --hw  # exportação MP4 opcional
+build/perf/.venv/bin/python build/v8/demo_v8.py --render --hw  # exporta MP4 1080p25 para deliver/inercia/
 ```
 
 **Atalhos na janela:** `Espaço` (pausa/play), `M` (silenciar/ativar áudio), `←/→` (±5 s), `↑/↓` ou `P/N` (mudar de cena 1–21), `[/]` (velocidade `0.5x–4x`), `H` (ocultar/mostrar HUD), `F` (ecrã inteiro), `R` (reiniciar), `Esc/Q` (sair).

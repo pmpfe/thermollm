@@ -1422,7 +1422,6 @@ class SceneRendererV8:
         a_clk = seg_alpha(local, 8.4, 14.0, dur)
         if a_clk > 0.01:
             _draw_cpu_wave(canvas, 190.0, 620.0, 540.0, 26.0, local, 0.45, COLD, a_clk)
-            self.tb.draw_line(canvas, "CLOCK CPU · FRACÇÕES DE INSTANTE", 460.0, 682.0, "body", 14, GOLD, alpha=0.85 * a_clk, align="center", tracking=2.0)
 
         a_jq = seg_alpha(local, 13.6, dur, dur)
         draw_hero(canvas, self.assets.get("jaquetdroz_writer.jpg", "natural"),
@@ -1464,7 +1463,6 @@ class SceneRendererV8:
         canvas.drawPath(hp, skia.Paint(Color=skcol(ACCENT, (0.20 + 0.25 * beat_env) * a_all), AntiAlias=True))
         canvas.drawPath(hp, skia.Paint(Color=skcol(ACCENT, (0.80 + 0.20 * beat_env) * a_all),
                                        Style=skia.Paint.kStroke_Style, StrokeWidth=2.6, AntiAlias=True))
-        self.tb.draw_line(canvas, "PULSO HUMANO", hx, hy + 108, "body", 14, MUTED, alpha=0.80 * a_all, align="center", tracking=2.0)
 
         # DIREITA: Onda quadrangular de CPU + nó neuronal sincronizado no mesmo batimento
         rx, ry = 1650.0, 415.0
@@ -1473,7 +1471,6 @@ class SceneRendererV8:
         canvas.drawCircle(rx, ry - 66, 9.0 + 6.0 * beat_env, skia.Paint(Color=skcol(GOLD, (0.35 + 0.65 * beat_env) * a_all), AntiAlias=True))
         canvas.drawCircle(rx, ry - 66, 22.0 * (1.0 + 0.3 * beat_env),
                         skia.Paint(Color=skcol(COLD, 0.35 * beat_env * a_all), Style=skia.Paint.kStroke_Style, StrokeWidth=1.8, AntiAlias=True))
-        self.tb.draw_line(canvas, "CLOCK & SINAPSE", rx, ry + 108, "body", 14, MUTED, alpha=0.80 * a_all, align="center", tracking=2.0)
 
         # CENTRO: Autor na 1.ª linha + Tecnologias na 2.ª + Inércia + Greetz
         a1 = min(ease((local - 0.25) / 0.75), ease((dur - local - 0.8) / 1.0))

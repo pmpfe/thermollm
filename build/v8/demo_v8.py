@@ -403,7 +403,8 @@ def main() -> None:
     ap.add_argument("--scene", type=int, default=0, help="Começar na cena N (1..21)")
     ap.add_argument("--stills", type=str, default="", help="Lista de segundos separada por vírgula")
     ap.add_argument("--all-stills", action="store_true", help="Gera frames de revisão em build/v8/review/")
-    ap.add_argument("--render", action="store_true", help="Renderiza MP4 1080p25 com som em deliver/v8/")
+    ap.add_argument("--render", action="store_true", help="Renderiza MP4 1080p25 com som em deliver/inercia/")
+    ap.add_argument("--out", type=str, default="", help="Caminho opcional de saída para --render")
     ap.add_argument("--hw", action="store_true", help="Usa VAAPI HW encode em --render")
     args = ap.parse_args()
 
@@ -440,7 +441,7 @@ def main() -> None:
         bg_loader.join()
         if wav_path is None:
             _, wav_path = get_or_build_soundtrack(timeline, total_dur, ROOT / "build/v8/audio")
-        out_mp4 = ROOT / "deliver/v8/conquistar_o_tempo_v8_1080p25.mp4"
+        out_mp4 = Path(args.out) if args.out else (ROOT / "deliver/inercia/conquistar_o_tempo_v8_1080p25.mp4")
         out_mp4.parent.mkdir(parents=True, exist_ok=True)
         fps = 25
         total_frames = int(round(total_dur * fps))
@@ -453,13 +454,18 @@ def main() -> None:
             "-i", str(wav_path), *v_enc, "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out_mp4),
         ]
         with SkiaTarget(W, H, prefer_gpu=True) as target:
+            bg_surf = (
+                skia.Surface.MakeRenderTarget(target.context.direct, skia.Budgeted.kNo,
+                                              skia.ImageInfo.MakeN32Premul(960, 540))
+                if target.context is not None else None
+            )
             proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
             try:
                 for f in range(total_frames):
                     t = f / fps
                     idx, sc = find_scene(timeline, t)
                     target.canvas.clear(skcol((16, 20, 28)))
-                    renderer.render_scene(target.canvas, timeline, idx, t)
+                    renderer.render_scene(target.canvas, timeline, idx, t, bg_surf=bg_surf)
                     proc.stdin.write(target.snapshot().tobytes())
                     if (f + 1) % 250 == 0 or f + 1 == total_frames:
                         print(f"  frame {f + 1}/{total_frames}", flush=True)

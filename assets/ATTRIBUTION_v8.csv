@@ -43,3 +43,5 @@ derived/v8/skia_v8_boltzmann.png,Skia GPU Maxwell-Boltzmann 2D simulation (iter 
 derived/v8/skia_v8_landauer.png,Skia GPU Landauer limit plate (iter 2),MIT / repo original,thermollm Skia GPU,local,960x640
 derived/v8/skia_v8_horizon.png,Skia GPU open horizon plate (iter 2),MIT / repo original,thermollm Skia GPU,local,960x640
 raw/v8/jaquetdroz_writer_interior.jpg,Jaquet-Droz Writer interior mechanism (from user deck),CC BY-SA 4.0,Musée d'Art et d'Histoire Neuchâtel / Wikimedia Commons,local (from presentation),800x1262
+raw/v8/vitruvian_man.jpg,File:Da Vinci Vitruve Luc Viatour.jpg,Public domain,Leonardo da Vinci (~1490) · foto Luc Viatour,https://commons.wikimedia.org/wiki/File:Da_Vinci_Vitruve_Luc_Viatour.jpg,1280x1758
+raw/v8/arpanet_geo_1977.png,File:Arpanet-geographic-map-may-1977-diagram.png,Public domain,BBN / DARPA (May 1977),https://commons.wikimedia.org/wiki/File:Arpanet-geographic-map-may-1977-diagram.png,1400x1005

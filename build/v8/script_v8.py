@@ -348,7 +348,7 @@ SCENES = [
 OUTRO_REFS = [
     "— TEXTOS CONSULTADOS E REFERÊNCIAS PRINCIPAIS —",
     "Stephen Wolfram · «How Did We Get Here? The Tangled History of the Second Law of Thermodynamics» (2023)",
-    "Patrícia F. N. Faísca, Ana Nunes & Margarida Cruz · «A Concise Introduction to Thermodynamics for Physicists» (CRC Press, 2022)",
+    "Patrícia F. N. Faísca · «A Concise Introduction to Thermodynamics for Physicists» (CRC Press, 2022)",
     "Peter Atkins · «The Laws of Thermodynamics: A Very Short Introduction» / «Four Laws That Drive the Universe» (Oxford Univ. Press)",
     "Jim Al-Khalili · «Order and Disorder — Ep. 1: Energy» (Documentário BBC, 2012)",
     "",
