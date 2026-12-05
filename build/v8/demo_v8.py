@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""TermoLLM v8 — «Conquistar o tempo» (Runtime Skia GPU + Áudio Electrónico em Tempo Real)."""
+"""TermoLLM v8.2 — «Conquistar o tempo» (Runtime Skia GPU + Áudio Electrónico em Tempo Real)."""
 
 from __future__ import annotations
 
 import argparse
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -13,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+Image.MAX_IMAGE_PIXELS = None
 import skia
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,7 +23,7 @@ sys.path.insert(0, str(ROOT / "build/perf"))
 
 from script_v8 import build_timeline
 from shaders_v8 import compile_shaders, simulate_boltzmann_2d
-from scenes_v8 import AssetBank, SceneRendererV8, TypeBank, W, H, clamp01, skcol, GOLD
+from scenes_v8 import AssetBank, SceneRendererV8, TypeBank, W, H, skcol, GOLD, ACCENT
 from audio_v8 import SR, get_or_build_soundtrack
 from skia_gpu import SkiaTarget
 
@@ -36,7 +38,6 @@ def find_scene(timeline: list[dict], t: float) -> tuple[int, dict]:
 def start_asset_preloader(assets: AssetBank) -> threading.Thread:
     initial = [
         ("cmb.jpg", "natural"), ("carina_nebula.jpg", "natural"), ("earth.jpg", "natural"),
-        ("haeckel_stephoidea.jpg", "natural"), ("haeckel_tree_1874.jpg", "warm_plate"),
     ]
     rest = [
         ("figuier_1870.png", "warm_plate"), ("biface_acheulean.jpg", "natural"),
@@ -45,26 +46,25 @@ def start_asset_preloader(assets: AssetBank) -> threading.Thread:
         ("stonehenge.jpg", "natural"), ("pont_du_gard.jpg", "natural"),
         ("villard_perpetuum.jpg", "warm_plate"), ("batalha_monastery.jpg", "natural"),
         ("prague_clock.jpg", "natural"), ("ship.jpg", "natural"),
-        ("blaeu_world_1664.jpg", "natural"), ("cellarius_macrocosmica.jpg", "natural"),
-        ("newton_principia.jpg", "warm_plate"), ("herschel_telescope_1789.jpg", "natural"),
-        ("hooke_micrographia.jpg", "warm_plate"), ("merian_1705.jpg", "natural"),
+        ("blaeu_world_1664.jpg", "warm_plate"), ("cellarius_macrocosmica.jpg", "natural"),
+        ("newton_principia.jpg", "etching_dark"), ("herschel_telescope_1789.jpg", "natural"),
+        ("hooke_micrographia.jpg", "warm_plate"), ("merian_1705.jpg", "warm_plate"),
         ("harrison_chronometer.jpg", "natural"), ("stockholm_bracket_clock_1760s.jpg", "natural"),
         ("gros_horloge_rouen.jpg", "natural"), ("spinning_jenny.jpg", "natural"),
-        ("jethro_tull_seed_drill_1762.png", "warm_plate"), ("diderot_watermill.jpg", "natural"),
+        ("jethro_tull_seed_drill_1762.png", "warm_plate"), ("diderot_watermill.jpg", "warm_plate"),
         ("soho_manufactory.jpg", "natural"), ("jaquetdroz_writer_interior.jpg", "natural"),
-        ("jaquetdroz_writer.jpg", "natural"), ("vaucanson_duck2.jpg", "warm_plate"),
-        ("albinus_anatomy.jpg", "natural"), ("lamettrie.jpg", "warm_plate"),
-        ("paley.jpg", "natural"), ("denis_papin_1689.jpg", "natural"),
-        ("newcomen_beighton_1717.jpg", "warm_plate"), ("watt_painting.jpg", "natural"),
-        ("sig_watt.png", "sig_light"), ("lazare_carnot.jpg", "natural"),
-        ("lcarnot_1803_title.png", "warm_plate"), ("lcarnot_1803_p255_choc.png", "warm_plate"),
-        ("sig_lazare.png", "sig_light"), ("sadi_carnot.jpg", "natural"),
-        ("carnot_1824_title.png", "warm_plate"), ("carnot_1824_p38_quote.png", "warm_plate"),
-        ("sig_sadi.png", "sig_light"), ("clapeyron_1837_fig1.png", "warm_plate"),
-        ("joule_apparatus.png", "warm_plate"), ("joule_1843_p839_equivalent.png", "warm_plate"),
-        ("clausius.jpg", "natural"), ("clausius_quote.png", "warm_plate"),
-        ("thomson_1852_p304.png", "warm_plate"), ("kelvin2.jpg", "natural"),
-        ("boltzmann4.jpg", "natural"), ("boltzmann_1896_p115_wahrscheinlichkeit.png", "warm_plate"),
+        ("jaquetdroz_writer.jpg", "natural"), ("albinus_anatomy.jpg", "warm_plate"),
+        ("lamettrie.jpg", "warm_plate"), ("paley.jpg", "natural"),
+        ("denis_papin_1689.jpg", "natural"), ("newcomen_beighton_1717.jpg", "warm_plate"),
+        ("watt_painting.jpg", "natural"), ("sig_watt.png", "sig_light"),
+        ("lazare_carnot.jpg", "natural"), ("lcarnot_1803_title.png", "etching_dark"),
+        ("lcarnot_1803_p255_choc.png", "etching_dark"), ("sig_lazare.png", "sig_light"),
+        ("sadi_carnot.jpg", "natural"), ("carnot_1824_title.png", "etching_dark"),
+        ("carnot_1824_p38_quote.png", "etching_dark"), ("sig_sadi.png", "sig_light"),
+        ("clapeyron_1837_fig1.png", "warm_plate"), ("joule_apparatus.png", "warm_plate"),
+        ("clausius_quote.png", "etching_dark"), ("thomson_1852_p304.png", "warm_plate"),
+        ("kelvin2.jpg", "natural"), ("boltzmann4.jpg", "natural"),
+        ("boltzmann_1896_p115_wahrscheinlichkeit.png", "etching_dark"),
         ("solvay_1927.jpg", "natural"), ("eniac.jpg", "natural"), ("transistor_1947.jpg", "natural"),
         ("shannon_portrait.jpg", "natural"), ("turing_1928.jpg", "natural"),
         ("telstar_1.jpg", "natural"), ("arpanet_1977.png", "warm_plate"),
@@ -85,8 +85,37 @@ def start_asset_preloader(assets: AssetBank) -> threading.Thread:
     return th
 
 
+def _check_pulse_status() -> tuple[str, str]:
+    """Lê sink predefinido e volume no PulseAudio/PipeWire para diagnosticar som."""
+    try:
+        info = subprocess.check_output(["pactl", "info"], text=True, stderr=subprocess.DEVNULL)
+        m_sink = re.search(r"Default Sink:\s*(\S+)", info)
+        sink = m_sink.group(1) if m_sink else "?"
+        mute_out = subprocess.check_output(["pactl", "get-sink-mute", "@DEFAULT_SINK@"], text=True, stderr=subprocess.DEVNULL)
+        vol_out = subprocess.check_output(["pactl", "get-sink-volume", "@DEFAULT_SINK@"], text=True, stderr=subprocess.DEVNULL)
+        muted = "yes" in mute_out.lower()
+        vols = [int(v) for v in re.findall(r"(\d+)%", vol_out)]
+        vol_max = max(vols) if vols else 100
+        warn = ""
+        if muted or vol_max == 0:
+            warn = f"SOM DO SISTEMA A {vol_max}%{' (MUTE)' if muted else ''} — VERIFICA VOLUME / BLUETOOTH"
+        return f"sink={sink} vol={vol_max}% mute={muted}", warn
+    except Exception:
+        return "pactl indisponível", ""
+
+
+def _pick_audio_device(sd):
+    """Escolhe explicitamente 'pipewire' ou 'pulse' para chegar a Bluetooth/altifalantes via PulseAudio."""
+    devs = sd.query_devices()
+    for target in ("pipewire", "pulse"):
+        for idx, d in enumerate(devs):
+            if d.get("max_output_channels", 0) >= 2 and d.get("name", "").lower() == target:
+                return idx, d["name"]
+    return None, "default"
+
+
 class AudioPlayer:
-    """Motor de áudio estéreo em tempo real sincronizado ao relógio da demo."""
+    """Motor de áudio estéreo em tempo real via PulseAudio/PipeWire sincronizado ao relógio da demo."""
 
     def __init__(self, track: np.ndarray | None, total_dur: float, start_t: float = 0.0) -> None:
         self.track = track
@@ -97,15 +126,23 @@ class AudioPlayer:
         self.muted = False
         self.speed = 1.0
         self.stream = None
+        self.out_latency = 0.0
+        self.sys_warn = ""
 
         if self.track is not None:
             try:
                 import sounddevice as sd
+                dev_idx, dev_name = _pick_audio_device(sd)
                 self.stream = sd.OutputStream(
-                    samplerate=SR, channels=2, dtype="float32",
-                    blocksize=1024, callback=self._cb,
+                    device=dev_idx, samplerate=SR, channels=2, dtype="float32",
+                    blocksize=1024, latency=0.06, callback=self._cb,
                 )
                 self.stream.start()
+                self.out_latency = float(getattr(self.stream, "latency", 0.06) or 0.06)
+                p_status, self.sys_warn = _check_pulse_status()
+                print(f"Áudio activo: device='{dev_name}' ({p_status}, lat={self.out_latency*1000:.0f}ms)")
+                if self.sys_warn:
+                    print(f"AVISO ÁUDIO: {self.sys_warn}")
             except Exception as exc:
                 print(f"Aviso: áudio sounddevice indisponível ({exc}); sem som.")
                 self.stream = None
@@ -141,7 +178,7 @@ class AudioPlayer:
 
     def get_t(self) -> float:
         with self.lock:
-            return min(self.total_dur - 0.01, max(0.0, self.pos / SR))
+            return min(self.total_dur - 0.01, max(0.0, self.pos / SR - self.out_latency * self.speed))
 
     def seek(self, t: float) -> None:
         with self.lock:
@@ -174,7 +211,7 @@ def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: flo
         mode = glfw.get_video_mode(monitor)
         width, height = mode.size.width, mode.size.height
 
-    win = glfw.create_window(width, height, "Conquistar o tempo · TermoLLM v8 (Runtime Skia GPU)", monitor, None)
+    win = glfw.create_window(width, height, "Conquistar o tempo · TermoLLM v8.2 (Runtime Skia GPU)", monitor, None)
     if not win:
         glfw.terminate()
         raise RuntimeError("Não foi possível criar janela GLFW/EGL")
@@ -252,7 +289,7 @@ def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: flo
                 state["fullscreen"] = False
 
     glfw.set_key_callback(win, on_key)
-    print("\nControlos Runtime v8:")
+    print("\nControlos Runtime v8.2:")
     print("  ESPAÇO       Pausa / Retomar   |   M   Silenciar / Som")
     print("  ← / →        Recuar / Avançar 5 s")
     print("  ↑ / ↓ (P/N)  Cena anterior / Próxima cena (1–21)")
@@ -263,6 +300,7 @@ def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: flo
 
     last_wall = time.perf_counter()
     fps_ema = 60.0
+    warn_poll_t = 0.0
 
     try:
         while not glfw.window_should_close(win):
@@ -275,6 +313,9 @@ def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: flo
             if use_audio_clock:
                 t = player.get_t()
                 state["t"] = t
+                if now - warn_poll_t > 2.5:
+                    warn_poll_t = now
+                    _, player.sys_warn = _check_pulse_status()
             else:
                 with player.lock:
                     paused, spd = player.paused, player.speed
@@ -299,19 +340,12 @@ def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: flo
             c.save()
             scale = min(fb_w / W, fb_h / H)
             ox, oy = (fb_w - W * scale) * 0.5, (fb_h - H * scale) * 0.5
-            c.clear(skcol((8, 10, 14)))
+            c.clear(skcol((16, 20, 28)))
             c.translate(ox, oy)
             c.scale(scale, scale)
 
             idx, sc = find_scene(timeline, t)
-            renderer.render_scene(c, sc, t)
-
-            if idx + 1 < len(timeline) and t > sc["end"] - 0.35:
-                fade_a = clamp01((t - (sc["end"] - 0.35)) / 0.35)
-                c.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(Color=skcol((10, 12, 16), fade_a * 0.72)))
-            elif idx > 0 and t < sc["start"] + 0.35:
-                fade_a = 1.0 - clamp01((t - sc["start"]) / 0.35)
-                c.drawRect(skia.Rect.MakeWH(W, H), skia.Paint(Color=skcol((10, 12, 16), fade_a * 0.72)))
+            renderer.render_scene(c, timeline, idx, t)
 
             if state["hud"]:
                 with player.lock:
@@ -323,7 +357,9 @@ def run_realtime(renderer: SceneRendererV8, timeline: list[dict], total_dur: flo
                     tag += " · MUTE"
                 if paused:
                     tag += " · PAUSA"
-                renderer.tb.draw_line(c, tag, W - 44, 42, "sans", 14, GOLD, alpha=0.80, align="right")
+                renderer.tb.draw_line(c, tag, W - 44, 42, "body", 14, GOLD, alpha=0.82, align="right")
+                if player.sys_warn and not muted:
+                    renderer.tb.draw_line(c, player.sys_warn, W - 44, 66, "body", 13, ACCENT, alpha=0.92, align="right")
 
             c.restore()
             surf.flushAndSubmit()
@@ -341,9 +377,9 @@ def export_stills(renderer: SceneRendererV8, timeline: list[dict], times: list[f
     with SkiaTarget(W, H, prefer_gpu=True) as target:
         print(f"Skia stills backend: {target.backend}")
         for t in times:
-            _, sc = find_scene(timeline, t)
-            target.canvas.clear(skcol((10, 12, 16)))
-            renderer.render_scene(target.canvas, sc, t)
+            idx, sc = find_scene(timeline, t)
+            target.canvas.clear(skcol((16, 20, 28)))
+            renderer.render_scene(target.canvas, timeline, idx, t)
             rgba = target.snapshot()
             p = out_dir / f"v8_sc{sc['num']:02d}_t{t:06.2f}.jpg"
             Image.fromarray(rgba, mode="RGBA").convert("RGB").save(p, quality=90)
@@ -351,14 +387,14 @@ def export_stills(renderer: SceneRendererV8, timeline: list[dict], times: list[f
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="TermoLLM v8 — Conquistar o tempo (Runtime Skia GPU + Som)")
+    ap = argparse.ArgumentParser(description="TermoLLM v8.2 — Conquistar o tempo (Runtime Skia GPU + Som)")
     ap.add_argument("--play", action="store_true", help="Abre janela interativa em tempo real (predefinição)")
     ap.add_argument("--fullscreen", action="store_true", help="Inicia em ecrã inteiro")
     ap.add_argument("--no-audio", action="store_true", help="Executa sem banda sonora")
     ap.add_argument("--start", type=float, default=0.0, help="Tempo inicial (segundos)")
     ap.add_argument("--scene", type=int, default=0, help="Começar na cena N (1..21)")
     ap.add_argument("--stills", type=str, default="", help="Lista de segundos separada por vírgula")
-    ap.add_argument("--all-stills", action="store_true", help="Gera 1 frame por cena em build/v8/review/")
+    ap.add_argument("--all-stills", action="store_true", help="Gera frames de revisão em build/v8/review/")
     ap.add_argument("--render", action="store_true", help="Renderiza MP4 1080p25 com som em deliver/v8/")
     ap.add_argument("--hw", action="store_true", help="Usa VAAPI HW encode em --render")
     args = ap.parse_args()
@@ -381,8 +417,8 @@ def main() -> None:
     if args.all_stills:
         bg_loader.join()
         times = [sc["start"] + min(sc["dur"] * 0.62, max(2.2, sc["dur"] - 2.0)) for sc in timeline]
-        times[0] = 3.2
-        times[-1] = timeline[-1]["start"] + 3.0
+        times[0] = 3.5
+        times[-1] = timeline[-1]["start"] + 4.0
         export_stills(renderer, timeline, times, ROOT / "build/v8/review/stills")
         return
 
@@ -413,9 +449,9 @@ def main() -> None:
             try:
                 for f in range(total_frames):
                     t = f / fps
-                    _, sc = find_scene(timeline, t)
-                    target.canvas.clear(skcol((10, 12, 16)))
-                    renderer.render_scene(target.canvas, sc, t)
+                    idx, sc = find_scene(timeline, t)
+                    target.canvas.clear(skcol((16, 20, 28)))
+                    renderer.render_scene(target.canvas, timeline, idx, t)
                     proc.stdin.write(target.snapshot().tobytes())
                     if (f + 1) % 250 == 0 or f + 1 == total_frames:
                         print(f"  frame {f + 1}/{total_frames}", flush=True)

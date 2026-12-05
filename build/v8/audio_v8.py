@@ -1,4 +1,4 @@
-"""Banda sonora electrónica procedural sincronizada para TermoLLM v8 (44.1 kHz estéreo)."""
+"""Banda sonora electrónica procedural sincronizada para TermoLLM v8.2 (44.1 kHz estéreo)."""
 
 from __future__ import annotations
 
@@ -14,6 +14,10 @@ BPM = 112.0
 STEP_16 = 60.0 / BPM / 4.0  # ~0.1339 s (semicolcheia)
 STEP_8 = STEP_16 * 2.0      # ~0.2679 s (colcheia)
 BEAT = STEP_16 * 4.0        # ~0.5357 s (semínima)
+
+
+def clamp01_f(x: float) -> float:
+    return 0.0 if x < 0.0 else (1.0 if x > 1.0 else x)
 
 
 def _pan_gains(pan: float) -> tuple[float, float]:
@@ -68,7 +72,6 @@ def _add_pad(buf: np.ndarray, t0: float, t1: float, freqs: list[float],
 
 def _add_bass(buf: np.ndarray, t0: float, freq: float, dur: float = 0.24,
               amp: float = 0.14, bright: float = 1.0) -> None:
-    """Baixo sintético tipo Juno/Moog com ataque rápido e filtro decrescente."""
     n = max(32, int(dur * SR))
     t = np.arange(n, dtype=np.float32) / SR
     env = (1.0 - np.exp(-t / 0.005)) * np.exp(-t / max(0.05, dur * 0.45))
@@ -79,13 +82,11 @@ def _add_bass(buf: np.ndarray, t0: float, freq: float, dur: float = 0.24,
         + 0.28 * np.sin(2.0 * ph) * (0.4 + 0.6 * h_env)
         + 0.14 * np.sin(3.0 * ph) * h_env
     )
-    i0 = int(t0 * SR)
-    _mix(buf, i0, sig, pan=0.0)
+    _mix(buf, int(t0 * SR), sig, pan=0.0)
 
 
 def _add_arp(buf: np.ndarray, t0: float, freq: float, dur: float = 0.35,
              amp: float = 0.07, pan: float = 0.0, fm_idx: float = 0.7) -> None:
-    """Arpejo electrónico FM cristalino com brilho dinâmico."""
     n = max(32, int(dur * SR))
     t = np.arange(n, dtype=np.float32) / SR
     env = (1.0 - np.exp(-t / 0.003)) * np.exp(-t / max(0.04, dur * 0.28))
@@ -98,9 +99,10 @@ def _add_arp(buf: np.ndarray, t0: float, freq: float, dur: float = 0.35,
 
 
 def _add_kick(buf: np.ndarray, t0: float, amp: float = 0.22) -> None:
+    if amp <= 0.001:
+        return
     n = int(0.26 * SR)
     t = np.arange(n, dtype=np.float32) / SR
-    # Queda rápida de frequência 135 Hz -> 44 Hz
     f_inst = 44.0 + 91.0 * np.exp(-t / 0.028)
     phase = 2.0 * math.pi * np.cumsum(f_inst) / SR
     env = (1.0 - np.exp(-t / 0.002)) * np.exp(-t / 0.095)
@@ -110,10 +112,11 @@ def _add_kick(buf: np.ndarray, t0: float, amp: float = 0.22) -> None:
 
 def _add_hat(buf: np.ndarray, t0: float, rng: np.random.Generator,
              amp: float = 0.045, dur: float = 0.055, pan: float = 0.12) -> None:
+    if amp <= 0.001:
+        return
     n = max(32, int(dur * SR))
     t = np.arange(n, dtype=np.float32) / SR
     noise = rng.standard_normal(n).astype(np.float32)
-    # Realce passa-alto simples (diferença primeira)
     hp = np.empty_like(noise)
     hp[0] = noise[0]
     hp[1:] = noise[1:] - 0.88 * noise[:-1]
@@ -123,6 +126,8 @@ def _add_hat(buf: np.ndarray, t0: float, rng: np.random.Generator,
 
 def _add_tick(buf: np.ndarray, t0: float, freq: float = 2400.0,
               amp: float = 0.07, pan: float = 0.0) -> None:
+    if amp <= 0.001:
+        return
     n = int(0.05 * SR)
     t = np.arange(n, dtype=np.float32) / SR
     env = np.exp(-t / 0.007)
@@ -131,13 +136,11 @@ def _add_tick(buf: np.ndarray, t0: float, freq: float = 2400.0,
 
 
 def _add_riser(buf: np.ndarray, t_end: float, rng: np.random.Generator,
-               dur: float = 1.2, amp: float = 0.06) -> None:
-    """Swell electrónico de transição alinhado ao corte de cena."""
+               dur: float = 1.2, amp: float = 0.05) -> None:
     n = int(dur * SR)
     i0 = int((t_end - dur) * SR)
     t = np.arange(n, dtype=np.float32) / SR
     u = t / dur
-    # Sweep de tom + ruído filtrado em subida
     f = 110.0 + 330.0 * (u ** 2.2)
     tone = np.sin(2.0 * math.pi * np.cumsum(f) / SR)
     nz = rng.standard_normal(n).astype(np.float32)
@@ -158,7 +161,6 @@ def _add_steam_burst(buf: np.ndarray, t0: float, rng: np.random.Generator,
 
 
 def _fast_stereo_delay(x: np.ndarray, delay_s: float = 0.268, feedback: float = 0.34) -> np.ndarray:
-    """Eco ping-pong estéreo em colcheias (112 BPM) com decaimento limpo."""
     d = int(delay_s * SR)
     out = x.copy()
     g = feedback
@@ -174,38 +176,36 @@ def _fast_stereo_delay(x: np.ndarray, delay_s: float = 0.268, feedback: float = 
 
 
 def build_soundtrack(timeline: list[dict], total_dur: float, seed: int = 20261205) -> np.ndarray:
-    """Sintetiza banda sonora electrónica contínua alinhada às 21 cenas e compassos."""
+    """Sintetiza banda sonora electrónica contínua alinhada às 21 cenas, compassos e ritardando SC13."""
     rng = np.random.default_rng(seed)
     n_samples = int(math.ceil((total_dur + 0.5) * SR))
     dry = np.zeros((2, n_samples), dtype=np.float32)
     fx_bus = np.zeros((2, n_samples), dtype=np.float32)
 
-    # Acordes por cena (em Hz, progressão centrada em Ré menor / Dórico / Fá / Lá)
     CHORDS = {
-        "SC01_intro":       [73.42, 110.00, 146.83, 220.00, 329.63],  # Dm9
-        "SC02_inicio":      [73.42, 110.00, 164.81, 174.61, 261.63],  # Dm7
-        "SC03_vida":        [87.31, 130.81, 196.00, 220.00, 329.63],  # Fmaj9
-        "SC04_natureza":    [65.41, 98.00, 146.83, 196.00],           # Csus2/G
-        "SC05_escrita":     [82.41, 123.47, 164.81, 246.94, 293.66],  # Em7
-        "SC06_arquitectura":[73.42, 110.00, 146.83, 220.00, 293.66],  # D5/A
-        "SC07_newton":      [87.31, 130.81, 174.61, 261.63, 329.63],  # Fmaj7
-        "SC08_instrumentos":[65.41, 130.81, 196.00, 261.63, 392.00],  # C5 open
-        "SC09_tempo":       [98.00, 146.83, 220.00, 293.66],          # Gsus2
-        "SC10_trabalho":    [55.00, 110.00, 164.81, 220.00, 261.63],  # Am7
-        "SC11_homem_maquina":[73.42, 110.00, 146.83, 174.61, 261.63], # Dm7
-        "SC12_vapor":       [49.00, 73.42, 110.00, 146.83, 233.08],   # Gm/D
-        "SC13_lazare":      [58.27, 87.31, 130.81, 174.61],           # Bbmaj7
-        "SC14_sadi":        [65.41, 98.00, 146.83, 220.00],           # C6
-        "SC15_leis":        [55.00, 82.41, 130.81, 164.81],           # Am -> arrefece
-        "SC16_boltzmann":   [73.42, 110.00, 164.81, 220.00, 293.66],  # D Dorian
-        "SC17_sec20":       [58.27, 116.54, 174.61, 261.63, 349.23],  # Bbadd9
-        "SC18_informacao":  [65.41, 130.81, 196.00, 246.94, 329.63],  # Cmaj7
-        "SC19_inteligencia":[73.42, 110.00, 164.81, 220.00, 277.18],  # D9/A
-        "SC20_fecho":       [55.00, 82.41, 110.00, 164.81, 261.63],   # Am9 suspenso
-        "SC21_outro":       [73.42, 110.00, 146.83, 220.00],          # Dm resolução
+        "SC01_intro":        [73.42, 110.00, 146.83, 220.00, 329.63],  # Dm9
+        "SC02_inicio":       [73.42, 110.00, 164.81, 174.61, 261.63],  # Dm7
+        "SC03_vida":         [87.31, 130.81, 196.00, 220.00, 329.63],  # Fmaj9
+        "SC04_natureza":     [65.41, 98.00, 146.83, 196.00],           # Csus2/G
+        "SC05_escrita":      [82.41, 123.47, 164.81, 246.94, 293.66],  # Em7
+        "SC06_arquitectura": [73.42, 110.00, 146.83, 220.00, 293.66],  # D5/A
+        "SC07_newton":       [87.31, 130.81, 174.61, 261.63, 329.63],  # Fmaj7
+        "SC08_instrumentos": [65.41, 130.81, 196.00, 261.63, 392.00],  # C5 open
+        "SC09_tempo":        [98.00, 146.83, 220.00, 293.66],          # Gsus2
+        "SC10_trabalho":     [55.00, 110.00, 164.81, 220.00, 261.63],  # Am7
+        "SC11_homem_maquina":[73.42, 110.00, 146.83, 174.61, 261.63],  # Dm7
+        "SC12_vapor":        [49.00, 73.42, 110.00, 146.83, 233.08],   # Gm/D
+        "SC13_lazare":       [58.27, 87.31, 130.81, 174.61],           # Bbmaj7
+        "SC14_sadi":         [65.41, 98.00, 146.83, 220.00],           # C6
+        "SC15_leis":         [55.00, 82.41, 130.81, 164.81],           # Am
+        "SC16_boltzmann":    [73.42, 110.00, 164.81, 220.00, 293.66],  # D Dorian
+        "SC17_sec20":        [58.27, 116.54, 174.61, 261.63, 349.23],  # Bbadd9
+        "SC18_informacao":   [65.41, 130.81, 196.00, 246.94, 329.63],  # Cmaj7
+        "SC19_inteligencia": [73.42, 110.00, 164.81, 220.00, 277.18],  # D9/A
+        "SC20_fecho":        [55.00, 82.41, 110.00, 164.81, 261.63],   # Am9
+        "SC21_outro":        [73.42, 110.00, 146.83, 220.00],          # Dm
     }
 
-    # Escalas para arpejos (D Dórico: D E F G A B C)
     SCALE = [293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33]
 
     for idx, sc in enumerate(timeline):
@@ -213,134 +213,176 @@ def build_soundtrack(timeline: list[dict], total_dur: float, seed: int = 2026120
         s0, s1, dur = sc["start"], sc["end"], sc["dur"]
         chord = CHORDS.get(sid, [73.42, 110.0, 164.81, 220.0])
         warm = 0.72 if sid in ("SC12_vapor", "SC13_lazare", "SC17_sec20") else 0.42
-        pad_amp = 0.075 if idx not in (0, 20) else 0.085
-        _add_pad(dry, max(0.0, s0 - 0.8), min(total_dur, s1 + 0.8), chord,
-                 amp=pad_amp, fade=1.4, warm=warm)
+        pad_amp = 0.072 if idx not in (0, 20) else 0.082
 
-        # Riser suave antes da entrada da maioria das cenas (excepção intro/fecho)
-        if 1 <= idx <= 19:
-            _add_riser(fx_bus, s0 + 0.05, rng, dur=1.1, amp=0.045)
+        if sid == "SC13_lazare":
+            # O pad acompanha até 21.2s e atenua para silêncio contemplativo em "e todas param."
+            _add_pad(dry, max(0.0, s0 - 0.6), s0 + 21.2, chord, amp=pad_amp, fade=2.0, warm=warm)
+        else:
+            _add_pad(dry, max(0.0, s0 - 0.8), min(total_dur, s1 + 0.8), chord,
+                     amp=pad_amp, fade=1.5, warm=warm)
 
-        # Impacto / sino cristalino exato em cada transição de texto (beat)
+        if 1 <= idx <= 19 and sid != "SC14_sadi":  # evita quebrar o silêncio após SC13
+            _add_riser(fx_bus, s0 + 0.05, rng, dur=1.1, amp=0.042)
+
         for bi, (bt0, _, _) in enumerate(sc.get("beats", [])):
             bt_abs = s0 + bt0
-            if bi == 0:
+            if sid == "SC20_fecho" and bi >= 1:
+                # 3 sinos límpidos exactos nas perguntas finais
+                _add_arp(fx_bus, bt_abs, [440.0, 493.88, 587.33][bi - 1], dur=2.6, amp=0.075, pan=0.0, fm_idx=0.25)
+            elif bi == 0:
                 _add_kick(dry, bt_abs, amp=0.14 if idx > 0 else 0.0)
-                _add_arp(fx_bus, bt_abs, chord[-1] * 2.0, dur=1.4, amp=0.055, pan=-0.25, fm_idx=0.4)
+                _add_arp(fx_bus, bt_abs, chord[-1] * 2.0, dur=1.4, amp=0.052, pan=-0.25, fm_idx=0.4)
             else:
-                _add_arp(fx_bus, bt_abs, chord[-2] * 2.0, dur=1.1, amp=0.05, pan=0.25, fm_idx=0.55)
+                _add_arp(fx_bus, bt_abs, chord[-2] * 2.0, dur=1.1, amp=0.048, pan=0.25, fm_idx=0.55)
 
-        # Padrão rítmico contextual em grade 112 BPM por cena
+        # SC13 Lazare Carnot: ritmo especial com atrito -> ritardando dramático até parar às 21.2s!
+        if sid == "SC13_lazare":
+            t = s0
+            step_idx = 0
+            bass_root = chord[0]
+            while t < s0 + 21.2:
+                loc = t - s0
+                if loc < 16.4:
+                    # Activo; entre 8.4s e 16.4s acrescenta faúlhas de atrito que diminuem com desgaste
+                    wear_damp = math.exp(-max(0.0, loc - 8.4) / 3.8)
+                    if step_idx % 4 == 0:
+                        _add_kick(dry, t, amp=0.20 * (0.55 + 0.45 * wear_damp))
+                    if step_idx % 2 == 0:
+                        _add_bass(dry, t, bass_root, dur=0.22, amp=0.14, bright=1.25 * wear_damp)
+                    if 8.4 <= loc < 16.4 and step_idx % 2 == 1:
+                        _add_tick(dry, t, freq=1650.0 + 600.0 * wear_damp, amp=0.065 * wear_damp,
+                                  pan=0.3 * math.sin(step_idx))
+                    t += STEP_16
+                else:
+                    # 16.4..21.2s: RITARDANDO PROGRESSIVO — engrenagens a abrandar até parar em seco!
+                    u = clamp01_f((loc - 16.4) / 4.8)
+                    intensity = (1.0 - u) ** 1.65
+                    pitch_drop = 1.0 - 0.35 * u
+                    _add_tick(dry, t, freq=1400.0 * pitch_drop, amp=0.11 * intensity, pan=0.0)
+                    if step_idx % 2 == 0:
+                        _add_bass(dry, t, bass_root * (1.0 - 0.08 * u), dur=0.28, amp=0.14 * intensity, bright=intensity)
+                    if u < 0.85:
+                        _add_kick(dry, t, amp=0.18 * intensity)
+                    dt_slow = STEP_16 * (1.0 + 3.6 * (u ** 1.75))
+                    t += dt_slow
+                step_idx += 1
+            # Suaviza a saída de fx_bus entre 20.6 e 22.0s para que "e todas param." seja silêncio real!
+            ia = max(0, int((s0 + 20.6) * SR))
+            ib = min(n_samples, int((s0 + 22.0) * SR))
+            if ib > ia:
+                fade = np.linspace(1.0, 0.0, ib - ia, dtype=np.float32) ** 2.0
+                fx_bus[:, ia:ib] *= fade
+            ic = min(n_samples, int(s1 * SR))
+            if ic > ib:
+                fx_bus[:, ib:ic] *= 0.0
+            continue
+
+        # Demais cenas na grade regular de 112 BPM
         t = s0
         step_idx = 0
         bass_root = chord[0]
         while t < s1 - 0.05:
-            # SC01 Intro: brilho ascendente em semínimas
+            loc = t - s0
             if sid == "SC01_intro" and step_idx % 4 == 0:
-                _add_arp(fx_bus, t, SCALE[min(7, step_idx // 4)], dur=1.6, amp=0.06, pan=0.0)
+                _add_arp(fx_bus, t, SCALE[min(7, step_idx // 4)], dur=1.6, amp=0.058, pan=0.0)
 
-            # SC02-SC03: pulso sub suave + gotas cristalinas
-            elif sid in ("SC02_inicio", "SC03_vida"):
+            elif sid == "SC02_inicio":
                 if step_idx % 8 == 0:
                     _add_bass(dry, t, bass_root, dur=0.55, amp=0.10, bright=0.6)
-                if step_idx % 3 == 0:
-                    _add_arp(fx_bus, t, SCALE[(step_idx * 3 + idx) % len(SCALE)],
-                             dur=0.75, amp=0.042, pan=0.45 * math.sin(step_idx * 0.8))
+                if step_idx % 4 == 0:
+                    _add_arp(fx_bus, t, SCALE[(step_idx * 3) % len(SCALE)], dur=0.8, amp=0.042,
+                             pan=0.45 * math.sin(step_idx * 0.7))
 
-            # SC04-SC06: percussão grave + harmónicos de civilização
+            elif sid == "SC03_vida":
+                # Evolução harmónica acompanhando os 5 estágios morfológicos (a cada 4s sobe de brilho)
+                stage_u = clamp01_f(loc / dur)
+                if step_idx % 8 == 0:
+                    _add_bass(dry, t, bass_root, dur=0.55, amp=0.105, bright=0.5 + 0.7 * stage_u)
+                if step_idx % 3 == 0:
+                    oct_mul = 1.0 if stage_u < 0.45 else (1.5 if stage_u < 0.80 else 2.0)
+                    _add_arp(fx_bus, t, SCALE[(step_idx * 2) % len(SCALE)] * oct_mul,
+                             dur=0.68, amp=0.042, pan=0.42 * math.cos(step_idx * 0.6))
+
             elif sid in ("SC04_natureza", "SC05_escrita", "SC06_arquitectura"):
                 if step_idx % 4 == 0:
-                    _add_kick(dry, t, amp=0.16)
-                    _add_bass(dry, t, bass_root, dur=0.35, amp=0.11, bright=0.8)
+                    _add_kick(dry, t, amp=0.155)
+                    _add_bass(dry, t, bass_root, dur=0.35, amp=0.11, bright=0.82)
                 if step_idx % 2 == 1:
-                    _add_hat(dry, t, rng, amp=0.032, pan=0.25 * math.cos(step_idx))
+                    _add_hat(dry, t, rng, amp=0.030, pan=0.25 * math.cos(step_idx))
                 if step_idx % 4 == 2:
-                    _add_arp(fx_bus, t, chord[2] * 2.0, dur=0.85, amp=0.048, pan=-0.3)
+                    _add_arp(fx_bus, t, chord[2] * 2.0, dur=0.85, amp=0.045, pan=-0.3)
 
-            # SC07-SC09: escape de relógio exacto + arpejo orbital
             elif sid in ("SC07_newton", "SC08_instrumentos", "SC09_tempo"):
                 if step_idx % 2 == 0:
                     _add_tick(dry, t, freq=2200.0 if (step_idx % 4 == 0) else 2850.0,
-                              amp=0.065 if sid == "SC09_tempo" else 0.042,
+                              amp=0.062 if sid == "SC09_tempo" else 0.040,
                               pan=0.35 if (step_idx % 4 == 0) else -0.35)
                 if step_idx % 4 == 0:
-                    _add_kick(dry, t, amp=0.15)
+                    _add_kick(dry, t, amp=0.145)
                 if step_idx % 2 == 0:
                     _add_arp(fx_bus, t, SCALE[(step_idx // 2 + idx) % len(SCALE)],
-                             dur=0.45, amp=0.045, pan=0.3 * math.sin(step_idx))
+                             dur=0.45, amp=0.042, pan=0.3 * math.sin(step_idx))
 
-            # SC10-SC11: groove industrial + autómatos (caixa de música electrónica)
             elif sid in ("SC10_trabalho", "SC11_homem_maquina"):
+                if step_idx % 4 == 0:
+                    _add_kick(dry, t, amp=0.19)
+                if step_idx % 2 == 0:
+                    _add_bass(dry, t, bass_root * (1.5 if step_idx % 8 == 6 else 1.0),
+                              dur=0.20, amp=0.135, bright=1.15)
+                _add_hat(dry, t, rng, amp=0.040 if step_idx % 2 == 1 else 0.020, pan=0.2 * math.sin(step_idx))
+                if sid == "SC11_homem_maquina" and loc < 18.0:
+                    _add_arp(fx_bus, t, SCALE[(step_idx * 2) % len(SCALE)] * 1.5,
+                             dur=0.30, amp=0.044, pan=0.4 * math.cos(step_idx * 0.7), fm_idx=1.0)
+
+            elif sid in ("SC12_vapor", "SC14_sadi"):
                 if step_idx % 4 == 0:
                     _add_kick(dry, t, amp=0.20)
                 if step_idx % 2 == 0:
-                    _add_bass(dry, t, bass_root * (1.5 if step_idx % 8 == 6 else 1.0),
-                              dur=0.20, amp=0.14, bright=1.2)
-                _add_hat(dry, t, rng, amp=0.042 if step_idx % 2 == 1 else 0.022, pan=0.2 * math.sin(step_idx))
-                if sid == "SC11_homem_maquina" and (t - s0) < 12.2:
-                    _add_arp(fx_bus, t, SCALE[(step_idx * 2) % len(SCALE)] * 1.5,
-                             dur=0.30, amp=0.046, pan=0.4 * math.cos(step_idx * 0.7), fm_idx=1.1)
-
-            # SC12-SC14: Vapor (pistão de ruído) + Carnot
-            elif sid in ("SC12_vapor", "SC13_lazare", "SC14_sadi"):
-                if step_idx % 4 == 0:
-                    _add_kick(dry, t, amp=0.21)
-                if step_idx % 2 == 0:
-                    _add_bass(dry, t, bass_root, dur=0.22, amp=0.15, bright=1.35)
+                    _add_bass(dry, t, bass_root, dur=0.22, amp=0.145, bright=1.30)
                 if sid == "SC12_vapor" and step_idx % 4 == 2:
-                    _add_steam_burst(dry, t, rng, amp=0.065, dur=0.24, pan=-0.2)
-                if sid == "SC13_lazare" and 4.6 <= (t - s0) <= 10.5 and step_idx % 3 == 0:
-                    damp = math.exp(-((t - s0 - 4.6) / 2.6))
-                    _add_tick(dry, t, freq=1400.0 + 700.0 * damp, amp=0.08 * damp, pan=0.0)
+                    _add_steam_burst(dry, t, rng, amp=0.062, dur=0.24, pan=-0.2)
                 if step_idx % 2 == 1:
-                    _add_arp(fx_bus, t, chord[(step_idx // 2) % len(chord)] * 2.0, dur=0.45, amp=0.04)
+                    _add_arp(fx_bus, t, chord[(step_idx // 2) % len(chord)] * 2.0, dur=0.45, amp=0.038)
 
-            # SC15: Leis -> calor arrefece progressivamente no fim
             elif sid == "SC15_leis":
-                cool_env = clamp01_f(1.0 - max(0.0, (t - s0) - 10.5) / 7.5)
+                cool_env = clamp01_f(1.0 - max(0.0, loc - 18.8) / 11.5)
                 if step_idx % 4 == 0:
                     _add_kick(dry, t, amp=0.18 * cool_env)
-                    _add_bass(dry, t, bass_root, dur=0.30, amp=0.13 * (0.4 + 0.6 * cool_env), bright=0.9 * cool_env)
+                    _add_bass(dry, t, bass_root, dur=0.30, amp=0.13 * (0.35 + 0.65 * cool_env), bright=0.9 * cool_env)
                 if step_idx % 2 == 0:
                     _add_arp(fx_bus, t, chord[(step_idx // 2) % len(chord)] * 2.0,
-                             dur=0.55, amp=0.045 * cool_env, fm_idx=0.8 * cool_env)
+                             dur=0.55, amp=0.044 * cool_env, fm_idx=0.8 * cool_env)
 
-            # SC16: Boltzmann -> nuvem granular estocástica durante simulação (0..8.5s)
             elif sid == "SC16_boltzmann":
-                local = t - s0
-                if local < 8.6:
-                    # Densidade aumenta quando a divisória abre a 2.2s
-                    prob = 0.45 if local < 2.2 else 0.92
+                if loc < 12.6:
+                    prob = 0.42 if loc < 2.8 else 0.90
                     if rng.random() < prob:
                         f_drop = SCALE[int(rng.integers(0, len(SCALE)))] * (1.0 if rng.random() < 0.6 else 2.0)
                         _add_arp(fx_bus, t + float(rng.uniform(0.0, 0.08)), f_drop,
-                                 dur=0.35, amp=0.042, pan=float(rng.uniform(-0.7, 0.7)), fm_idx=1.3)
+                                 dur=0.35, amp=0.040, pan=float(rng.uniform(-0.7, 0.7)), fm_idx=1.25)
                 elif step_idx % 4 == 0:
                     _add_bass(dry, t, bass_root, dur=0.45, amp=0.13, bright=0.8)
 
-            # SC17-SC19: Séc XX / Informação / IA -> electro rítmico vivo + telemetria
             elif sid in ("SC17_sec20", "SC18_informacao", "SC19_inteligencia"):
                 if step_idx % 4 == 0:
-                    _add_kick(dry, t, amp=0.22)
+                    _add_kick(dry, t, amp=0.21)
                 if step_idx % 2 == 1:
-                    _add_hat(dry, t, rng, amp=0.05, pan=0.25)
+                    _add_hat(dry, t, rng, amp=0.046, pan=0.25)
                 _add_bass(dry, t, bass_root * (1.0 if step_idx % 4 != 3 else 1.5),
-                          dur=0.13, amp=0.13 if step_idx % 2 == 0 else 0.08, bright=1.45)
+                          dur=0.13, amp=0.125 if step_idx % 2 == 0 else 0.075, bright=1.40)
                 arp_f = SCALE[(step_idx * 3 + idx) % len(SCALE)] * (2.0 if sid == "SC18_informacao" else 1.5)
-                _add_arp(fx_bus, t, arp_f, dur=0.24, amp=0.052, pan=0.48 * math.sin(step_idx * 0.6), fm_idx=0.95)
-                if sid == "SC18_informacao" and 10.6 <= (t - s0) <= 11.4 and step_idx % 2 == 0:
-                    # Pulso descendente de reset (Landauer)
-                    _add_arp(fx_bus, t, 880.0 / (1.0 + 0.5 * (t - s0 - 10.6)), dur=0.4, amp=0.08, fm_idx=1.5)
+                _add_arp(fx_bus, t, arp_f, dur=0.24, amp=0.048, pan=0.48 * math.sin(step_idx * 0.6), fm_idx=0.9)
+                if sid == "SC18_informacao" and 19.2 <= loc <= 20.4 and step_idx % 2 == 0:
+                    _add_arp(fx_bus, t, 880.0 / (1.0 + 0.55 * (loc - 19.2)), dur=0.42, amp=0.078, fm_idx=1.4)
 
-            # SC20: Fecho filosófico -> espaço amplo, 3 sinos limpos nas perguntas
             elif sid == "SC20_fecho":
-                if step_idx % 8 == 0:
+                if step_idx % 8 == 0 and loc < 11.2:
                     _add_bass(dry, t, bass_root, dur=0.75, amp=0.08, bright=0.35)
 
             t += STEP_16
             step_idx += 1
 
-        # Fade suave final da cena 21 (Outro)
         if sid == "SC21_outro":
             i0, i1 = int(s0 * SR), min(n_samples, int(s1 * SR))
             fade_len = i1 - i0
@@ -349,26 +391,20 @@ def build_soundtrack(timeline: list[dict], total_dur: float, seed: int = 2026120
                 dry[:, i0:i1] *= tail
                 fx_bus[:, i0:i1] *= tail
 
-    # Eco ping-pong apenas no bus de arpejos/sinos (mantém baixo/kick secos e firmes)
-    wet_fx = _fast_stereo_delay(fx_bus, delay_s=STEP_8, feedback=0.38)
+    wet_fx = _fast_stereo_delay(fx_bus, delay_s=STEP_8, feedback=0.36)
     mix = dry + wet_fx
 
-    # Normalização e soft limiter transparente (~ -1.2 dBFS pico, bom volume sem distorção)
     rms_all = math.sqrt(float(np.mean(mix ** 2)) + 1e-12)
-    target_rms = 0.14
+    target_rms = 0.16
     gain = target_rms / rms_all
-    mix = np.tanh(mix * gain) * 0.88
-    return mix.T.astype(np.float32)  # (N, 2)
-
-
-def clamp01_f(x: float) -> float:
-    return 0.0 if x < 0.0 else (1.0 if x > 1.0 else x)
+    mix = np.tanh(mix * gain) * 0.90
+    return mix.T.astype(np.float32)
 
 
 def get_or_build_soundtrack(timeline: list[dict], total_dur: float,
                             cache_dir: Path) -> tuple[np.ndarray, Path]:
     """Gera ou lê do cache local soundtrack_v8.wav se a timeline não mudou."""
-    sig = "|".join(f"{s['id']}:{s['dur']}" for s in timeline)
+    sig = "|".join(f"{s['id']}:{s['dur']}" for s in timeline) + "|v8.2"
     h = hashlib.sha256(sig.encode()).hexdigest()[:12]
     cache_dir.mkdir(parents=True, exist_ok=True)
     wav_path = cache_dir / f"soundtrack_v8_{h}.wav"
@@ -379,7 +415,6 @@ def get_or_build_soundtrack(timeline: list[dict], total_dur: float,
                 arr = raw.reshape(-1, 2).astype(np.float32) / 32768.0
                 return arr, wav_path
 
-    # Limpa caches antigos
     for old in cache_dir.glob("soundtrack_v8_*.wav"):
         old.unlink(missing_ok=True)
 
