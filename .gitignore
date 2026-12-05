@@ -1,6 +1,7 @@
 # Renderizações intermédias e ficheiros grandes (manter apenas o MP4 final da v7)
 *.mp4
 !deliver/v7/termollm_v7_1080p25.mp4
+*.zip
 *.wav
 *.mp3
 

@@ -1,0 +1,58 @@
+====================================================================
+CONQUISTAR O TEMPO (v8) — PROCEDIMENTO SIMPLIFICADO
+Inércia 2026 · Categoria GenAI Demo · Autor: pmpfe · Duração: 7m 23,5s
+====================================================================
+
+PRÉ-REQUISITOS DO SISTEMA (Linux)
+---------------------------------
+- Python 3.12 ou superior (`python3`, `python3-venv`)
+- Placa gráfica com suporte OpenGL / EGL (ou fallback CPU automático)
+- Áudio PipeWire / PulseAudio para execução em tempo real
+- `ffmpeg` instalado (apenas necessário para gerar o ficheiro MP4)
+
+1. PREPARAR
+-----------
+Se recebeu o ficheiro `.zip`:
+    unzip conquistar_o_tempo_v8_codigo.zip
+    cd conquistar_o_tempo_v8
+
+2. CORRER A DEMO EM TEMPO REAL
+------------------------------
+Na primeira execução, o script cria o ambiente virtual `.venv` e instala
+automaticamente as dependências (`skia-python`, `numpy`, `pillow`, `glfw`,
+`sounddevice`). Nas execuções seguintes arranca de imediato:
+
+    ./run_demo.sh
+
+Em ecrã inteiro (recomendado para projeção):
+    ./run_demo.sh --fullscreen
+
+Atalhos interativos durante a reprodução:
+  Espaço        Pausa / retomar
+  M             Silenciar / retomar áudio
+  ← / →         Recuar / avançar 5 segundos
+  ↑ / ↓         Cena anterior / seguinte
+  [ / ]         Velocidade de reprodução (0.5x – 4x)
+  F             Alternar ecrã inteiro
+  H             Mostrar / ocultar HUD técnico
+  R             Reiniciar do início
+  Esc / Q       Sair
+
+3. GERAR A DEMO EM VÍDEO MP4 (OPCIONAL)
+---------------------------------------
+Para exportar `deliver/inercia/conquistar_o_tempo_v8_1080p25.mp4`
+(1920×1080, 25 fps, banda sonora AAC estéreo 44,1 kHz):
+
+    ./run_demo.sh --render           # Encode CPU universal (libx264)
+    ./run_demo.sh --render --hw      # Encode GPU Intel VAAPI (se disponível)
+
+Outras opções úteis:
+    ./run_demo.sh --scene 13         # Arrancar diretamente na cena 13
+    ./run_demo.sh --no-audio         # Correr sem dispositivo de áudio
+    ./run_demo.sh --render --out minha_demo.mp4
+
+EXECUÇÃO MANUAL (SEM USAR O SCRIPT .sh)
+---------------------------------------
+    python3 -m venv .venv
+    .venv/bin/pip install -r build/v8/requirements.txt
+    .venv/bin/python -u build/v8/demo_v8.py

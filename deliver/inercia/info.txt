@@ -3,7 +3,7 @@ VERSÃO: v8 (Inércia 2026 — Runtime Skia GPU / SkSL + Banda Sonora Electróni
 AUTOR / DIREÇÃO: pmpfe (Textos, direção e revisão: pmpfe)
 CATEGORIA: GenAI Demo (Inércia 2026)
 TEMA: TEMPO
-DURAÇÃO: 8:04 / 484,0 s (Tempo real 1920×1080 a 60 fps + áudio 44,1 kHz estéreo; cópia MP4 1080p25 H.264/AAC)
+DURAÇÃO: 7:24 / 443,5 s (Tempo real 1920×1080 a 60 fps + áudio 44,1 kHz estéreo; cópia MP4 1080p25 H.264/AAC)
 LICENÇA DO PROJETO: Código sob MIT; obra final sob CC BY-SA 4.0 (por atribuição de fotografias CC BY-SA 4.0 incluídas — ver assets/ATTRIBUTION.csv e assets/ATTRIBUTION_v8.csv)
 
 DESCRIÇÃO PARA SUBMISSÃO (SUBMISSION TEXT)
@@ -16,18 +16,19 @@ TRABALHO DE IA GENERATIVA E MÉTODO (DIVULGAÇÃO TRANSPARENTE GENAI)
 - Assistência de IA Generativa: Antigravity + Gemini, DeepSeek e Claude (Hy4) utilizados em modo iterativo sob direção de pmpfe para:
   * Pesquisa histórica/científica cruzada com verificação de fontes primárias (ver QA.md e research/).
   * Geração e refinação de código Python/Skia (`build/v8/`), shaders fragment SkSL (`shaders_v8.py`), composição tipográfica cinética, morfogénese vetorial contínua (`SC03`) e síntese musical electrónica procedural (`audio_v8.py`).
-- Imagens históricas e documentais: Nenhuma fotografia ou gravura histórica foi gerada por IA. Todas as gravuras, retratos, assinaturas, mapas e fac-símiles são documentos originais em Domínio Público, CC0, CC BY ou CC BY-SA 4.0 (catalogados em `assets/ATTRIBUTION.csv` e `assets/ATTRIBUTION_v8.csv`), integrados com tratamento digital não-destrutivo e animações vetoriais em tempo real (morfogénese celular, mecanismo de atrito/desgaste, engrenagens acopladas, simulação elástica Maxwell–Boltzmann de 240 discos, ciclo de Carnot–Clapeyron, relógio CPU e pulso cardíaco).
+- Imagens históricas e documentais: Nenhuma fotografia ou gravura histórica foi gerada por IA. Todas as gravuras, retratos, assinaturas, mapas e fac-símiles são documentos originais em Domínio Público, CC0, CC BY ou CC BY-SA 4.0 (catalogados em `assets/ATTRIBUTION.csv` e `assets/ATTRIBUTION_v8.csv`), integrados com tratamento digital não-destrutivo e animações vetoriais em tempo real (morfogénese celular, engrenagens acopladas em desaceleração solidária, simulação elástica Maxwell–Boltzmann de 240 discos, ciclo de Carnot–Clapeyron, relógio CPU e pulso cardíaco).
 
 MOTOR TÉCNICO E REPRODUÇÃO EM TEMPO REAL
 ----------------------------------------
-1. Dependências (Python >= 3.12):
+Procedimento simplificado (`COMO_CORRER.txt` / `run_demo.sh`):
+1. `./run_demo.sh` (cria/usa `.venv`, instala dependências se necessário e abre a demo com som)
+   ou `./run_demo.sh --fullscreen`
+2. Exportação opcional para vídeo MP4 (backup organizadores):
+   `./run_demo.sh --render` (CPU libx264) ou `./run_demo.sh --render --hw` (Intel VAAPI GPU)
+
+Manualmente (Python >= 3.12):
    pip install -r build/v8/requirements.txt
-   (skia-python>=144.1, numpy>=2.0, pillow>=12.0, glfw>=2.11, sounddevice>=0.5.6)
-2. Execução em tempo real (GPU OpenGL/EGL + áudio PulseAudio/PipeWire):
-   python build/v8/demo_v8.py
-   (ou `python build/v8/demo_v8.py --fullscreen`)
-3. Exportação opcional para vídeo MP4 (backup organizadores):
-   python build/v8/demo_v8.py --render --hw   # VAAPI GPU (ou sem --hw em CPU libx264)
+   python build/v8/demo_v8.py [--fullscreen | --render [--hw]]
 
 Atalhos interativos: Espaço (pausa), M (silenciar), ←/→ (±5 s), ↑/↓ ou P/N (cenas 1–21), [/] (velocidade 0.5x–4x), H (HUD), F (ecrã inteiro), R (reiniciar), Esc/Q (sair).
 
@@ -41,7 +42,7 @@ Textos consultados e referidos:
 
 Fontes primárias e obras apresentadas:
 - Isaac Newton, Philosophiæ Naturalis Principia Mathematica (1687); Joan Blaeu, Atlas Maior (1664); Andreas Cellarius, Harmonia Macrocosmica (1660).
-- Robert Hooke, Micrographia (1665); Maria Sibylla Merian, Metamorphosis insectorum Surinamensium (1705); Leonardo da Vinci, Homem de Vitrúvio (~1490).
+- Robert Hooke, Micrographia (1665); Leonardo da Vinci, Homem de Vitrúvio (~1490).
 - J. O. de La Mettrie, L'Homme Machine (1748); B. S. Albinus, Tabulae sceleti et musculorum (1747); William Paley, Natural Theology (1802).
 - Lazare Carnot, Principes fondamentaux de l'équilibre et du mouvement (1803, p. 255); Sadi Carnot, Réflexions sur la puissance motrice du feu (1824, p. 38); Émile Clapeyron, Mémoire sur la puissance motrice de la chaleur (1834 / Taylor's Scientific Memoirs 1837).
 - James Prescott Joule (1843/1850); Rudolf Clausius, Annalen der Physik, Bd. CXXV, p. 400 (1865); William Thomson / Lord Kelvin, On a Universal Tendency in Nature to the Dissipation of Mechanical Energy (1852, p. 304); Ludwig Boltzmann, Vorlesungen über Gastheorie (1896, p. 115).

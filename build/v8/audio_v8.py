@@ -200,7 +200,7 @@ def build_soundtrack(timeline: list[dict], total_dur: float, seed: int = 2026120
         pad_amp = 0.056 if idx not in (0, 20) else 0.068
 
         if sid == "SC13_lazare":
-            _add_pad(amb_bus, max(0.0, s0 - 0.6), s0 + 23.2, chord, amp=pad_amp, fade=2.0, warm=warm)
+            _add_pad(amb_bus, max(0.0, s0 - 0.6), s0 + 19.6, chord, amp=pad_amp, fade=2.0, warm=warm)
         else:
             _add_pad(amb_bus, max(0.0, s0 - 1.0), min(total_dur, s1 + 1.0), chord,
                      amp=pad_amp, fade=1.8, warm=warm)
@@ -211,26 +211,23 @@ def build_soundtrack(timeline: list[dict], total_dur: float, seed: int = 2026120
                     _add_lead_pluck(amb_bus, s0 + bt0, [440.0, 493.88, 587.33][bi - 1],
                                     dur=3.0, amp=0.072, pan=0.0, fm_idx=0.22, attack=0.03)
 
-        # ── SC13 Lazare Carnot (28.5s): desgaste -> ritardando até silêncio em 23.2s ("e todas param.") ──
+        # ── SC13 Lazare Carnot (24.5s): ritardando das engrenagens (15.0..19.6s) até silêncio ("e todas param.") ──
         if sid == "SC13_lazare":
             t = s0
             step_idx = 0
             bass_root = chord[0]
-            while t < s0 + 23.2:
+            while t < s0 + 19.6:
                 loc = t - s0
-                if loc < 18.6:
-                    wear_damp = math.exp(-max(0.0, loc - 10.2) / 4.2)
+                if loc < 15.0:
+                    wear_damp = math.exp(-max(0.0, loc - 10.0) / 4.2)
                     if step_idx % 8 == 0:
                         _add_warm_pulse(dry, t, amp=0.17 * (0.55 + 0.45 * wear_damp))
                     if step_idx % 4 == 0:
                         _add_bass(dry, t, bass_root, dur=0.26, amp=0.125, bright=1.1 * wear_damp)
-                    if 10.2 <= loc < 18.6 and step_idx % 4 == 2:
-                        _add_tick(dry, t, freq=1550.0 + 550.0 * wear_damp, amp=0.055 * wear_damp,
-                                  pan=0.20 * math.sin(step_idx))
                     t += STEP_16
                 else:
-                    # 18.6..23.2s: RITARDANDO DAS ENGRENAGENS ATÉ PARAR EM ABSOLUTO
-                    u = clamp01_f((loc - 18.6) / 4.6)
+                    # 15.0..19.6s: RITARDANDO DAS ENGRENAGENS ATÉ PARAR EM ABSOLUTO
+                    u = clamp01_f((loc - 15.0) / 4.6)
                     intensity = (1.0 - u) ** 1.75
                     pitch_drop = 1.0 - 0.38 * u
                     _add_tick(dry, t, freq=1350.0 * pitch_drop, amp=0.095 * intensity, pan=0.0)
@@ -240,8 +237,8 @@ def build_soundtrack(timeline: list[dict], total_dur: float, seed: int = 2026120
                         _add_warm_pulse(dry, t, amp=0.16 * intensity)
                     t += STEP_16 * (1.2 + 3.8 * (u ** 1.8))
                 step_idx += 1
-            ia = max(0, int((s0 + 22.5) * SR))
-            ib = min(n_samples, int((s0 + 23.8) * SR))
+            ia = max(0, int((s0 + 18.9) * SR))
+            ib = min(n_samples, int((s0 + 20.2) * SR))
             if ib > ia:
                 amb_bus[:, ia:ib] *= np.linspace(1.0, 0.0, ib - ia, dtype=np.float32) ** 2.0
             ic = min(n_samples, int(s1 * SR))
@@ -409,7 +406,7 @@ def build_soundtrack(timeline: list[dict], total_dur: float, seed: int = 2026120
 
 def get_or_build_soundtrack(timeline: list[dict], total_dur: float,
                             cache_dir: Path) -> tuple[np.ndarray, Path]:
-    sig = "|".join(f"{s['id']}:{s['dur']}" for s in timeline) + "|v8.4"
+    sig = "|".join(f"{s['id']}:{s['dur']}" for s in timeline) + "|v8.6"
     h = hashlib.sha256(sig.encode()).hexdigest()[:12]
     cache_dir.mkdir(parents=True, exist_ok=True)
     wav_path = cache_dir / f"soundtrack_v8_{h}.wav"

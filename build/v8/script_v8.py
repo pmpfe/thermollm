@@ -1,4 +1,4 @@
-"""Guião, temporização (8m 00s) e créditos dinâmicos v8.4 — «Conquistar o tempo»."""
+"""Guião, temporização (7m 23.5s) e créditos dinâmicos v8.6 — «Conquistar o tempo»."""
 
 from __future__ import annotations
 
@@ -65,16 +65,14 @@ SCENES = [
         "num": 5,
         "title": "Escrita, Ciência e Arte",
         "bg": "earth_stone",
-        "dur": 18.0,
+        "dur": 11.5,
         "beats": [
-            (0.4, 8.8, "Aprendemos também a representar o que vemos,"),
-            (9.0, 18.0, "e começámos a modificar e partilhar essas representações."),
+            (0.4, 5.4, "Aprendemos também a representar o que vemos,"),
+            (5.6, 11.5, "e começámos a modificar e partilhar essas representações."),
         ],
         "footers": [
-            (0.0, 4.6, "Gruta de Lascaux (~17 000 a.C. · PD)"),
-            (4.6, 9.2, "Tábua babilónica Plimpton 322 (~1800 a.C. · PD)"),
-            (9.2, 13.8, "Euclides, Elementos · Papiro P.Oxy. I 29 (PD)"),
-            (13.8, 18.0, "Mecanismo de Anticítera (~100 a.C. · CC BY 2.5)"),
+            (0.0, 5.5, "Gruta de Lascaux (~17 000 a.C. · PD)"),
+            (5.5, 11.5, "Euclides, Elementos · Papiro P.Oxy. I 29 (PD)"),
         ],
     },
     {
@@ -82,18 +80,16 @@ SCENES = [
         "num": 6,
         "title": "Tecnologia, Arquitectura, Civilização",
         "bg": "earth_stone",
-        "dur": 24.0,
+        "dur": 18.0,
         "beats": [
-            (0.4, 10.2, "Começámos a perceber melhor a natureza, e o próprio humano."),
-            (10.4, 24.0, "E com isso fomos desenvolvendo cada vez mais capacidade de transformar o mundo em função do que pensamos."),
+            (0.4, 7.0, "Começámos a perceber melhor a natureza, e o próprio humano."),
+            (7.2, 18.0, "E com isso fomos desenvolvendo cada vez mais capacidade de transformar o mundo em função do que pensamos."),
         ],
         "footers": [
-            (0.0, 4.6, "Stonehenge (~2500 a.C. · CC BY-SA 4.0)"),
-            (4.6, 10.4, "Homem de Vitrúvio · Leonardo da Vinci (~1490 · PD)"),
-            (10.4, 13.8, "Aqueduto Pont du Gard (séc. I · CC BY-SA 3.0)"),
-            (13.8, 17.2, "Máquina de movimento perpétuo · Villard de Honnecourt (~1230 · PD)"),
-            (17.2, 20.6, "Mosteiro da Batalha (1386 · CC BY-SA 3.0)"),
-            (20.6, 24.0, "Relógio Astronómico de Praga (1410 · CC BY-SA 4.0)"),
+            (0.0, 7.2, "Homem de Vitrúvio · Leonardo da Vinci (~1490 · PD)"),
+            (7.2, 10.8, "Máquina de movimento perpétuo · Villard de Honnecourt (~1230 · PD)"),
+            (10.8, 14.4, "Mosteiro da Batalha (1386 · CC BY-SA 3.0)"),
+            (14.4, 18.0, "Relógio Astronómico de Praga (1410 · CC BY-SA 4.0)"),
         ],
     },
     {
@@ -118,15 +114,14 @@ SCENES = [
         "num": 8,
         "title": "Os instrumentos (sécs. XVII, XVIII)",
         "bg": "prussian",
-        "dur": 20.0,
+        "dur": 14.5,
         "beats": [
-            (0.4, 9.0, "Os instrumentos ampliam a navegação e a medição, revelam mundos novos."),
-            (9.2, 20.0, "Passamos a conseguir ver o que é grande e distante, e o que é minúsculo e interior."),
+            (0.4, 7.0, "Os instrumentos ampliam a navegação e a medição, revelam mundos novos."),
+            (7.2, 14.5, "Passamos a conseguir ver o que é grande e distante, e o que é minúsculo e interior."),
         ],
         "footers": [
-            (0.0, 9.0, "Telescópio de William Herschel (1789 · Wellcome Collection · CC BY 4.0)"),
-            (9.0, 14.6, "Robert Hooke, Micrographia — microscópio e células de cortiça (1665 · PD)"),
-            (14.6, 20.0, "Maria Sibylla Merian, Metamorphosis insectorum Surinamensium (1705 · PD)"),
+            (0.0, 7.2, "Telescópio de William Herschel (1789 · Wellcome Collection · CC BY 4.0)"),
+            (7.2, 14.5, "Robert Hooke, Micrographia — microscópio e células de cortiça (1665 · PD)"),
         ],
     },
     {
@@ -134,15 +129,14 @@ SCENES = [
         "num": 9,
         "title": "O tempo (sécs. XVII, XVIII)",
         "bg": "prussian_clock",
-        "dur": 18.5,
+        "dur": 12.5,
         "beats": [
-            (0.4, 8.8, "O tempo, em especial, passa a ser medido com precisão."),
-            (9.0, 18.5, "Os relógios passam a organizar o trabalho e a vida urbana."),
+            (0.4, 6.2, "O tempo, em especial, passa a ser medido com precisão."),
+            (6.4, 12.5, "Os relógios passam a organizar o trabalho e a vida urbana."),
         ],
         "footers": [
-            (0.0, 8.8, "Cronómetro marítimo de John Harrison (CC BY-SA 4.0) · Pêndulo 1 Hz"),
-            (8.8, 13.8, "Relógio de mesa, Estocolmo (c. 1760 · CC0)"),
-            (13.8, 18.5, "Torre do Gros-Horloge, Ruão (CC BY-SA 3.0)"),
+            (0.0, 6.4, "Relógio de mesa, Estocolmo (c. 1760 · CC0) · Pêndulo 1 Hz"),
+            (6.4, 12.5, "Torre do Gros-Horloge, Ruão (CC BY-SA 3.0) · Pêndulo 1 Hz"),
         ],
     },
     {
@@ -150,16 +144,14 @@ SCENES = [
         "num": 10,
         "title": "As máquinas e o trabalho (séc. XVIII)",
         "bg": "bronze_draft",
-        "dur": 22.0,
+        "dur": 14.5,
         "beats": [
-            (0.4, 9.6, "As máquinas dominam a agricultura e a fiação, numa primeira revolução industrial."),
-            (9.8, 22.0, "O trabalho mecânico supera o braçal, na força bruta e na precisão. O homem tem cada vez mais poder sobre a natureza."),
+            (0.4, 6.6, "As máquinas dominam a agricultura e a fiação, numa primeira revolução industrial."),
+            (6.8, 14.5, "O trabalho mecânico supera o braçal, na força bruta e na precisão. O homem tem cada vez mais poder sobre a natureza."),
         ],
         "footers": [
-            (0.0, 5.0, "Spinning Jenny, James Hargreaves (CC BY-SA 3.0)"),
-            (5.0, 9.8, "Semeadora mecânica de Jethro Tull (1762 · PD)"),
-            (9.8, 15.8, "Moinho de água · Encyclopédie de Diderot e d'Alembert (PD)"),
-            (15.8, 22.0, "Soho Manufactory, Birmingham — Boulton & Watt (PD)"),
+            (0.0, 6.8, "Spinning Jenny, James Hargreaves (CC BY-SA 3.0)"),
+            (6.8, 14.5, "Moinho de água · Encyclopédie de Diderot e d'Alembert (PD)"),
         ],
     },
     {
@@ -187,15 +179,14 @@ SCENES = [
         "num": 12,
         "title": "O Vapor (sécs. XVIII e XIX)",
         "bg": "forge_amber",
-        "dur": 20.0,
+        "dur": 15.0,
         "beats": [
-            (0.4, 9.0, "À força extraída dos ventos e dos rios, junta-se a força do fogo."),
-            (9.2, 20.0, "Entre pioneiros como Papin, Newcomen e James Watt, a máquina a vapor arranca a revolução industrial."),
+            (0.4, 6.6, "À força extraída dos ventos e dos rios, junta-se a força do fogo."),
+            (6.8, 15.0, "Entre pioneiros como Papin, Newcomen e James Watt, a máquina a vapor arranca a revolução industrial."),
         ],
         "footers": [
-            (0.0, 5.2, "Denis Papin, óleo de Johann Peter Engelhard (1689 · PD)"),
-            (5.2, 9.2, "Motor atmosférico de Newcomen · gravura de Henry Beighton (1717 · PD)"),
-            (9.2, 20.0, "James Watt e o motor a vapor, Robert Scott Lauder · assinatura (PD)"),
+            (0.0, 6.8, "Motor atmosférico de Newcomen · gravura de Henry Beighton (1717 · PD)"),
+            (6.8, 15.0, "James Watt e o motor a vapor, Robert Scott Lauder · assinatura (PD)"),
         ],
     },
     {
@@ -203,18 +194,17 @@ SCENES = [
         "num": 13,
         "title": "Lazare Carnot (séc. XVIII)",
         "bg": "forge_iron",
-        "dur": 28.5,
+        "dur": 24.5,
         "beats": [
-            (0.4, 10.0, "Em França, Lazare Carnot reflete e escreve sobre as máquinas e o trabalho.\nVê que as máquinas não criam o trabalho, só o transformam."),
-            (10.2, 18.6, "Na transformação há perdas: atrito e colisão das peças, que se desgastam."),
-            (18.8, 28.5, "Por essas perdas, nenhuma máquina pode manter movimento perpétuo, e todas param.\nO tempo vence as máquinas, como as pessoas."),
+            (0.4, 9.8, "Em França, Lazare Carnot reflete e escreve sobre as máquinas e o trabalho.\nVê que as máquinas não criam trabalho, só o transformam."),
+            (10.0, 15.0, "Na transformação há perdas: atrito e colisão das peças, que se desgastam."),
+            (15.2, 24.5, "Por essas perdas, nenhuma máquina pode manter movimento perpétuo, e todas param.\nO tempo vence as máquinas, como as pessoas."),
         ],
         "footers": [
-            (0.0, 5.2, "Lazare Carnot, Louis-Léopold Boilly · assinatura (PD)"),
-            (5.2, 10.2, "Lazare Carnot, Principes fondamentaux de l'équilibre et du mouvement (1803 · PD)"),
-            (10.2, 14.6, "Lazare Carnot, op. cit., p. 255 («déperdition de forces vives» · 1803 · PD)"),
-            (14.6, 18.8, "Animação esquemática: atrito, desgaste e perda de rendimento"),
-            (18.8, 28.5, "Animação esquemática: engrenagens acopladas em desaceleração até à paragem"),
+            (0.0, 5.0, "Lazare Carnot, Louis-Léopold Boilly · assinatura (PD)"),
+            (5.0, 10.0, "Lazare Carnot, Principes fondamentaux de l'équilibre et du mouvement (1803 · PD)"),
+            (10.0, 15.2, "Lazare Carnot, op. cit., p. 255 («déperdition de forces vives» · 1803 · PD)"),
+            (15.2, 24.5, "Animação esquemática: engrenagens acopladas em desaceleração até à paragem"),
         ],
     },
     {
@@ -354,7 +344,7 @@ OUTRO_REFS = [
     "",
     "— OBRAS HISTÓRICAS E FONTES CITADAS NA APRESENTAÇÃO —",
     "Isaac Newton · «Philosophiæ Naturalis Principia Mathematica» (1687)  ·  Joan Blaeu · «Atlas Maior» (1664)  ·  A. Cellarius · «Harmonia Macrocosmica» (1660)",
-    "Robert Hooke · «Micrographia» (1665)  ·  Maria Sibylla Merian · «Metamorphosis insectorum Surinamensium» (1705)  ·  Leonardo da Vinci · «Homem de Vitrúvio» (~1490)",
+    "Robert Hooke · «Micrographia» (1665)  ·  Leonardo da Vinci · «Homem de Vitrúvio» (~1490)",
     "Julien Offray de La Mettrie · «L'Homme Machine» (1748)  ·  B. S. Albinus · «Tabulae sceleti et musculorum» (1747)  ·  William Paley · «Natural Theology» (1802)",
     "Lazare Carnot · «Principes fondamentaux de l'équilibre et du mouvement» (1803, p. 255)  ·  Sadi Carnot · «Réflexions sur la puissance motrice du feu» (1824, p. 38)",
     "Émile Clapeyron · «Mémoire sur la puissance motrice de la chaleur» (1834 / Taylor's Scientific Memoirs 1837)",
@@ -366,7 +356,7 @@ OUTRO_REFS = [
 
 
 def build_timeline() -> tuple[list[dict], float]:
-    """Devolve lista de cenas com t0/t1 absolutos e duração total da demo (480.0 s = 8m 00s)."""
+    """Devolve lista de cenas com t0/t1 absolutos e duração total da demo (443.5 s = 7m 23.5s)."""
     cur = 0.0
     out = []
     for sc in SCENES:

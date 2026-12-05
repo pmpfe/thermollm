@@ -48,13 +48,14 @@ QA.md                      # Verificação factual de datas, citações e leis f
 
 ## Demo v8 (*Conquistar o tempo*) — Submissão Inércia 2026 (`GenAI`) & Tempo Real (Skia GPU + áudio)
 
-Versão principal em tempo real (**Skia + OpenGL/EGL 60 fps**, `484,0 s` = `8m 04s`) em [`build/v8/demo_v8.py`](build/v8/demo_v8.py) com banda sonora eletrónica procedimental estilo *demoscene* (`sounddevice`) em [`build/v8/audio_v8.py`](build/v8/audio_v8.py) e ficha descritiva de submissão em [`deliver/inercia/info.txt`](deliver/inercia/info.txt):
+Versão principal em tempo real (**Skia + OpenGL/EGL 60 fps**, `443,5 s` = `7m 23,5s`) em [`build/v8/demo_v8.py`](build/v8/demo_v8.py) com banda sonora eletrónica procedimental estilo *demoscene* (`sounddevice`) em [`build/v8/audio_v8.py`](build/v8/audio_v8.py) e ficha descritiva de submissão em [`deliver/inercia/info.txt`](deliver/inercia/info.txt).
 
+**Procedimento simplificado** ([`COMO_CORRER.txt`](COMO_CORRER.txt)):
 ```bash
-build/perf/.venv/bin/python build/v8/demo_v8.py            # janela 1600x900 em tempo real
-build/perf/.venv/bin/python build/v8/demo_v8.py --fullscreen
-build/perf/.venv/bin/python build/v8/demo_v8.py --no-audio # sem som
-build/perf/.venv/bin/python build/v8/demo_v8.py --render --hw  # exporta MP4 1080p25 para deliver/inercia/
+./run_demo.sh                  # cria/usa .venv automaticamente e corre a demo com áudio
+./run_demo.sh --fullscreen     # ecrã inteiro em tempo real
+./run_demo.sh --no-audio       # sem som
+./run_demo.sh --render         # gera MP4 1080p25 em CPU libx264 (ou --render --hw para Intel VAAPI)
 ```
 
 **Atalhos na janela:** `Espaço` (pausa/play), `M` (silenciar/ativar áudio), `←/→` (±5 s), `↑/↓` ou `P/N` (mudar de cena 1–21), `[/]` (velocidade `0.5x–4x`), `H` (ocultar/mostrar HUD), `F` (ecrã inteiro), `R` (reiniciar), `Esc/Q` (sair).
